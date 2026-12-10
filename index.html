@@ -447,7 +447,7 @@
       <div class="card card-brand-top" style="max-width: 650px; margin: 0 auto;">
         <h2 class="section-title">حجز موعد اختبار تحديد مستوى</h2>
         <p style="color: var(--muted); margin-bottom: 20px; font-size: 14px;">
-          اختر اليوم والساعة المناسبة لك من المواعيد المتاحة، وسيتم تثبيت الموعد وإرسال تفاصيله مباشرة إلى الإدارة وعبر واتساب.
+          اختر اليوم والساعة المناسبة لك من المواعيد المتاحة، وسيتم تثبيت الموعد وإرساله مباشرة إلى الأستاذ هادي عبر واتساب.
         </p>
 
         <form onsubmit="submitBooking(event)">
@@ -457,7 +457,7 @@
           </div>
 
           <div class="form-group">
-            <label>رقم الواتساب (لإرسال تفاصيل الموعد عليه)</label>
+            <label>رقم الواتساب الخاص بك (للتواصل معك)</label>
             <input type="tel" id="bookPhone" required placeholder="09XXXXXXXX أو +9639XXXXXXXX" style="direction: ltr; text-align: right;">
           </div>
 
@@ -497,7 +497,7 @@
             </div>
           </div>
 
-          <button type="submit" id="bookSubmitBtn" class="btn" style="width: 100%;">تأكيد الحجز وإرسال التفاصيل عبر واتساب</button>
+          <button type="submit" id="bookSubmitBtn" class="btn" style="width: 100%;">تأكيد الحجز وإرسال التفاصيل للأستاذ هادي</button>
         </form>
 
         <div id="bookAlert" class="alert alert-success"></div>
@@ -629,11 +629,12 @@
   </footer>
 
   <!-- =========================================================
-       [JS: FIREBASE REALTIME DATABASE SYNC]
+       [JS: FIREBASE REALTIME DATABASE & DIRECT ADMIN WHATSAPP]
   ========================================================== -->
   <script>
     const CONFIG = {
       FIREBASE_URL: "https://englishwithhadi-5dbb9-default-rtdb.europe-west1.firebasedatabase.app",
+      ADMIN_WHATSAPP: "963997559036",
       PASS_MARK: 60,
       DEFAULT_COUNTRY_CODE: "963"
     };
@@ -751,16 +752,6 @@
       }
     }
 
-    function formatWhatsAppNumber(rawPhone) {
-      let digits = rawPhone.replace(/\D/g, '');
-      if (digits.startsWith('00')) {
-        digits = digits.slice(2);
-      } else if (digits.startsWith('0')) {
-        digits = CONFIG.DEFAULT_COUNTRY_CODE + digits.slice(1);
-      }
-      return digits;
-    }
-
     async function submitInquiry(e) {
       e.preventDefault();
       const name = document.getElementById('inqName').value.trim();
@@ -814,31 +805,29 @@
       });
 
       btn.disabled = false;
-      btn.textContent = "تأكيد الحجز وإرسال التفاصيل عبر واتساب";
+      btn.textContent = "تأكيد الحجز وإرسال التفاصيل للأستاذ هادي";
 
-      const waPhone = formatWhatsAppNumber(phone);
+      const waPhone = CONFIG.ADMIN_WHATSAPP;
       const waMessage = 
-`أهلاً بك يا *${name}* في *English with Hadi* 🎓
-تم تأكيد حجز موعد اختبار تحديد المستوى الخاص بك بنجاح بالتفاصيل التالية:
+`مرحباً أستاذ هادي، أرغب بتأكيد حجز موعد اختبار تحديد المستوى عبر بوابة *English with Hadi* 🎓
 
+👤 *اسم الطالب:* ${name}
+📱 *رقم واتساب الطالب:* ${phone}
 📅 *التاريخ:* ${date}
 ⏰ *الوقت:* ${slotLabel} (${slot})
 📍 *طريقة الحضور:* ${modeLabel}
-🎯 *الهدف الدراسي:* ${goalLabel}
-📱 *رقم التواصل المسجل:* ${phone}
-
-يرجى الاحتفاظ بهذه الرسالة، ونتطلع للقائك!`;
+🎯 *الهدف الدراسي:* ${goalLabel}`;
 
       const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(waMessage)}`;
 
       const alertBox = document.getElementById('bookAlert');
       alertBox.innerHTML = `
-        <div>✅ تم تأكيد حجز موعدك وإرساله للإدارة بنجاح يا <b>${name}</b>!</div>
+        <div>✅ تم تسجيل موعدك بنجاح يا <b>${name}</b>!</div>
         <div style="margin-top: 6px; font-size: 13px;">
           📅 التاريخ: <b>${date}</b> | ⏰ الساعة: <b>${slotLabel}</b> | 📍 الحضور: <b>${modeLabel}</b> | 🎯 الهدف: <b>${goalLabel}</b>
         </div>
         <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
-          📲 فتح وإرسال تفاصيل الموعد عبر واتساب
+          📲 إرسال تفاصيل الموعد مباشرة إلى الأستاذ هادي عبر واتساب
         </a>
       `;
       alertBox.style.display = 'block';
