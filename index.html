@@ -7,21 +7,17 @@
   <link rel="icon" type="image/jpeg" href="logo.jpg">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   
-  <!-- =========================================================
-       [SECTION 1: BRAND & STYLES (CSS) — LOGO PALETTE]
-       الألوان مستخرجة بدقة من شعار English with Hadi
-  ========================================================== -->
   <style>
     :root {
-      --primary: #1b243b;        /* كحلي خلفية الشعار المطابق تماماً */
-      --primary-dark: #111727;   /* كحلي داكن للحدود والعمق */
-      --union-blue: #012169;     /* أزرق العلم البريطاني */
-      --accent: #d6242e;         /* أحمر كلمة HADI وعلم الاتحاد */
+      --primary: #1b243b;
+      --primary-dark: #111727;
+      --union-blue: #012169;
+      --accent: #d6242e;
       --accent-hover: #b51b24;
       --accent-soft: #fef2f2;
-      --sky: #1da1f2;            /* أزرق فقاعة المحادثة السماوي */
+      --sky: #1da1f2;
       --sky-soft: #e0f2fe;
-      --bg: #f4f6fa;             /* خلفية هادئة مائلة للكحلي الفاتح */
+      --bg: #f4f6fa;
       --card: #ffffff;
       --text: #1b243b;
       --muted: #5b6782;
@@ -44,7 +40,6 @@
       flex-direction: column;
     }
 
-    /* الهيدر العلوي بلون الشعار الكحلي مع شريط سفلي متدرج */
     header {
       background: var(--primary);
       color: #fff;
@@ -98,7 +93,6 @@
     }
     .nav-home-btn:hover { background: var(--accent); border-color: var(--accent); }
 
-    /* الحاوية الرئيسية */
     main {
       flex: 1;
       max-width: 1050px;
@@ -111,7 +105,6 @@
     .page.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* الواجهة الرئيسية - 3 أزرار رئيسية */
     .hero { text-align: center; margin-bottom: 36px; }
     .hero-badge {
       display: inline-block;
@@ -186,7 +179,6 @@
     }
     .action-card:hover .action-btn { background: var(--primary); }
 
-    /* البطاقات العامة والنماذج */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -195,9 +187,7 @@
       margin-bottom: 20px;
       box-shadow: 0 4px 12px rgba(27, 36, 59, 0.04);
     }
-    .card-brand-top {
-      border-top: 4px solid var(--accent);
-    }
+    .card-brand-top { border-top: 4px solid var(--accent); }
     .section-title { font-size: 22px; font-weight: 800; color: var(--primary); margin-bottom: 18px; }
 
     .courses-grid {
@@ -240,7 +230,6 @@
     }
     .course-meta span:last-child { color: var(--accent); }
 
-    /* الحقول والأزرار */
     .form-group { margin-bottom: 16px; }
     label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; color: var(--primary); }
     input, select, textarea {
@@ -272,6 +261,7 @@
       transition: 0.2s;
     }
     .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary-navy { background: var(--primary); color: #fff; }
     .btn-primary-navy:hover { background: var(--primary-dark); }
     .btn-outline {
@@ -299,7 +289,6 @@
     }
     .btn-whatsapp:hover { background: var(--whatsapp-hover); }
 
-    /* لوحة الطالب بعد تسجيل الدخول */
     .student-header {
       background: linear-gradient(135deg, var(--primary) 0%, var(--union-blue) 100%);
       color: #fff;
@@ -349,7 +338,6 @@
     .alert-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .alert-error { background: var(--accent-soft); color: #991b1b; border: 1px solid #fca5a5; }
 
-    /* قالب شهادة PDF المخفي للطباعة */
     #certificate-print { display: none; }
     @media print {
       body * { visibility: hidden; }
@@ -378,9 +366,6 @@
 </head>
 <body>
 
-  <!-- =========================================================
-       [SECTION 2: HEADER]
-  ========================================================== -->
   <header>
     <div class="brand" onclick="showPage('home')">
       <img src="logo.jpg" alt="English with Hadi Logo" class="brand-logo">
@@ -393,9 +378,7 @@
   </header>
 
   <main>
-    <!-- =========================================================
-         [SECTION 3: HOME PAGE (3 MAIN BUTTONS)]
-    ========================================================== -->
+    <!-- HOME PAGE -->
     <section id="page-home" class="page active">
       <div class="hero">
         <span class="hero-badge">British English • IELTS • Speaking Coaching</span>
@@ -404,7 +387,6 @@
       </div>
 
       <div class="main-grid">
-        <!-- الزر الأول: عرض الكورسات -->
         <div class="action-card" onclick="showPage('courses')">
           <div class="action-icon">📚</div>
           <h3>عرض الكورسات والبرامج</h3>
@@ -412,7 +394,6 @@
           <span class="action-btn">استعراض الكورسات</span>
         </div>
 
-        <!-- الزر الثاني: حجز موعد تحديد مستوى -->
         <div class="action-card" onclick="showPage('booking')">
           <div class="action-icon">📅</div>
           <h3>حجز موعد تحديد مستوى</h3>
@@ -420,7 +401,6 @@
           <span class="action-btn">احجز موعدك الآن</span>
         </div>
 
-        <!-- الزر الثالث: تسجيل دخول الطلاب -->
         <div class="action-card" onclick="showPage('login')">
           <div class="action-icon">🎓</div>
           <h3>تسجيل دخول الطلاب</h3>
@@ -430,9 +410,7 @@
       </div>
     </section>
 
-    <!-- =========================================================
-         [SECTION 4: COURSES PAGE]
-    ========================================================== -->
+    <!-- COURSES PAGE -->
     <section id="page-courses" class="page">
       <h2 class="section-title">الكورسات والبرامج التدريبية المتاحة</h2>
       <div id="coursesContainer" class="courses-grid"></div>
@@ -451,12 +429,7 @@
             </div>
             <div class="form-group">
               <label>الكورس المطلوب</label>
-              <select id="inqCourse">
-                <option value="IELTS Preparation">IELTS Preparation</option>
-                <option value="Speaking Club">Speaking Club</option>
-                <option value="General English">General English</option>
-                <option value="Young Learners">Young Learners</option>
-              </select>
+              <select id="inqCourse"></select>
             </div>
           </div>
           <div class="form-group">
@@ -469,14 +442,12 @@
       </div>
     </section>
 
-    <!-- =========================================================
-         [SECTION 5: PLACEMENT TEST BOOKING PAGE]
-    ========================================================== -->
+    <!-- PLACEMENT TEST BOOKING PAGE -->
     <section id="page-booking" class="page">
       <div class="card card-brand-top" style="max-width: 650px; margin: 0 auto;">
         <h2 class="section-title">حجز موعد اختبار تحديد مستوى</h2>
         <p style="color: var(--muted); margin-bottom: 20px; font-size: 14px;">
-          اختر اليوم والساعة المناسبة لك من المواعيد المتاحة، وسيتم تثبيت الموعد وإرسال تفاصيله مباشرة عبر واتساب.
+          اختر اليوم والساعة المناسبة لك من المواعيد المتاحة، وسيتم تثبيت الموعد وإرسال تفاصيله مباشرة إلى الإدارة وعبر واتساب.
         </p>
 
         <form onsubmit="submitBooking(event)">
@@ -513,7 +484,7 @@
               <label>طريقة الحضور</label>
               <select id="bookMode">
                 <option value="Online">أونلاين (Online)</option>
-                <option value="In-Person">حضوري (In-Person)</option>
+                <option value="In-Person (حضوري)">حضوري (In-Person)</option>
               </select>
             </div>
             <div class="form-group">
@@ -526,18 +497,15 @@
             </div>
           </div>
 
-          <button type="submit" class="btn" style="width: 100%;">تأكيد الحجز وإرسال التفاصيل عبر واتساب</button>
+          <button type="submit" id="bookSubmitBtn" class="btn" style="width: 100%;">تأكيد الحجز وإرسال التفاصيل عبر واتساب</button>
         </form>
 
         <div id="bookAlert" class="alert alert-success"></div>
       </div>
     </section>
 
-    <!-- =========================================================
-         [SECTION 6: STUDENT LOGIN & DASHBOARD]
-    ========================================================== -->
+    <!-- STUDENT LOGIN & DASHBOARD -->
     <section id="page-login" class="page">
-      <!-- شاشة تسجيل الدخول -->
       <div id="loginBox" class="card card-brand-top" style="max-width: 440px; margin: 20px auto;">
         <img src="logo.jpg" alt="English with Hadi Logo" class="login-logo">
         <h2 class="section-title" style="text-align: center;">تسجيل دخول الطالب</h2>
@@ -561,7 +529,6 @@
         </p>
       </div>
 
-      <!-- لوحة الطالب بعد الدخول -->
       <div id="studentDashboard" style="display: none;">
         <div class="student-header">
           <div>
@@ -571,7 +538,6 @@
           <button class="btn btn-sm" style="background: var(--accent);" onclick="logoutStudent()">تسجيل خروج</button>
         </div>
 
-        <!-- ملخص مالي وأكاديمي سريع -->
         <div class="stats-row">
           <div class="stat-box">
             <span>المعدل العام</span>
@@ -591,7 +557,6 @@
           </div>
         </div>
 
-        <!-- جدول العلامات -->
         <div class="card">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
             <h3 style="font-size: 18px; color: var(--primary);">سجل علامات المهارات الخمس</h3>
@@ -614,7 +579,6 @@
           </div>
         </div>
 
-        <!-- السجل المالي والطلبات الإضافية -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
           <div class="card">
             <h3 style="font-size: 18px; margin-bottom: 12px; color: var(--primary);">سجل الدفعات والأقساط</h3>
@@ -647,7 +611,6 @@
     </section>
   </main>
 
-  <!-- قالب طباعة الشهادة PDF -->
   <div id="certificate-print" dir="ltr">
     <img src="logo.jpg" alt="English with Hadi Logo" style="width: 90px; height: 90px; border-radius: 50%; object-fit: cover; margin-bottom: 12px; border: 3px solid #1b243b;">
     <h1 style="font-size: 30px; color: #1b243b; margin-bottom: 6px;">ENGLISH WITH <span style="color: #d6242e;">HADI</span></h1>
@@ -666,12 +629,11 @@
   </footer>
 
   <!-- =========================================================
-       [JS-1: CONFIGURATION & GOOGLE DRIVE SYNC]
-       ضع رابط Web App URL الخاص بـ Google Apps Script داخل SYNC_URL أدناه
+       [JS: FIREBASE REALTIME DATABASE SYNC]
   ========================================================== -->
   <script>
     const CONFIG = {
-      SYNC_URL: "", // <-- الصق رابط Google Apps Script هنا بين علامتي التنصيص
+      FIREBASE_URL: "https://englishwithhadi-5dbb9-default-rtdb.europe-west1.firebasedatabase.app",
       PASS_MARK: 60,
       DEFAULT_COUNTRY_CODE: "963"
     };
@@ -712,9 +674,10 @@
 
     let currentStudent = null;
 
-    /* =========================================================
-       [JS-2: NAVIGATION & INITIALIZATION]
-    ========================================================== */
+    function getBaseUrl() {
+      return (CONFIG.FIREBASE_URL || "").trim().replace(/\/+$/, "");
+    }
+
     function showPage(pageId) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById('page-' + pageId).classList.add('active');
@@ -724,7 +687,8 @@
 
     function renderCourses() {
       const container = document.getElementById('coursesContainer');
-      container.innerHTML = PORTAL_DATA.courses.map(c => `
+      const courses = PORTAL_DATA.courses || [];
+      container.innerHTML = courses.map(c => `
         <div class="course-card">
           <div>
             <span class="course-tag">${c.tag}</span>
@@ -737,42 +701,56 @@
           </div>
         </div>
       `).join('');
+
+      const inqSelect = document.getElementById('inqCourse');
+      if (inqSelect) {
+        inqSelect.innerHTML = courses.map(c => `<option value="${c.title}">${c.title}</option>`).join('');
+      }
     }
 
-    /* =========================================================
-       [JS-3: LIVE SYNC WITH GOOGLE SHEETS / DRIVE]
-    ========================================================== */
     async function syncFromCloud() {
-      if (!CONFIG.SYNC_URL) return;
+      const baseUrl = getBaseUrl();
+      if (!baseUrl) return;
       try {
-        const res = await fetch(CONFIG.SYNC_URL + "?action=getPortalData");
+        const res = await fetch(`${baseUrl}/portal.json`);
         const cloudData = await res.json();
-        if (cloudData && cloudData.students) {
-          PORTAL_DATA = cloudData;
+        if (cloudData) {
+          if (Array.isArray(cloudData.courses) && cloudData.courses.length) {
+            PORTAL_DATA.courses = cloudData.courses;
+          }
+          if (Array.isArray(cloudData.students) && cloudData.students.length) {
+            PORTAL_DATA.students = cloudData.students;
+          }
           renderCourses();
+          if (currentStudent) {
+            const refreshed = PORTAL_DATA.students.find(s => s.code.toUpperCase() === currentStudent.code.toUpperCase());
+            if (refreshed) {
+              currentStudent = refreshed;
+              renderStudentDashboard(refreshed);
+            }
+          }
         }
       } catch (err) {
-        console.warn("Running in local mode:", err);
+        console.warn("Firebase fetch warning:", err);
       }
     }
 
-    async function pushToCloud(payload) {
-      if (!CONFIG.SYNC_URL) return;
+    async function pushBookingToFirebase(bookingObj) {
+      const baseUrl = getBaseUrl();
+      if (!baseUrl) return false;
       try {
-        await fetch(CONFIG.SYNC_URL, {
+        const res = await fetch(`${baseUrl}/bookings.json`, {
           method: "POST",
-          mode: "no-cors",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(bookingObj)
         });
+        return res.ok;
       } catch (err) {
-        console.error("Sync push error:", err);
+        console.error("Firebase booking push error:", err);
+        return false;
       }
     }
 
-    /* =========================================================
-       [JS-4: BOOKING, INQUIRIES & WHATSAPP AUTO-MESSAGE]
-    ========================================================== */
     function formatWhatsAppNumber(rawPhone) {
       let digits = rawPhone.replace(/\D/g, '');
       if (digits.startsWith('00')) {
@@ -783,25 +761,35 @@
       return digits;
     }
 
-    function submitInquiry(e) {
+    async function submitInquiry(e) {
       e.preventDefault();
-      const payload = {
-        type: "INQUIRY",
-        name: document.getElementById('inqName').value,
-        phone: document.getElementById('inqPhone').value,
-        course: document.getElementById('inqCourse').value,
-        message: document.getElementById('inqMsg').value,
+      const name = document.getElementById('inqName').value.trim();
+      const phone = document.getElementById('inqPhone').value.trim();
+      const course = document.getElementById('inqCourse').value;
+      const message = document.getElementById('inqMsg').value.trim();
+
+      await pushBookingToFirebase({
+        name: `${name} (استفسار)`,
+        phone,
+        date: new Date().toISOString().split('T')[0],
+        slot: "استفسار كورس",
+        mode: course,
+        goal: message || "استفسار عام",
         createdAt: new Date().toISOString()
-      };
-      pushToCloud(payload);
+      });
+
       e.target.reset();
       const alertBox = document.getElementById('inqAlert');
       alertBox.style.display = 'block';
       setTimeout(() => alertBox.style.display = 'none', 5000);
     }
 
-    function submitBooking(e) {
+    async function submitBooking(e) {
       e.preventDefault();
+      const btn = document.getElementById('bookSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = "جاري تثبيت الموعد في النظام...";
+
       const name = document.getElementById('bookName').value.trim();
       const phone = document.getElementById('bookPhone').value.trim();
       const date = document.getElementById('bookDate').value;
@@ -815,7 +803,18 @@
       const goal = goalSelect.value;
       const goalLabel = goalSelect.options[goalSelect.selectedIndex].text;
 
-      pushToCloud({ type: "BOOKING", name, phone, date, slot, mode, goal });
+      await pushBookingToFirebase({
+        name,
+        phone,
+        date,
+        slot,
+        mode,
+        goal,
+        createdAt: new Date().toISOString()
+      });
+
+      btn.disabled = false;
+      btn.textContent = "تأكيد الحجز وإرسال التفاصيل عبر واتساب";
 
       const waPhone = formatWhatsAppNumber(phone);
       const waMessage = 
@@ -834,7 +833,7 @@
 
       const alertBox = document.getElementById('bookAlert');
       alertBox.innerHTML = `
-        <div>✅ تم تأكيد حجز موعدك بنجاح يا <b>${name}</b>!</div>
+        <div>✅ تم تأكيد حجز موعدك وإرساله للإدارة بنجاح يا <b>${name}</b>!</div>
         <div style="margin-top: 6px; font-size: 13px;">
           📅 التاريخ: <b>${date}</b> | ⏰ الساعة: <b>${slotLabel}</b> | 📍 الحضور: <b>${modeLabel}</b> | 🎯 الهدف: <b>${goalLabel}</b>
         </div>
@@ -848,11 +847,9 @@
       e.target.reset();
     }
 
-    /* =========================================================
-       [JS-5: STUDENT LOGIN & DASHBOARD]
-    ========================================================== */
-    function handleStudentLogin(e) {
+    async function handleStudentLogin(e) {
       e.preventDefault();
+      await syncFromCloud();
       const code = document.getElementById('loginCode').value.trim().toUpperCase();
       const pass = document.getElementById('loginPass').value.trim();
 
@@ -894,12 +891,13 @@
         </tr>
       `;
 
-      const paid = st.payments.reduce((sum, p) => sum + Number(p.amount), 0);
+      const payments = st.payments || [];
+      const paid = payments.reduce((sum, p) => sum + Number(p.amount), 0);
       const balance = Math.max(0, st.totalFee - paid);
       document.getElementById('stPaidDisplay').textContent = "$" + paid;
       document.getElementById('stBalanceDisplay').textContent = "$" + balance;
 
-      document.getElementById('paymentsTableBody').innerHTML = st.payments.map(p => `
+      document.getElementById('paymentsTableBody').innerHTML = payments.map(p => `
         <tr>
           <td>${p.date}</td>
           <td><b>$${p.amount}</b></td>
@@ -915,24 +913,23 @@
       document.getElementById('loginPass').value = '';
     }
 
-    function sendStudentRequest(requestType) {
+    async function sendStudentRequest(requestType) {
       if (!currentStudent) return;
-      pushToCloud({
-        type: "STUDENT_REQUEST",
-        code: currentStudent.code,
-        name: currentStudent.name,
-        request: requestType,
+      await pushBookingToFirebase({
+        name: `${currentStudent.name} (${currentStudent.code})`,
+        phone: "طالب مسجل",
+        date: new Date().toISOString().split('T')[0],
+        slot: "طلب طالب",
+        mode: currentStudent.course,
+        goal: requestType,
         createdAt: new Date().toISOString()
       });
       const alertBox = document.getElementById('reqAlert');
-      alertBox.textContent = `✅ تم إرسال "${requestType}" بنجاح! سيتم التواصل معك قريباً.`;
+      alertBox.textContent = `✅ تم إرسال "${requestType}" بنجاح إلى الإدارة! سيتم التواصل معك قريباً.`;
       alertBox.style.display = 'block';
       setTimeout(() => alertBox.style.display = 'none', 5000);
     }
 
-    /* =========================================================
-       [JS-6: PDF CERTIFICATE GENERATOR]
-    ========================================================== */
     function printCertificate() {
       if (!currentStudent) return;
       const g = currentStudent.grades;
@@ -952,7 +949,6 @@
       window.print();
     }
 
-    // تشغيل التطبيق عند التحميل
     renderCourses();
     syncFromCloud();
   </script>

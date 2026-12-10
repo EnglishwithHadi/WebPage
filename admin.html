@@ -7,18 +7,15 @@
   <link rel="icon" type="image/jpeg" href="logo.jpg">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   
-  <!-- =========================================================
-       [SECTION 1: BRAND & STYLES (CSS) — LOGO PALETTE]
-  ========================================================== -->
   <style>
     :root {
-      --primary: #1b243b;        /* كحلي خلفية الشعار */
+      --primary: #1b243b;
       --primary-dark: #111727;
       --union-blue: #012169;
-      --accent: #d6242e;         /* أحمر كلمة HADI */
+      --accent: #d6242e;
       --accent-hover: #b51b24;
       --accent-soft: #fef2f2;
-      --sky: #1da1f2;            /* أزرق فقاعة المحادثة */
+      --sky: #1da1f2;
       --sky-soft: #e0f2fe;
       --bg: #f4f6fa;
       --card: #ffffff;
@@ -42,7 +39,6 @@
       flex-direction: column;
     }
 
-    /* الهيدر العلوي */
     header {
       background: var(--primary);
       color: #fff;
@@ -90,6 +86,16 @@
       border-radius: 20px;
     }
 
+    .cloud-pill {
+      background: rgba(22, 163, 74, 0.2);
+      border: 1px solid #4ade80;
+      color: #dcfce7;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
     .login-logo {
       width: 90px;
       height: 90px;
@@ -109,7 +115,6 @@
       padding: 28px 20px;
     }
 
-    /* البطاقات */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -122,7 +127,6 @@
     .card-sky-top { border-top: 4px solid var(--sky); }
     .section-title { font-size: 20px; font-weight: 800; color: var(--primary); margin-bottom: 16px; }
 
-    /* الإحصائيات السريعة */
     .stats-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -140,7 +144,6 @@
     .stat-box span { font-size: 13px; color: var(--muted); display: block; }
     .stat-box strong { font-size: 26px; color: var(--primary); font-family: 'Inter', sans-serif; }
 
-    /* التبويبات */
     .tabs {
       display: flex;
       gap: 10px;
@@ -179,7 +182,6 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* الحقول والأزرار */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -222,7 +224,6 @@
     .btn-whatsapp { background: var(--whatsapp); color: #fff; text-decoration: none; display: inline-block; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; }
     .btn-sm { padding: 6px 12px; font-size: 12px; }
 
-    /* الجداول */
     table { width: 100%; border-collapse: collapse; margin-top: 10px; }
     th, td { padding: 11px 10px; text-align: right; border-bottom: 1px solid var(--border); font-size: 13px; }
     th { background: #eef2f8; color: var(--primary); font-weight: 800; }
@@ -244,7 +245,6 @@
     .alert-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .alert-error { background: var(--accent-soft); color: #991b1b; border: 1px solid #fca5a5; }
 
-    /* نافذة منبثقة */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -280,9 +280,6 @@
 </head>
 <body>
 
-  <!-- =========================================================
-       [SECTION 2: HEADER]
-  ========================================================== -->
   <header>
     <div class="brand">
       <img src="logo.jpg" alt="English with Hadi Logo" class="brand-logo">
@@ -291,16 +288,15 @@
         <span class="subtitle">لوحة تحكم الإدارة والطلاب والمالية والكورسات</span>
       </div>
     </div>
-    <div style="display: flex; align-items: center; gap: 10px;">
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <span id="cloudStatusBadge" class="cloud-pill" style="display: none;">☁️ متصل بالسحابة</span>
       <span id="currentRoleBadge" class="role-pill" style="display: none;"></span>
       <button id="adminLogoutBtn" class="btn btn-sm" style="display:none;" onclick="logoutAdmin()">تسجيل خروج</button>
     </div>
   </header>
 
   <main>
-    <!-- =========================================================
-         [SECTION 3: ADMIN & STAFF LOGIN]
-    ========================================================== -->
+    <!-- LOGIN -->
     <div id="adminLoginBox" class="card card-brand-top" style="max-width: 440px; margin: 30px auto;">
       <img src="logo.jpg" alt="English with Hadi Logo" class="login-logo">
       <h2 class="section-title" style="text-align: center;">دخول لوحة الإدارة والموظفين</h2>
@@ -317,11 +313,8 @@
       </form>
     </div>
 
-    <!-- =========================================================
-         [SECTION 4: ADMIN DASHBOARD]
-    ========================================================== -->
+    <!-- DASHBOARD -->
     <div id="adminDashboard" style="display: none;">
-      <!-- ملخص الإحصائيات -->
       <div id="statsRowContainer" class="stats-row">
         <div class="stat-box">
           <span>إجمالي الطلاب</span>
@@ -341,7 +334,6 @@
         </div>
       </div>
 
-      <!-- أزرار التنقل بين الأقسام -->
       <div class="tabs">
         <button id="btn-tab-students" class="tab-btn" onclick="requestTabAccess('students')">
           <span class="lock-icon">🔒</span> 🎓 إدارة الطلاب والعلامات
@@ -363,9 +355,7 @@
         </button>
       </div>
 
-      <!-- =========================================================
-           [TAB 1: STUDENTS MANAGEMENT]
-      ========================================================== -->
+      <!-- TAB 1: STUDENTS -->
       <div id="tab-students" class="tab-panel">
         <div class="card card-brand-top">
           <h3 class="section-title">➕ إضافة طالب جديد</h3>
@@ -437,9 +427,7 @@
         </div>
       </div>
 
-      <!-- =========================================================
-           [TAB 2: FINANCIAL RECEIPTS MANAGEMENT]
-      ========================================================== -->
+      <!-- TAB 2: FINANCE -->
       <div id="tab-finance" class="tab-panel">
         <div class="card card-brand-top">
           <h3 class="section-title">➕ تسجيل مقبوض مالي جديد</h3>
@@ -503,9 +491,7 @@
         </div>
       </div>
 
-      <!-- =========================================================
-           [TAB 3: COURSES MANAGEMENT]
-      ========================================================== -->
+      <!-- TAB 3: COURSES -->
       <div id="tab-courses" class="tab-panel">
         <div class="card card-brand-top">
           <h3 class="section-title">➕ إضافة برنامج تدريبي / كورس جديد</h3>
@@ -543,9 +529,7 @@
         </div>
       </div>
 
-      <!-- =========================================================
-           [TAB 4: PLACEMENT BOOKINGS & REQUESTS]
-      ========================================================== -->
+      <!-- TAB 4: BOOKINGS -->
       <div id="tab-bookings" class="tab-panel">
         <div class="card card-brand-top">
           <h3 class="section-title">➕ إضافة موعد تحديد مستوى يدوياً</h3>
@@ -584,7 +568,11 @@
         </div>
 
         <div class="card">
-          <h3 class="section-title">📅 طلبات ومواعيد تحديد المستوى الواردة</h3>
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+            <h3 class="section-title" style="margin-bottom: 0;">📅 طلبات ومواعيد تحديد المستوى الواردة</h3>
+            <button class="btn btn-sm btn-navy" onclick="pullFromFirebase(true)">🔄 تحديث المواعيد من السحابة الآن</button>
+          </div>
+          <div id="bookingsRefreshStatus" style="font-size: 12px; color: var(--muted); margin-bottom: 8px;"></div>
           <div style="overflow-x: auto;">
             <table>
               <thead>
@@ -603,21 +591,20 @@
         </div>
       </div>
 
-      <!-- =========================================================
-           [TAB 5: SYNC & EXPORT]
-      ========================================================== -->
+      <!-- TAB 5: SYNC & EXPORT -->
       <div id="tab-sync" class="tab-panel">
         <div class="card card-brand-top">
-          <h3 class="section-title">☁️ مزامنة البيانات مع بوابة الطلاب (Student Portal)</h3>
+          <h3 class="section-title">☁️ مزامنة البيانات مع بوابة الطلاب (Firebase Cloud)</h3>
           <p style="font-size: 14px; color: var(--muted); margin-bottom: 16px;">
-            يمكنك ربط رابط <b>Google Apps Script Web App</b> للمزامنة التلقائية الفورية، أو نسخ كود البيانات المحدّث ولصقه مباشرة في ملف الطالب.
+            اللوحة مربوطة تلقائياً بـ <b>Firebase Realtime Database</b> لمزامنة المواعيد والطلاب والكورسات مباشرة بين جميع الأجهزة.
           </p>
           <div class="form-group">
-            <label>رابط Google Apps Script (SYNC_URL)</label>
-            <input type="text" id="syncUrlInput" placeholder="https://script.google.com/macros/s/..." style="direction: ltr; text-align: left;">
+            <label>رابط Firebase Realtime Database</label>
+            <input type="text" id="syncUrlInput" placeholder="https://englishwithhadi-5dbb9-default-rtdb.europe-west1.firebasedatabase.app" style="direction: ltr; text-align: left;">
           </div>
           <div style="display: flex; gap: 10px; flex-wrap: wrap;">
             <button class="btn" onclick="saveSyncUrl()">حفظ الرابط ومزامنة السحابة</button>
+            <button class="btn btn-success" onclick="pullFromFirebase(true)">⬇️ جلب أحدث البيانات من السحابة</button>
             <button class="btn btn-navy" onclick="exportPortalJson()">📋 نسخ بيانات PORTAL_DATA الجاهزة</button>
             <button class="btn btn-sky" onclick="resetDefaultData()">↺ استعادة البيانات الافتراضية</button>
           </div>
@@ -626,14 +613,12 @@
         </div>
       </div>
 
-      <!-- =========================================================
-           [TAB 6: PASSWORDS & PERMISSIONS (MASTER ONLY)]
-      ========================================================== -->
+      <!-- TAB 6: PASSWORDS & PERMISSIONS -->
       <div id="tab-security" class="tab-panel">
         <div class="card card-brand-top">
           <h3 class="section-title">👑 إدارة كلمات السر النصية للأقسام</h3>
           <p style="font-size: 13px; color: var(--muted); margin-bottom: 16px;">
-            جميع كلمات السر مخزنة كنص واضح مباشر بدون تشفير. يمكنك تعديل أي كلمة سر هنا وحفظها أو نسخ كودها لتثبيتها في الملف.
+            جميع كلمات السر مخزنة كنص واضح مباشر. يمكنك تعديل أي كلمة سر هنا وحفظها أو نسخ كودها لتثبيتها في الملف.
           </p>
           <form onsubmit="saveSecuritySettings(event)">
             <div class="form-grid">
@@ -678,9 +663,7 @@
     </div>
   </main>
 
-  <!-- =========================================================
-       [MODAL: UNLOCK SECTION PROMPT]
-  ========================================================== -->
+  <!-- MODAL: UNLOCK SECTION -->
   <div id="unlockTabModal" class="modal-backdrop">
     <div class="modal-card" style="max-width: 420px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
@@ -702,9 +685,7 @@
     </div>
   </div>
 
-  <!-- =========================================================
-       [MODAL 1: EDIT STUDENT GRADES & PAYMENTS]
-  ========================================================== -->
+  <!-- MODAL: EDIT STUDENT -->
   <div id="editModal" class="modal-backdrop">
     <div class="modal-card">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
@@ -767,9 +748,7 @@
     </div>
   </div>
 
-  <!-- =========================================================
-       [MODAL 2: EDIT SINGLE PAYMENT]
-  ========================================================== -->
+  <!-- MODAL: EDIT SINGLE PAYMENT -->
   <div id="editPaymentModal" class="modal-backdrop">
     <div class="modal-card" style="max-width: 480px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
@@ -805,9 +784,7 @@
     </div>
   </div>
 
-  <!-- =========================================================
-       [MODAL 3: EDIT COURSE]
-  ========================================================== -->
+  <!-- MODAL: EDIT COURSE -->
   <div id="editCourseModal" class="modal-backdrop">
     <div class="modal-card" style="max-width: 540px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
@@ -848,12 +825,13 @@
   </footer>
 
   <!-- =========================================================
-       [JAVASCRIPT: PLAIN TEXT AUTH, RBAC & STORAGE]
+       [JAVASCRIPT: FIREBASE SYNC, AUTH & CRUD]
   ========================================================== -->
   <script>
     const ADMIN_CONFIG = {
+      FIREBASE_URL: "https://englishwithhadi-5dbb9-default-rtdb.europe-west1.firebasedatabase.app",
       PASS_MARK: 60,
-      STORAGE_KEY: "EWH_ADMIN_PORTAL_DATA_V3_PLAIN"
+      STORAGE_KEY: "EWH_ADMIN_PORTAL_DATA_V4_FIREBASE"
     };
 
     const TAB_NAMES_AR = {
@@ -865,7 +843,6 @@
       security: "كلمات السر والصلاحيات"
     };
 
-    // كلمات السر النصية المباشرة (قابلة للتعديل مباشرة)
     const DEFAULT_PASSWORDS = {
       master:   "Hadi@2026",
       students: "Students@2026",
@@ -876,7 +853,7 @@
     };
 
     const DEFAULT_DATA = {
-      syncUrl: "",
+      syncUrl: ADMIN_CONFIG.FIREBASE_URL,
       passwords: { ...DEFAULT_PASSWORDS },
       courses: [
         { tag: "تحضير امتحانات", title: "IELTS Preparation Program", desc: "برنامج تدريبي فردي مكثف (25–30 جلسة) لتطوير المهارات الأربع وتحقيق الدرجة المطلوبة.", duration: "25 - 30 جلسة", price: "$6 أونلاين / $8 حضوري" },
@@ -909,20 +886,27 @@
           ]
         }
       ],
-      bookings: [
-        { name: "نغم أحمد", phone: "0933112233", date: "2026-12-07", slot: "05:00 PM", mode: "Online", goal: "IELTS" }
-      ]
+      bookings: []
     };
 
     let ADMIN_DATA = JSON.parse(localStorage.getItem(ADMIN_CONFIG.STORAGE_KEY)) || structuredClone(DEFAULT_DATA);
     if (!ADMIN_DATA.passwords) {
       ADMIN_DATA.passwords = { ...DEFAULT_PASSWORDS };
     }
+    if (!ADMIN_DATA.syncUrl) {
+      ADMIN_DATA.syncUrl = ADMIN_CONFIG.FIREBASE_URL;
+    }
 
     let SESSION_AUTH = {
       isMaster: false,
       unlockedTabs: new Set()
     };
+
+    let autoRefreshTimer = null;
+
+    function getFirebaseUrl() {
+      return (ADMIN_DATA.syncUrl || ADMIN_CONFIG.FIREBASE_URL || "").trim().replace(/\/+$/, "");
+    }
 
     function saveData() {
       localStorage.setItem(ADMIN_CONFIG.STORAGE_KEY, JSON.stringify(ADMIN_DATA));
@@ -931,9 +915,93 @@
     }
 
     /* =========================================================
-       [AUTHENTICATION & PLAIN TEXT PERMISSIONS ENGINE]
+       [FIREBASE CLOUD SYNC ENGINE]
     ========================================================== */
-    function handleAdminLogin(e) {
+    async function syncPushToCloud() {
+      const fbUrl = getFirebaseUrl();
+      if (!fbUrl) return;
+      try {
+        await fetch(`${fbUrl}/portal.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            courses: ADMIN_DATA.courses,
+            students: ADMIN_DATA.students,
+            updatedAt: new Date().toISOString()
+          })
+        });
+      } catch (err) {
+        console.error("Firebase push error:", err);
+      }
+    }
+
+    async function pullFromFirebase(showNotify = false) {
+      const fbUrl = getFirebaseUrl();
+      const statusEl = document.getElementById('bookingsRefreshStatus');
+      const cloudBadge = document.getElementById('cloudStatusBadge');
+
+      if (!fbUrl) {
+        if (statusEl) statusEl.textContent = "⚠️ لم يتم وضع رابط Firebase بعد (التخزين محلي فقط).";
+        return;
+      }
+
+      try {
+        const bkRes = await fetch(`${fbUrl}/bookings.json`);
+        const bkObj = await bkRes.json();
+
+        const cloudBookings = [];
+        if (bkObj && typeof bkObj === "object") {
+          Object.entries(bkObj).forEach(([fbKey, val]) => {
+            if (val) {
+              cloudBookings.push({ ...val, _fbKey: fbKey });
+            }
+          });
+        }
+        cloudBookings.reverse();
+        ADMIN_DATA.bookings = cloudBookings;
+
+        const portalRes = await fetch(`${fbUrl}/portal.json`);
+        const portalObj = await portalRes.json();
+        if (portalObj && !showNotify) {
+          if (Array.isArray(portalObj.courses) && portalObj.courses.length) {
+            ADMIN_DATA.courses = portalObj.courses;
+          }
+          if (Array.isArray(portalObj.students) && portalObj.students.length) {
+            ADMIN_DATA.students = portalObj.students;
+          }
+        }
+
+        localStorage.setItem(ADMIN_CONFIG.STORAGE_KEY, JSON.stringify(ADMIN_DATA));
+        updateStats();
+        renderBookingsTable();
+        renderStudentsTable();
+        renderFinanceTable();
+        populateCourseDropdowns();
+        populateFinanceStudentSelect();
+        renderAdminCourses();
+
+        if (cloudBadge) cloudBadge.style.display = "inline-block";
+        const nowTime = new Date().toLocaleTimeString('ar-SY');
+        if (statusEl) statusEl.textContent = `✅ آخر تحديث من السحابة: ${nowTime} (إجمالي المواعيد: ${cloudBookings.length})`;
+
+        if (showNotify) {
+          const alertBox = document.getElementById('syncAlert');
+          if (alertBox) {
+            alertBox.textContent = `✅ تم جلب أحدث البيانات والمواعيد من السحابة بنجاح (${cloudBookings.length} موعد)!`;
+            alertBox.style.display = 'block';
+            setTimeout(() => alertBox.style.display = 'none', 4000);
+          }
+        }
+      } catch (err) {
+        console.error("Firebase pull error:", err);
+        if (statusEl) statusEl.textContent = "❌ تعذر الاتصال بـ Firebase. تأكد من أن قواعد Database في وضع Test Mode.";
+      }
+    }
+
+    /* =========================================================
+       [AUTHENTICATION & PERMISSIONS]
+    ========================================================== */
+    async function handleAdminLogin(e) {
       e.preventDefault();
       const enteredPass = document.getElementById('adminPassInput').value.trim();
       const passes = ADMIN_DATA.passwords;
@@ -946,7 +1014,7 @@
       if (enteredPass === passes.master) {
         SESSION_AUTH.isMaster = true;
         ['students', 'finance', 'courses', 'bookings', 'sync', 'security'].forEach(t => SESSION_AUTH.unlockedTabs.add(t));
-        initialTab = 'students';
+        initialTab = 'bookings';
       } else {
         ['students', 'finance', 'courses', 'bookings', 'sync'].forEach(tabKey => {
           if (enteredPass === passes[tabKey]) {
@@ -975,6 +1043,10 @@
       initAdminUI();
       applyPermissionUI();
       activateTab(initialTab);
+
+      await pullFromFirebase(false);
+      if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+      autoRefreshTimer = setInterval(() => pullFromFirebase(false), 10000);
     }
 
     function applyPermissionUI() {
@@ -1053,12 +1125,14 @@
     }
 
     function logoutAdmin() {
+      if (autoRefreshTimer) clearInterval(autoRefreshTimer);
       SESSION_AUTH.isMaster = false;
       SESSION_AUTH.unlockedTabs.clear();
       document.getElementById('adminDashboard').style.display = 'none';
       document.getElementById('adminLoginBox').style.display = 'block';
       document.getElementById('adminLogoutBtn').style.display = 'none';
       document.getElementById('currentRoleBadge').style.display = 'none';
+      document.getElementById('cloudStatusBadge').style.display = 'none';
       document.getElementById('adminPassInput').value = '';
     }
 
@@ -1075,7 +1149,7 @@
       renderBookingsTable();
       renderAdminCourses();
       loadSecurityFields();
-      document.getElementById('syncUrlInput').value = ADMIN_DATA.syncUrl || "";
+      document.getElementById('syncUrlInput').value = getFirebaseUrl();
     }
 
     function formatPasswordsSnippet() {
@@ -1107,7 +1181,7 @@
       box.select();
       navigator.clipboard?.writeText(box.value);
       const alertBox = document.getElementById('secAlert');
-      alertBox.textContent = "📋 تم نسخ كود DEFAULT_PASSWORDS إلى الحافظة! الصقه مكان المتغير نفسه في الكود لتثبيته على جميع الأجهزة.";
+      alertBox.textContent = "📋 تم نسخ كود DEFAULT_PASSWORDS إلى الحافظة!";
       alertBox.style.display = 'block';
       setTimeout(() => alertBox.style.display = 'none', 5000);
     }
@@ -1129,7 +1203,7 @@
       loadSecurityFields();
 
       const alertBox = document.getElementById('secAlert');
-      alertBox.textContent = "✅ تم حفظ كلمات السر الجديدة بنجاح! يمكنك الآن الضغط على زر النسخ لتثبيتها في الكود.";
+      alertBox.textContent = "✅ تم حفظ كلمات السر الجديدة بنجاح!";
       alertBox.style.display = 'block';
       setTimeout(() => alertBox.style.display = 'none', 5000);
     }
@@ -1168,7 +1242,7 @@
         return;
       }
       sel.innerHTML = ADMIN_DATA.students.map((st, idx) => {
-        const paid = st.payments.reduce((s, p) => s + Number(p.amount), 0);
+        const paid = (st.payments || []).reduce((s, p) => s + Number(p.amount), 0);
         const due = Math.max(0, st.totalFee - paid);
         return `<option value="${idx}">${st.name} (${st.code}) — المتبقي: $${due}</option>`;
       }).join('');
@@ -1209,7 +1283,7 @@
       generateCredentials();
 
       const alertBox = document.getElementById('addStAlert');
-      alertBox.textContent = `✅ تمت إضافة الطالب ${student.name} بنجاح (الكود: ${student.code} | كلمة المرور: ${student.pass})`;
+      alertBox.textContent = `✅ تمت إضافة الطالب ${student.name} بنجاح ومزامنته مع بوابة الطلاب!`;
       alertBox.style.display = 'block';
       setTimeout(() => alertBox.style.display = 'none', 5000);
     }
@@ -1225,7 +1299,7 @@
         .map(({ st, idx }) => {
           const g = st.grades;
           const avg = Math.round((g.reading + g.writing + g.listening + g.speaking + g.grammar) / 5);
-          const paid = st.payments.reduce((s, p) => s + Number(p.amount), 0);
+          const paid = (st.payments || []).reduce((s, p) => s + Number(p.amount), 0);
           const due = Math.max(0, st.totalFee - paid);
           const financeCell = canSeeFinance
             ? `<span style="color:var(--success);font-weight:700;">$${paid}</span> / <span style="color:var(--danger);font-weight:700;">$${due}</span>`
@@ -1328,6 +1402,7 @@
         st.totalFee = Number(document.getElementById('editStFee').value);
         const payAmt = Number(document.getElementById('newPayAmount').value);
         if (payAmt > 0) {
+          if (!st.payments) st.payments = [];
           st.payments.push({
             date: document.getElementById('newPayDate').value || new Date().toISOString().split('T')[0],
             amount: payAmt,
@@ -1363,7 +1438,7 @@
     }
 
     /* =========================================================
-       [FINANCIAL RECEIPTS CRUD]
+       [FINANCE CRUD]
     ========================================================== */
     function addQuickPayment(e) {
       e.preventDefault();
@@ -1376,6 +1451,7 @@
       const date = document.getElementById('finDateInput').value;
       const note = document.getElementById('finNoteInput').value.trim();
 
+      if (!st.payments) st.payments = [];
       st.payments.push({ date, amount, method, note });
       saveData();
       renderFinanceTable();
@@ -1516,7 +1592,7 @@
       e.target.reset();
 
       const alertBox = document.getElementById('courseAlert');
-      alertBox.textContent = `✅ تمت إضافة كورس "${course.title}" بنجاح!`;
+      alertBox.textContent = `✅ تمت إضافة كورس "${course.title}" ومزامنته مع بوابة الطلاب!`;
       alertBox.style.display = 'block';
       setTimeout(() => alertBox.style.display = 'none', 4000);
     }
@@ -1583,20 +1659,33 @@
     }
 
     /* =========================================================
-       [BOOKINGS CRUD]
+       [BOOKINGS CRUD — CLOUD & LOCAL]
     ========================================================== */
-    function addManualBooking(e) {
+    async function addManualBooking(e) {
       e.preventDefault();
-      ADMIN_DATA.bookings.push({
+      const newBk = {
         name: document.getElementById('bkName').value.trim(),
         phone: document.getElementById('bkPhone').value.trim(),
         date: document.getElementById('bkDate').value,
         slot: document.getElementById('bkSlot').value.trim(),
         mode: document.getElementById('bkMode').value,
-        goal: document.getElementById('bkGoal').value.trim()
-      });
-      saveData();
-      renderBookingsTable();
+        goal: document.getElementById('bkGoal').value.trim(),
+        createdAt: new Date().toISOString()
+      };
+
+      const fbUrl = getFirebaseUrl();
+      if (fbUrl) {
+        await fetch(`${fbUrl}/bookings.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(newBk)
+        });
+        await pullFromFirebase(false);
+      } else {
+        ADMIN_DATA.bookings.unshift(newBk);
+        saveData();
+        renderBookingsTable();
+      }
       e.target.reset();
     }
 
@@ -1608,9 +1697,12 @@
         return;
       }
       tbody.innerHTML = list.map((b, idx) => {
-        let digits = b.phone.replace(/\D/g, '');
+        let digits = (b.phone || "").replace(/\D/g, '');
         if (digits.startsWith('0')) digits = '963' + digits.slice(1);
         const msg = encodeURIComponent(`أهلاً بك يا ${b.name} من English with Hadi، نذكرك بموعد تحديد المستوى يوم ${b.date} الساعة ${b.slot}.`);
+        const waBtn = digits.length >= 8
+          ? `<a href="https://wa.me/${digits}?text=${msg}" target="_blank" class="btn-whatsapp">📲 واتساب</a>`
+          : "";
         return `
           <tr>
             <td><b>${b.name}</b></td>
@@ -1619,7 +1711,7 @@
             <td>${b.mode}</td>
             <td>${b.goal}</td>
             <td>
-              <a href="https://wa.me/${digits}?text=${msg}" target="_blank" class="btn-whatsapp">📲 واتساب</a>
+              ${waBtn}
               <button class="btn btn-sm" onclick="deleteBooking(${idx})">حذف</button>
             </td>
           </tr>
@@ -1627,36 +1719,28 @@
       }).join('');
     }
 
-    function deleteBooking(idx) {
+    async function deleteBooking(idx) {
       if (!confirm("حذف هذا الموعد؟")) return;
-      ADMIN_DATA.bookings.splice(idx, 1);
-      saveData();
-      renderBookingsTable();
+      const target = ADMIN_DATA.bookings[idx];
+      const fbUrl = getFirebaseUrl();
+
+      if (fbUrl && target && target._fbKey) {
+        await fetch(`${fbUrl}/bookings/${target._fbKey}.json`, { method: "DELETE" });
+        await pullFromFirebase(false);
+      } else {
+        ADMIN_DATA.bookings.splice(idx, 1);
+        saveData();
+        renderBookingsTable();
+      }
     }
 
     /* =========================================================
        [SYNC & EXPORT]
     ========================================================== */
-    function saveSyncUrl() {
-      ADMIN_DATA.syncUrl = document.getElementById('syncUrlInput').value.trim();
+    async function saveSyncUrl() {
+      ADMIN_DATA.syncUrl = document.getElementById('syncUrlInput').value.trim().replace(/\/+$/, "");
       saveData();
-      const alertBox = document.getElementById('syncAlert');
-      alertBox.textContent = "✅ تم حفظ رابط المزامنة بنجاح!";
-      alertBox.style.display = 'block';
-    }
-
-    async function syncPushToCloud() {
-      if (!ADMIN_DATA.syncUrl) return;
-      try {
-        await fetch(ADMIN_DATA.syncUrl, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ type: "ADMIN_SYNC", data: { courses: ADMIN_DATA.courses, students: ADMIN_DATA.students } })
-        });
-      } catch (err) {
-        console.error("Cloud sync error:", err);
-      }
+      await pullFromFirebase(true);
     }
 
     function exportPortalJson() {
@@ -1670,15 +1754,17 @@
       box.select();
       navigator.clipboard?.writeText(formatted);
       const alertBox = document.getElementById('syncAlert');
-      alertBox.textContent = "✅ تم نسخ بيانات PORTAL_DATA إلى الحافظة! يمكنك لصقها مباشرة في كود بوابة الطلاب.";
+      alertBox.textContent = "✅ تم نسخ بيانات PORTAL_DATA إلى الحافظة!";
       alertBox.style.display = 'block';
     }
 
     function resetDefaultData() {
       if (!confirm("هل تريد استعادة البيانات الافتراضية؟")) return;
       const currentPasswords = { ...ADMIN_DATA.passwords };
+      const currentUrl = ADMIN_DATA.syncUrl;
       ADMIN_DATA = structuredClone(DEFAULT_DATA);
       ADMIN_DATA.passwords = currentPasswords;
+      ADMIN_DATA.syncUrl = currentUrl;
       saveData();
       initAdminUI();
     }
