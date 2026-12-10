@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English with Hadi — Student Portal</title>
+  <link rel="icon" type="image/jpeg" href="logo.jpg">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- =========================================================
+       [SECTION 1: BRAND & STYLES (CSS) — LOGO PALETTE]
+       الألوان مستخرجة بدقة من شعار English with Hadi
+  ========================================================== -->
+  <style>
+    :root {
+      --primary: #1b243b;        /* كحلي خلفية الشعار المطابق تماماً */
+      --primary-dark: #111727;   /* كحلي داكن للحدود والعمق */
+      --union-blue: #012169;     /* أزرق العلم البريطاني */
+      --accent: #d6242e;         /* أحمر كلمة HADI وعلم الاتحاد */
+      --accent-hover: #b51b24;
+      --accent-soft: #fef2f2;
+      --sky: #1da1f2;            /* أزرق فقاعة المحادثة السماوي */
+      --sky-soft: #e0f2fe;
+      --bg: #f4f6fa;             /* خلفية هادئة مائلة للكحلي الفاتح */
+      --card: #ffffff;
+      --text: #1b243b;
+      --muted: #5b6782;
+      --border: #dce2ee;
+      --success: #16a34a;
+      --whatsapp: #25D366;
+      --whatsapp-hover: #1ebe5d;
+      --danger: #d6242e;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* الهيدر العلوي بلون الشعار الكحلي مع شريط سفلي متدرج */
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 16px rgba(27, 36, 59, 0.22);
+      border-bottom: 3px solid var(--accent);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; cursor: pointer; }
+    .brand-logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--sky);
+      background: var(--primary);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+    .brand:hover .brand-logo { transform: scale(1.05); }
+    .brand h1 { font-size: 20px; font-weight: 800; letter-spacing: 0.3px; font-family: 'Inter', sans-serif; color: #fff; }
+    .brand h1 span.hadi-red { color: #ff4d57; }
+    .brand .subtitle { font-size: 12px; color: #b8c4dc; display: block; }
+
+    .login-logo {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      margin: 0 auto 14px;
+      border: 3px solid var(--primary);
+      box-shadow: 0 8px 20px rgba(27, 36, 59, 0.22);
+    }
+
+    .nav-home-btn {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 8px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      display: none;
+      transition: 0.2s;
+    }
+    .nav-home-btn:hover { background: var(--accent); border-color: var(--accent); }
+
+    /* الحاوية الرئيسية */
+    main {
+      flex: 1;
+      max-width: 1050px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 36px 20px;
+    }
+
+    .page { display: none; animation: fadeIn 0.3s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* الواجهة الرئيسية - 3 أزرار رئيسية */
+    .hero { text-align: center; margin-bottom: 36px; }
+    .hero-badge {
+      display: inline-block;
+      background: var(--sky-soft);
+      color: var(--union-blue);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(29, 161, 242, 0.3);
+    }
+    .hero h2 { font-size: 29px; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 16px; max-width: 600px; margin: 0 auto; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 22px;
+      margin-top: 24px;
+    }
+
+    .action-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 12px rgba(27, 36, 59, 0.04);
+      position: relative;
+      overflow: hidden;
+    }
+    .action-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--sky), var(--accent));
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .action-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-5px);
+      box-shadow: 0 14px 28px rgba(27, 36, 59, 0.12);
+    }
+    .action-card:hover::before { opacity: 1; }
+
+    .action-icon {
+      width: 66px; height: 66px;
+      margin: 0 auto 18px;
+      border-radius: 18px;
+      background: var(--sky-soft);
+      color: var(--primary);
+      border: 1.5px solid rgba(29, 161, 242, 0.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+    }
+    .action-card h3 { font-size: 20px; font-weight: 800; margin-bottom: 8px; color: var(--primary); }
+    .action-card p { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+    .action-btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 24px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+    .action-card:hover .action-btn { background: var(--primary); }
+
+    /* البطاقات العامة والنماذج */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(27, 36, 59, 0.04);
+    }
+    .card-brand-top {
+      border-top: 4px solid var(--accent);
+    }
+    .section-title { font-size: 22px; font-weight: 800; color: var(--primary); margin-bottom: 18px; }
+
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .course-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: 0.2s;
+    }
+    .course-card:hover {
+      border-top-color: var(--accent);
+      box-shadow: 0 10px 22px rgba(27, 36, 59, 0.08);
+    }
+    .course-tag {
+      display: inline-block;
+      background: var(--sky-soft);
+      color: var(--union-blue);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      width: fit-content;
+    }
+    .course-card h4 { font-size: 18px; font-weight: 800; margin-bottom: 8px; color: var(--primary); }
+    .course-card p { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+    .course-meta {
+      font-size: 13px; font-weight: 700; color: var(--primary);
+      padding-top: 12px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .course-meta span:last-child { color: var(--accent); }
+
+    /* الحقول والأزرار */
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; color: var(--primary); }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--sky);
+      box-shadow: 0 0 0 3px rgba(29, 161, 242, 0.15);
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-primary-navy { background: var(--primary); color: #fff; }
+    .btn-primary-navy:hover { background: var(--primary-dark); }
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-outline:hover { background: var(--primary); color: #fff; }
+    .btn-sm { padding: 8px 14px; font-size: 13px; }
+
+    .btn-whatsapp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--whatsapp);
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      margin-top: 12px;
+      transition: 0.2s;
+    }
+    .btn-whatsapp:hover { background: var(--whatsapp-hover); }
+
+    /* لوحة الطالب بعد تسجيل الدخول */
+    .student-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--union-blue) 100%);
+      color: #fff;
+      padding: 22px;
+      border-radius: var(--radius);
+      border-bottom: 4px solid var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-bottom: 3px solid var(--sky);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-box span { font-size: 13px; color: var(--muted); display: block; }
+    .stat-box strong { font-size: 22px; color: var(--primary); font-family: 'Inter', sans-serif; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 12px; text-align: right; border-bottom: 1px solid var(--border); font-size: 14px; }
+    th { background: #eef2f8; color: var(--primary); font-weight: 800; }
+
+    .badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    .badge-pass { background: #dcfce7; color: var(--success); }
+    .badge-fail { background: var(--accent-soft); color: var(--danger); }
+
+    .alert {
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin-top: 14px;
+      font-weight: 600;
+      font-size: 14px;
+      display: none;
+    }
+    .alert-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .alert-error { background: var(--accent-soft); color: #991b1b; border: 1px solid #fca5a5; }
+
+    /* قالب شهادة PDF المخفي للطباعة */
+    #certificate-print { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #certificate-print, #certificate-print * { visibility: visible; }
+      #certificate-print {
+        display: block !important;
+        position: fixed;
+        inset: 0;
+        background: #fff;
+        padding: 40px;
+        border: 12px double #1b243b;
+        text-align: center;
+      }
+    }
+
+    footer {
+      background: var(--primary);
+      text-align: center;
+      padding: 18px;
+      color: #b8c4dc;
+      font-size: 13px;
+      border-top: 3px solid var(--sky);
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       [SECTION 2: HEADER]
+  ========================================================== -->
+  <header>
+    <div class="brand" onclick="showPage('home')">
+      <img src="logo.jpg" alt="English with Hadi Logo" class="brand-logo">
+      <div>
+        <h1>English with <span class="hadi-red">Hadi</span></h1>
+        <span class="subtitle">بوابة الطلاب والاختبارات الرسمية</span>
+      </div>
+    </div>
+    <button id="backHomeBtn" class="nav-home-btn" onclick="showPage('home')">الرئيسية ←</button>
+  </header>
+
+  <main>
+    <!-- =========================================================
+         [SECTION 3: HOME PAGE (3 MAIN BUTTONS)]
+    ========================================================== -->
+    <section id="page-home" class="page active">
+      <div class="hero">
+        <span class="hero-badge">British English • IELTS • Speaking Coaching</span>
+        <h2>أهلاً بك في بوابة English with Hadi</h2>
+        <p>اختر الخدمة التي ترغب بها للبدء في رحلتك التعليمية أو متابعة ملفك الأكاديمي والمالي</p>
+      </div>
+
+      <div class="main-grid">
+        <!-- الزر الأول: عرض الكورسات -->
+        <div class="action-card" onclick="showPage('courses')">
+          <div class="action-icon">📚</div>
+          <h3>عرض الكورسات والبرامج</h3>
+          <p>تعرّف على البرامج التدريبية المتاحة (IELTS، محادثة، تأسيس) وتفاصيل التسجيل.</p>
+          <span class="action-btn">استعراض الكورسات</span>
+        </div>
+
+        <!-- الزر الثاني: حجز موعد تحديد مستوى -->
+        <div class="action-card" onclick="showPage('booking')">
+          <div class="action-icon">📅</div>
+          <h3>حجز موعد تحديد مستوى</h3>
+          <p>احجز جلسة تقييم لمستواك في اللغة الإنجليزية حسب المواعيد المتاحة (أونلاين أو حضوري).</p>
+          <span class="action-btn">احجز موعدك الآن</span>
+        </div>
+
+        <!-- الزر الثالث: تسجيل دخول الطلاب -->
+        <div class="action-card" onclick="showPage('login')">
+          <div class="action-icon">🎓</div>
+          <h3>تسجيل دخول الطلاب</h3>
+          <p>ادخل باستخدام كودك الخاص وكلمة المرور لعرض علاماتك، شهاداتك، وأقساطك.</p>
+          <span class="action-btn">دخول الطالب</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         [SECTION 4: COURSES PAGE]
+    ========================================================== -->
+    <section id="page-courses" class="page">
+      <h2 class="section-title">الكورسات والبرامج التدريبية المتاحة</h2>
+      <div id="coursesContainer" class="courses-grid"></div>
+
+      <div class="card card-brand-top" style="margin-top: 28px;">
+        <h3 style="margin-bottom: 12px; color: var(--primary);">هل لديك استفسار حول كورس معين؟</h3>
+        <form onsubmit="submitInquiry(event)">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+            <div class="form-group">
+              <label>الاسم الكامل</label>
+              <input type="text" id="inqName" required placeholder="أدخل اسمك">
+            </div>
+            <div class="form-group">
+              <label>رقم الهاتف (واتساب / تيليجرام)</label>
+              <input type="tel" id="inqPhone" required placeholder="09XXXXXXXX">
+            </div>
+            <div class="form-group">
+              <label>الكورس المطلوب</label>
+              <select id="inqCourse">
+                <option value="IELTS Preparation">IELTS Preparation</option>
+                <option value="Speaking Club">Speaking Club</option>
+                <option value="General English">General English</option>
+                <option value="Young Learners">Young Learners</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>رسالتك أو استفسارك</label>
+            <textarea id="inqMsg" rows="2" placeholder="اكتب سؤالك هنا..."></textarea>
+          </div>
+          <button type="submit" class="btn">إرسال الاستفسار</button>
+          <div id="inqAlert" class="alert alert-success">تم استلام استفسارك بنجاح! سنتواصل معك في أقرب وقت.</div>
+        </form>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         [SECTION 5: PLACEMENT TEST BOOKING PAGE]
+    ========================================================== -->
+    <section id="page-booking" class="page">
+      <div class="card card-brand-top" style="max-width: 650px; margin: 0 auto;">
+        <h2 class="section-title">حجز موعد اختبار تحديد مستوى</h2>
+        <p style="color: var(--muted); margin-bottom: 20px; font-size: 14px;">
+          اختر اليوم والساعة المناسبة لك من المواعيد المتاحة، وسيتم تثبيت الموعد وإرسال تفاصيله مباشرة عبر واتساب.
+        </p>
+
+        <form onsubmit="submitBooking(event)">
+          <div class="form-group">
+            <label>الاسم الكامل للطالب</label>
+            <input type="text" id="bookName" required placeholder="الاسم والكنية">
+          </div>
+
+          <div class="form-group">
+            <label>رقم الواتساب (لإرسال تفاصيل الموعد عليه)</label>
+            <input type="tel" id="bookPhone" required placeholder="09XXXXXXXX أو +9639XXXXXXXX" style="direction: ltr; text-align: right;">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <div class="form-group">
+              <label>التاريخ المطلوب</label>
+              <input type="date" id="bookDate" required>
+            </div>
+            <div class="form-group">
+              <label>الوقت المتاح</label>
+              <select id="bookSlot" required>
+                <option value="04:00 PM">04:00 عصراً</option>
+                <option value="04:30 PM">04:30 عصراً</option>
+                <option value="05:00 PM">05:00 مساءً</option>
+                <option value="05:30 PM">05:30 مساءً</option>
+                <option value="06:00 PM">06:00 مساءً</option>
+                <option value="07:00 PM">07:00 مساءً</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <div class="form-group">
+              <label>طريقة الحضور</label>
+              <select id="bookMode">
+                <option value="Online">أونلاين (Online)</option>
+                <option value="In-Person">حضوري (In-Person)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>الهدف من الدراسة</label>
+              <select id="bookGoal">
+                <option value="IELTS">تحضير لامتحان IELTS</option>
+                <option value="Speaking">تقوية المحادثة والطلاقة</option>
+                <option value="General">تأسيس وتطوير عام</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn" style="width: 100%;">تأكيد الحجز وإرسال التفاصيل عبر واتساب</button>
+        </form>
+
+        <div id="bookAlert" class="alert alert-success"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         [SECTION 6: STUDENT LOGIN & DASHBOARD]
+    ========================================================== -->
+    <section id="page-login" class="page">
+      <!-- شاشة تسجيل الدخول -->
+      <div id="loginBox" class="card card-brand-top" style="max-width: 440px; margin: 20px auto;">
+        <img src="logo.jpg" alt="English with Hadi Logo" class="login-logo">
+        <h2 class="section-title" style="text-align: center;">تسجيل دخول الطالب</h2>
+        <p style="text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 20px;">
+          أدخل كود الطالب الخاص بك وكلمة المرور
+        </p>
+        <form onsubmit="handleStudentLogin(event)">
+          <div class="form-group">
+            <label>كود الطالب (Student Code)</label>
+            <input type="text" id="loginCode" required placeholder="مثال: EWH-2026-002" style="direction: ltr; text-align: left;">
+          </div>
+          <div class="form-group">
+            <label>كلمة المرور (Password)</label>
+            <input type="password" id="loginPass" required placeholder="••••••••" style="direction: ltr; text-align: left;">
+          </div>
+          <button type="submit" class="btn" style="width: 100%;">دخول إلى ملفي الشخصي</button>
+          <div id="loginError" class="alert alert-error">كود الطالب أو كلمة المرور غير صحيحة.</div>
+        </form>
+        <p style="font-size: 12px; color: var(--muted); text-align: center; margin-top: 14px;">
+          للتجربة الفورية: الكود <b>EWH-2026-001</b> وكلمة المرور <b>1234</b>
+        </p>
+      </div>
+
+      <!-- لوحة الطالب بعد الدخول -->
+      <div id="studentDashboard" style="display: none;">
+        <div class="student-header">
+          <div>
+            <h2 id="stNameDisplay" style="font-size: 22px;">اسم الطالب</h2>
+            <span id="stMetaDisplay" style="font-size: 13px; color: #cbd5e1;">الكود: EWH-2026-001 | الكورس: IELTS</span>
+          </div>
+          <button class="btn btn-sm" style="background: var(--accent);" onclick="logoutStudent()">تسجيل خروج</button>
+        </div>
+
+        <!-- ملخص مالي وأكاديمي سريع -->
+        <div class="stats-row">
+          <div class="stat-box">
+            <span>المعدل العام</span>
+            <strong id="stAvgDisplay">0%</strong>
+          </div>
+          <div class="stat-box">
+            <span>النتيجة النهائية</span>
+            <strong id="stStatusDisplay">-</strong>
+          </div>
+          <div class="stat-box">
+            <span>المدفوع</span>
+            <strong id="stPaidDisplay" style="color: var(--success);">$0</strong>
+          </div>
+          <div class="stat-box">
+            <span>المتبقي من الأقساط</span>
+            <strong id="stBalanceDisplay" style="color: var(--danger);">$0</strong>
+          </div>
+        </div>
+
+        <!-- جدول العلامات -->
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+            <h3 style="font-size: 18px; color: var(--primary);">سجل علامات المهارات الخمس</h3>
+            <button class="btn btn-sm" onclick="printCertificate()">📄 تحميل شهادة النتيجة (PDF)</button>
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Reading</th>
+                  <th>Writing</th>
+                  <th>Listening</th>
+                  <th>Speaking</th>
+                  <th>Grammar</th>
+                  <th>تاريخ الإصدار</th>
+                </tr>
+              </thead>
+              <tbody id="gradesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- السجل المالي والطلبات الإضافية -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+          <div class="card">
+            <h3 style="font-size: 18px; margin-bottom: 12px; color: var(--primary);">سجل الدفعات والأقساط</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>المبلغ</th>
+                  <th>طريقة الدفع</th>
+                </tr>
+              </thead>
+              <tbody id="paymentsTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size: 18px; margin-bottom: 12px; color: var(--primary);">إجراءات وطلبات سريعة</h3>
+            <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px;">
+              يمكنك إرسال طلب تجديد اشتراكك أو حجز جلسة تقييم ومراجعة إضافية مباشرة:
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <button class="btn btn-outline" onclick="sendStudentRequest('طلب تجديد اشتراك / باقة جلسات جديدة')">🔄 طلب تجديد الكورس</button>
+              <button class="btn btn-outline" onclick="sendStudentRequest('طلب حجز جلسة تقييم مستوى إضافية')">📝 حجز جلسة تقييم إضافية</button>
+              <button class="btn btn-outline" onclick="sendStudentRequest('طلب حجز جلسة مراجعة خاصة')">🎯 حجز جلسة مراجعة</button>
+            </div>
+            <div id="reqAlert" class="alert alert-success"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- قالب طباعة الشهادة PDF -->
+  <div id="certificate-print" dir="ltr">
+    <img src="logo.jpg" alt="English with Hadi Logo" style="width: 90px; height: 90px; border-radius: 50%; object-fit: cover; margin-bottom: 12px; border: 3px solid #1b243b;">
+    <h1 style="font-size: 30px; color: #1b243b; margin-bottom: 6px;">ENGLISH WITH <span style="color: #d6242e;">HADI</span></h1>
+    <p style="color: #5b6782; letter-spacing: 2px; font-size: 13px; margin-bottom: 30px;">OFFICIAL LANGUAGE ASSESSMENT REPORT</p>
+    <p style="font-size: 16px;">This certifies that</p>
+    <h2 id="certName" style="font-size: 28px; color: #012169; margin: 12px 0;">Student Name</h2>
+    <p id="certCode" style="font-size: 14px; color: #475569; margin-bottom: 24px;">Student ID: EWH-2026-001</p>
+    <table style="width: 80%; margin: 0 auto 24px; border: 1px solid #cbd5e1;" id="certTable"></table>
+    <h3 id="certResult" style="font-size: 22px; margin-bottom: 20px;">STATUS: PASSED</h3>
+    <p id="certDate" style="font-size: 13px; color: #64748b;">Issue Date: 2026-12-04</p>
+    <div style="margin-top: 40px; font-weight: bold; color: #1b243b;">Instructor Signature: Hadi</div>
+  </div>
+
+  <footer>
+    © 2026 English with Hadi — All Rights Reserved
+  </footer>
+
+  <!-- =========================================================
+       [JS-1: CONFIGURATION & GOOGLE DRIVE SYNC]
+       ضع رابط Web App URL الخاص بـ Google Apps Script داخل SYNC_URL أدناه
+  ========================================================== -->
+  <script>
+    const CONFIG = {
+      SYNC_URL: "", // <-- الصق رابط Google Apps Script هنا بين علامتي التنصيص
+      PASS_MARK: 60,
+      DEFAULT_COUNTRY_CODE: "963"
+    };
+
+    let PORTAL_DATA = {
+      courses: [
+        { tag: "تحضير امتحانات", title: "IELTS Preparation Program", desc: "برنامج تدريبي فردي مكثف (25–30 جلسة) لتطوير المهارات الأربع وتحقيق الدرجة المطلوبة.", duration: "25 - 30 جلسة", price: "$6 أونلاين / $8 حضوري" },
+        { tag: "طلاقة ومحادثة", title: "Speaking Club", desc: "جلسات تفاعلية مبنية على أطر التواصل الحديثة والمناظرات لكسر حاجز التردد وبناء الثقة.", duration: "مستمر", price: "اشتراك شهري" },
+        { tag: "تأسيس وتطوير", title: "General English & Grammar", desc: "بناء القواعد والمفردات والاستماع بأسلوب عملي حديث بعيداً عن التلقين التقليدي.", duration: "حسب المستوى", price: "فردي / مجموعات" }
+      ],
+      students: [
+        {
+          code: "EWH-2026-001",
+          pass: "1234",
+          name: "طارق العلي",
+          course: "IELTS Preparation",
+          grades: { reading: 78, writing: 72, listening: 85, speaking: 80, grammar: 75, date: "2026-12-01" },
+          totalFee: 180,
+          payments: [
+            { date: "2026-11-01", amount: 60, method: "شام كاش (Sham Cash)" },
+            { date: "2026-11-20", amount: 60, method: "نقداً (Cash)" }
+          ]
+        },
+        {
+          code: "EWH-2026-002",
+          pass: "HS#4829",
+          name: "حمزة صالح شمالي",
+          course: "IELTS Preparation",
+          grades: { reading: 82, writing: 76, listening: 88, speaking: 84, grammar: 79, date: "2026-12-05" },
+          totalFee: 180,
+          payments: [
+            { date: "2026-11-10", amount: 60, method: "شام كاش (Sham Cash)" },
+            { date: "2026-12-01", amount: 40, method: "نقداً (Cash)" }
+          ]
+        }
+      ]
+    };
+
+    let currentStudent = null;
+
+    /* =========================================================
+       [JS-2: NAVIGATION & INITIALIZATION]
+    ========================================================== */
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + pageId).classList.add('active');
+      document.getElementById('backHomeBtn').style.display = (pageId === 'home') ? 'none' : 'inline-block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCourses() {
+      const container = document.getElementById('coursesContainer');
+      container.innerHTML = PORTAL_DATA.courses.map(c => `
+        <div class="course-card">
+          <div>
+            <span class="course-tag">${c.tag}</span>
+            <h4>${c.title}</h4>
+            <p>${c.desc}</p>
+          </div>
+          <div class="course-meta">
+            <span>⏱ ${c.duration}</span>
+            <span>${c.price}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================
+       [JS-3: LIVE SYNC WITH GOOGLE SHEETS / DRIVE]
+    ========================================================== */
+    async function syncFromCloud() {
+      if (!CONFIG.SYNC_URL) return;
+      try {
+        const res = await fetch(CONFIG.SYNC_URL + "?action=getPortalData");
+        const cloudData = await res.json();
+        if (cloudData && cloudData.students) {
+          PORTAL_DATA = cloudData;
+          renderCourses();
+        }
+      } catch (err) {
+        console.warn("Running in local mode:", err);
+      }
+    }
+
+    async function pushToCloud(payload) {
+      if (!CONFIG.SYNC_URL) return;
+      try {
+        await fetch(CONFIG.SYNC_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.error("Sync push error:", err);
+      }
+    }
+
+    /* =========================================================
+       [JS-4: BOOKING, INQUIRIES & WHATSAPP AUTO-MESSAGE]
+    ========================================================== */
+    function formatWhatsAppNumber(rawPhone) {
+      let digits = rawPhone.replace(/\D/g, '');
+      if (digits.startsWith('00')) {
+        digits = digits.slice(2);
+      } else if (digits.startsWith('0')) {
+        digits = CONFIG.DEFAULT_COUNTRY_CODE + digits.slice(1);
+      }
+      return digits;
+    }
+
+    function submitInquiry(e) {
+      e.preventDefault();
+      const payload = {
+        type: "INQUIRY",
+        name: document.getElementById('inqName').value,
+        phone: document.getElementById('inqPhone').value,
+        course: document.getElementById('inqCourse').value,
+        message: document.getElementById('inqMsg').value,
+        createdAt: new Date().toISOString()
+      };
+      pushToCloud(payload);
+      e.target.reset();
+      const alertBox = document.getElementById('inqAlert');
+      alertBox.style.display = 'block';
+      setTimeout(() => alertBox.style.display = 'none', 5000);
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      const name = document.getElementById('bookName').value.trim();
+      const phone = document.getElementById('bookPhone').value.trim();
+      const date = document.getElementById('bookDate').value;
+      const slotSelect = document.getElementById('bookSlot');
+      const slot = slotSelect.value;
+      const slotLabel = slotSelect.options[slotSelect.selectedIndex].text;
+      const modeSelect = document.getElementById('bookMode');
+      const mode = modeSelect.value;
+      const modeLabel = modeSelect.options[modeSelect.selectedIndex].text;
+      const goalSelect = document.getElementById('bookGoal');
+      const goal = goalSelect.value;
+      const goalLabel = goalSelect.options[goalSelect.selectedIndex].text;
+
+      pushToCloud({ type: "BOOKING", name, phone, date, slot, mode, goal });
+
+      const waPhone = formatWhatsAppNumber(phone);
+      const waMessage = 
+`أهلاً بك يا *${name}* في *English with Hadi* 🎓
+تم تأكيد حجز موعد اختبار تحديد المستوى الخاص بك بنجاح بالتفاصيل التالية:
+
+📅 *التاريخ:* ${date}
+⏰ *الوقت:* ${slotLabel} (${slot})
+📍 *طريقة الحضور:* ${modeLabel}
+🎯 *الهدف الدراسي:* ${goalLabel}
+📱 *رقم التواصل المسجل:* ${phone}
+
+يرجى الاحتفاظ بهذه الرسالة، ونتطلع للقائك!`;
+
+      const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(waMessage)}`;
+
+      const alertBox = document.getElementById('bookAlert');
+      alertBox.innerHTML = `
+        <div>✅ تم تأكيد حجز موعدك بنجاح يا <b>${name}</b>!</div>
+        <div style="margin-top: 6px; font-size: 13px;">
+          📅 التاريخ: <b>${date}</b> | ⏰ الساعة: <b>${slotLabel}</b> | 📍 الحضور: <b>${modeLabel}</b> | 🎯 الهدف: <b>${goalLabel}</b>
+        </div>
+        <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
+          📲 فتح وإرسال تفاصيل الموعد عبر واتساب
+        </a>
+      `;
+      alertBox.style.display = 'block';
+
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      e.target.reset();
+    }
+
+    /* =========================================================
+       [JS-5: STUDENT LOGIN & DASHBOARD]
+    ========================================================== */
+    function handleStudentLogin(e) {
+      e.preventDefault();
+      const code = document.getElementById('loginCode').value.trim().toUpperCase();
+      const pass = document.getElementById('loginPass').value.trim();
+
+      const student = PORTAL_DATA.students.find(s => s.code.toUpperCase() === code && s.pass === pass);
+      if (!student) {
+        document.getElementById('loginError').style.display = 'block';
+        return;
+      }
+
+      document.getElementById('loginError').style.display = 'none';
+      currentStudent = student;
+      renderStudentDashboard(student);
+    }
+
+    function renderStudentDashboard(st) {
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('studentDashboard').style.display = 'block';
+
+      document.getElementById('stNameDisplay').textContent = st.name;
+      document.getElementById('stMetaDisplay').textContent = `الكود: ${st.code} | البرنامج: ${st.course}`;
+
+      const g = st.grades;
+      const avg = Math.round((g.reading + g.writing + g.listening + g.speaking + g.grammar) / 5);
+      const passed = avg >= CONFIG.PASS_MARK;
+
+      document.getElementById('stAvgDisplay').textContent = avg + "%";
+      document.getElementById('stStatusDisplay').innerHTML = passed
+        ? '<span class="badge badge-pass">ناجح (Passed)</span>'
+        : '<span class="badge badge-fail">غير مجتاز (Failed)</span>';
+
+      document.getElementById('gradesTableBody').innerHTML = `
+        <tr>
+          <td><b>${g.reading}</b></td>
+          <td><b>${g.writing}</b></td>
+          <td><b>${g.listening}</b></td>
+          <td><b>${g.speaking}</b></td>
+          <td><b>${g.grammar}</b></td>
+          <td>${g.date}</td>
+        </tr>
+      `;
+
+      const paid = st.payments.reduce((sum, p) => sum + Number(p.amount), 0);
+      const balance = Math.max(0, st.totalFee - paid);
+      document.getElementById('stPaidDisplay').textContent = "$" + paid;
+      document.getElementById('stBalanceDisplay').textContent = "$" + balance;
+
+      document.getElementById('paymentsTableBody').innerHTML = st.payments.map(p => `
+        <tr>
+          <td>${p.date}</td>
+          <td><b>$${p.amount}</b></td>
+          <td>${p.method}</td>
+        </tr>
+      `).join('');
+    }
+
+    function logoutStudent() {
+      currentStudent = null;
+      document.getElementById('studentDashboard').style.display = 'none';
+      document.getElementById('loginBox').style.display = 'block';
+      document.getElementById('loginPass').value = '';
+    }
+
+    function sendStudentRequest(requestType) {
+      if (!currentStudent) return;
+      pushToCloud({
+        type: "STUDENT_REQUEST",
+        code: currentStudent.code,
+        name: currentStudent.name,
+        request: requestType,
+        createdAt: new Date().toISOString()
+      });
+      const alertBox = document.getElementById('reqAlert');
+      alertBox.textContent = `✅ تم إرسال "${requestType}" بنجاح! سيتم التواصل معك قريباً.`;
+      alertBox.style.display = 'block';
+      setTimeout(() => alertBox.style.display = 'none', 5000);
+    }
+
+    /* =========================================================
+       [JS-6: PDF CERTIFICATE GENERATOR]
+    ========================================================== */
+    function printCertificate() {
+      if (!currentStudent) return;
+      const g = currentStudent.grades;
+      const avg = Math.round((g.reading + g.writing + g.listening + g.speaking + g.grammar) / 5);
+      const passed = avg >= CONFIG.PASS_MARK;
+
+      document.getElementById('certName').textContent = currentStudent.name;
+      document.getElementById('certCode').textContent = `Student Code: ${currentStudent.code} | Course: ${currentStudent.course}`;
+      document.getElementById('certTable').innerHTML = `
+        <tr><th>Reading</th><th>Writing</th><th>Listening</th><th>Speaking</th><th>Grammar</th><th>Average</th></tr>
+        <tr><td>${g.reading}</td><td>${g.writing}</td><td>${g.listening}</td><td>${g.speaking}</td><td>${g.grammar}</td><td><b>${avg}%</b></td></tr>
+      `;
+      document.getElementById('certResult').textContent = passed ? "STATUS: PASSED" : "STATUS: NOT PASSED";
+      document.getElementById('certResult').style.color = passed ? "#16a34a" : "#d6242e";
+      document.getElementById('certDate').textContent = `Issue Date: ${g.date}`;
+
+      window.print();
+    }
+
+    // تشغيل التطبيق عند التحميل
+    renderCourses();
+    syncFromCloud();
+  </script>
+</body>
+</html>

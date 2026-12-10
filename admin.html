@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English with Hadi — Admin Portal</title>
+  <link rel="icon" type="image/jpeg" href="logo.jpg">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- =========================================================
+       [SECTION 1: BRAND & STYLES (CSS) — LOGO PALETTE]
+  ========================================================== -->
+  <style>
+    :root {
+      --primary: #1b243b;        /* كحلي خلفية الشعار */
+      --primary-dark: #111727;
+      --union-blue: #012169;
+      --accent: #d6242e;         /* أحمر كلمة HADI */
+      --accent-hover: #b51b24;
+      --accent-soft: #fef2f2;
+      --sky: #1da1f2;            /* أزرق فقاعة المحادثة */
+      --sky-soft: #e0f2fe;
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --text: #1b243b;
+      --muted: #5b6782;
+      --border: #dce2ee;
+      --success: #16a34a;
+      --whatsapp: #25D366;
+      --danger: #d6242e;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* الهيدر العلوي */
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 16px rgba(27, 36, 59, 0.22);
+      border-bottom: 3px solid var(--accent);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--sky);
+      background: var(--primary);
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 20px; font-weight: 800; font-family: 'Inter', sans-serif; color: #fff; }
+    .brand h1 span.hadi-red { color: #ff4d57; }
+    .brand .subtitle { font-size: 12px; color: #b8c4dc; display: block; }
+
+    .admin-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-right: 8px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .role-pill {
+      background: rgba(29, 161, 242, 0.18);
+      border: 1px solid var(--sky);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    .login-logo {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      margin: 0 auto 14px;
+      border: 3px solid var(--primary);
+      box-shadow: 0 8px 20px rgba(27, 36, 59, 0.2);
+    }
+
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 20px;
+    }
+
+    /* البطاقات */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(27, 36, 59, 0.04);
+    }
+    .card-brand-top { border-top: 4px solid var(--accent); }
+    .card-sky-top { border-top: 4px solid var(--sky); }
+    .section-title { font-size: 20px; font-weight: 800; color: var(--primary); margin-bottom: 16px; }
+
+    /* الإحصائيات السريعة */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-bottom: 4px solid var(--sky);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+    }
+    .stat-box span { font-size: 13px; color: var(--muted); display: block; }
+    .stat-box strong { font-size: 26px; color: var(--primary); font-family: 'Inter', sans-serif; }
+
+    /* التبويبات */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--primary);
+      border: 1.5px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn:hover { border-color: var(--sky); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .tab-btn.locked {
+      background: #f1f5f9;
+      color: var(--muted);
+      border-style: dashed;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* الحقول والأزرار */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-weight: 700; font-size: 13px; margin-bottom: 5px; color: var(--primary); }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--sky);
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-navy { background: var(--primary); color: #fff; }
+    .btn-navy:hover { background: var(--primary-dark); }
+    .btn-sky { background: var(--sky); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-whatsapp { background: var(--whatsapp); color: #fff; text-decoration: none; display: inline-block; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    /* الجداول */
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 11px 10px; text-align: right; border-bottom: 1px solid var(--border); font-size: 13px; }
+    th { background: #eef2f8; color: var(--primary); font-weight: 800; }
+    tr:hover td { background: #f8fafc; }
+
+    .badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+    .badge-pass { background: #dcfce7; color: var(--success); }
+    .badge-fail { background: var(--accent-soft); color: var(--danger); }
+    .badge-sky { background: var(--sky-soft); color: var(--primary); }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-top: 12px;
+      font-weight: 600;
+      font-size: 13px;
+      display: none;
+    }
+    .alert-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .alert-error { background: var(--accent-soft); color: #991b1b; border: 1px solid #fca5a5; }
+
+    /* نافذة منبثقة */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 23, 39, 0.65);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: var(--radius);
+      border-top: 5px solid var(--accent);
+      max-width: 740px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    footer {
+      background: var(--primary);
+      text-align: center;
+      padding: 16px;
+      color: #b8c4dc;
+      font-size: 13px;
+      border-top: 3px solid var(--sky);
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       [SECTION 2: HEADER]
+  ========================================================== -->
+  <header>
+    <div class="brand">
+      <img src="logo.jpg" alt="English with Hadi Logo" class="brand-logo">
+      <div>
+        <h1>English with <span class="hadi-red">Hadi</span> <span class="admin-badge">ADMIN PANEL</span></h1>
+        <span class="subtitle">لوحة تحكم الإدارة والطلاب والمالية والكورسات</span>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span id="currentRoleBadge" class="role-pill" style="display: none;"></span>
+      <button id="adminLogoutBtn" class="btn btn-sm" style="display:none;" onclick="logoutAdmin()">تسجيل خروج</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- =========================================================
+         [SECTION 3: ADMIN & STAFF LOGIN]
+    ========================================================== -->
+    <div id="adminLoginBox" class="card card-brand-top" style="max-width: 440px; margin: 30px auto;">
+      <img src="logo.jpg" alt="English with Hadi Logo" class="login-logo">
+      <h2 class="section-title" style="text-align: center;">دخول لوحة الإدارة والموظفين</h2>
+      <p style="text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 18px;">
+        أدخل كلمة السر الرئيسية للوصول الكامل، أو كلمة السر الخاصة بقسمك
+      </p>
+      <form onsubmit="handleAdminLogin(event)">
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" id="adminPassInput" required placeholder="••••••••" style="direction: ltr; text-align: left;">
+        </div>
+        <button type="submit" class="btn" style="width: 100%;">دخول إلى لوحة التحكم</button>
+        <div id="adminLoginError" class="alert alert-error">كلمة المرور غير صحيحة.</div>
+      </form>
+    </div>
+
+    <!-- =========================================================
+         [SECTION 4: ADMIN DASHBOARD]
+    ========================================================== -->
+    <div id="adminDashboard" style="display: none;">
+      <!-- ملخص الإحصائيات -->
+      <div id="statsRowContainer" class="stats-row">
+        <div class="stat-box">
+          <span>إجمالي الطلاب</span>
+          <strong id="statTotalStudents">0</strong>
+        </div>
+        <div class="stat-box" id="statCardPaid">
+          <span>المقبوضات المالية</span>
+          <strong id="statTotalPaid" style="color: var(--success);">$0</strong>
+        </div>
+        <div class="stat-box" id="statCardDue">
+          <span>الذمم المتبقية</span>
+          <strong id="statTotalDue" style="color: var(--danger);">$0</strong>
+        </div>
+        <div class="stat-box">
+          <span>مواعيد تحديد المستوى</span>
+          <strong id="statTotalBookings" style="color: var(--sky);">0</strong>
+        </div>
+      </div>
+
+      <!-- أزرار التنقل بين الأقسام -->
+      <div class="tabs">
+        <button id="btn-tab-students" class="tab-btn" onclick="requestTabAccess('students')">
+          <span class="lock-icon">🔒</span> 🎓 إدارة الطلاب والعلامات
+        </button>
+        <button id="btn-tab-finance" class="tab-btn" onclick="requestTabAccess('finance')">
+          <span class="lock-icon">🔒</span> 💰 المقبوضات المالية
+        </button>
+        <button id="btn-tab-courses" class="tab-btn" onclick="requestTabAccess('courses')">
+          <span class="lock-icon">🔒</span> 📚 إدارة الكورسات
+        </button>
+        <button id="btn-tab-bookings" class="tab-btn" onclick="requestTabAccess('bookings')">
+          <span class="lock-icon">🔒</span> 📅 مواعيد تحديد المستوى
+        </button>
+        <button id="btn-tab-sync" class="tab-btn" onclick="requestTabAccess('sync')">
+          <span class="lock-icon">🔒</span> ☁️ المزامنة والنسخ الاحتياطي
+        </button>
+        <button id="btn-tab-security" class="tab-btn" style="display:none;" onclick="requestTabAccess('security')">
+          👑 كلمات السر والصلاحيات
+        </button>
+      </div>
+
+      <!-- =========================================================
+           [TAB 1: STUDENTS MANAGEMENT]
+      ========================================================== -->
+      <div id="tab-students" class="tab-panel">
+        <div class="card card-brand-top">
+          <h3 class="section-title">➕ إضافة طالب جديد</h3>
+          <form onsubmit="addNewStudent(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>اسم الطالب الكامل</label>
+                <input type="text" id="newStName" required placeholder="مثال: سحر محمود التلا">
+              </div>
+              <div class="form-group">
+                <label>البرنامج / الكورس</label>
+                <select id="newStCourse"></select>
+              </div>
+              <div class="form-group">
+                <label>كود الطالب (تلقائي أو مخصص)</label>
+                <input type="text" id="newStCode" required style="direction: ltr; text-align: left;">
+              </div>
+              <div class="form-group">
+                <label>كلمة المرور</label>
+                <input type="text" id="newStPass" required style="direction: ltr; text-align: left;">
+              </div>
+              <div class="form-group">
+                <label>إجمالي الرسوم ($)</label>
+                <input type="number" id="newStFee" value="180" required>
+              </div>
+              <div class="form-group">
+                <label>الدفعة الأولى (اختياري $)</label>
+                <input type="number" id="newStInitPay" value="0" min="0">
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-top: 6px;">
+              <div class="form-group"><label>Reading</label><input type="number" id="newStR" min="0" max="100" value="0"></div>
+              <div class="form-group"><label>Writing</label><input type="number" id="newStW" min="0" max="100" value="0"></div>
+              <div class="form-group"><label>Listening</label><input type="number" id="newStL" min="0" max="100" value="0"></div>
+              <div class="form-group"><label>Speaking</label><input type="number" id="newStS" min="0" max="100" value="0"></div>
+              <div class="form-group"><label>Grammar</label><input type="number" id="newStG" min="0" max="100" value="0"></div>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="submit" class="btn">حفظ وإضافة الطالب</button>
+              <button type="button" class="btn btn-navy" onclick="generateCredentials()">🔄 توليد كود وكلمة مرور جديدة</button>
+            </div>
+            <div id="addStAlert" class="alert alert-success"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+            <h3 class="section-title" style="margin-bottom: 0;">سجل الطلاب المسجلين</h3>
+            <input type="text" id="searchStudentInput" onkeyup="renderStudentsTable()" placeholder="🔍 بحث بالاسم أو الكود..." style="max-width: 260px;">
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>الكود</th>
+                  <th>كلمة المرور</th>
+                  <th>اسم الطالب</th>
+                  <th>الكورس</th>
+                  <th>المعدل</th>
+                  <th>المدفوع / المتبقي</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="adminStudentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           [TAB 2: FINANCIAL RECEIPTS MANAGEMENT]
+      ========================================================== -->
+      <div id="tab-finance" class="tab-panel">
+        <div class="card card-brand-top">
+          <h3 class="section-title">➕ تسجيل مقبوض مالي جديد</h3>
+          <form onsubmit="addQuickPayment(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>اختر الطالب</label>
+                <select id="finStudentSelect" required></select>
+              </div>
+              <div class="form-group">
+                <label>المبلغ المقبوض ($)</label>
+                <input type="number" id="finAmountInput" min="1" step="any" required placeholder="مثال: 60">
+              </div>
+              <div class="form-group">
+                <label>طريقة الدفع</label>
+                <select id="finMethodInput">
+                  <option value="شام كاش (Sham Cash)">شام كاش (Sham Cash)</option>
+                  <option value="نقداً (Cash)">نقداً (Cash)</option>
+                  <option value="حوالة مالية">حوالة مالية</option>
+                  <option value="USDT / تحويل رقمي">USDT / تحويل رقمي</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>تاريخ القبض</label>
+                <input type="date" id="finDateInput" required>
+              </div>
+              <div class="form-group">
+                <label>ملاحظات (اختياري)</label>
+                <input type="text" id="finNoteInput" placeholder="مثال: القسط الثاني">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-success">💾 تسجيل المقبوض المالي</button>
+            <div id="finAlert" class="alert alert-success"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+            <h3 class="section-title" style="margin-bottom: 0;">سجل المقبوضات المالية الكامل</h3>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <input type="text" id="searchFinanceInput" onkeyup="renderFinanceTable()" placeholder="🔍 بحث باسم الطالب أو الطريقة..." style="max-width: 240px;">
+              <button class="btn btn-sm btn-navy" onclick="exportFinanceCSV()">📥 تصدير CSV</button>
+            </div>
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>اسم الطالب</th>
+                  <th>الكود</th>
+                  <th>المبلغ</th>
+                  <th>طريقة الدفع</th>
+                  <th>ملاحظات</th>
+                  <th>إجراءات التعديل</th>
+                </tr>
+              </thead>
+              <tbody id="financeTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           [TAB 3: COURSES MANAGEMENT]
+      ========================================================== -->
+      <div id="tab-courses" class="tab-panel">
+        <div class="card card-brand-top">
+          <h3 class="section-title">➕ إضافة برنامج تدريبي / كورس جديد</h3>
+          <form onsubmit="addNewCourse(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>عنوان الكورس (بالإنكليزية أو العربية)</label>
+                <input type="text" id="newCourseTitle" required placeholder="مثال: Academic Writing Mastery">
+              </div>
+              <div class="form-group">
+                <label>التصنيف / الشارة (Tag)</label>
+                <input type="text" id="newCourseTag" required placeholder="مثال: مهارات أكاديمية">
+              </div>
+              <div class="form-group">
+                <label>المدة / عدد الجلسات</label>
+                <input type="text" id="newCourseDuration" required placeholder="مثال: 20 جلسة">
+              </div>
+              <div class="form-group">
+                <label>التكلفة / السعر</label>
+                <input type="text" id="newCoursePrice" required placeholder="مثال: $6 أونلاين / $8 حضوري">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>وصف الكورس</label>
+              <textarea id="newCourseDesc" rows="2" required placeholder="اكتب وصفاً مختصراً لمحاور الكورس والفئة المستهدفة..."></textarea>
+            </div>
+            <button type="submit" class="btn">➕ إضافة الكورس للبوابة</button>
+            <div id="courseAlert" class="alert alert-success"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">📚 البرامج التدريبية الحالية (قابلة للتعديل والحذف)</h3>
+          <div id="adminCoursesList"></div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           [TAB 4: PLACEMENT BOOKINGS & REQUESTS]
+      ========================================================== -->
+      <div id="tab-bookings" class="tab-panel">
+        <div class="card card-brand-top">
+          <h3 class="section-title">➕ إضافة موعد تحديد مستوى يدوياً</h3>
+          <form onsubmit="addManualBooking(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>اسم الطالب</label>
+                <input type="text" id="bkName" required placeholder="مثال: ميرال جبور">
+              </div>
+              <div class="form-group">
+                <label>رقم الواتساب</label>
+                <input type="text" id="bkPhone" required placeholder="09xxxxxxxx" style="direction: ltr; text-align: left;">
+              </div>
+              <div class="form-group">
+                <label>التاريخ</label>
+                <input type="date" id="bkDate" required>
+              </div>
+              <div class="form-group">
+                <label>الوقت</label>
+                <input type="text" id="bkSlot" required placeholder="06:00 PM" style="direction: ltr; text-align: left;">
+              </div>
+              <div class="form-group">
+                <label>الطريقة</label>
+                <select id="bkMode">
+                  <option value="Online">Online</option>
+                  <option value="In-Person (حضوري)">In-Person (حضوري)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>الهدف</label>
+                <input type="text" id="bkGoal" value="IELTS / Speaking">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-sky">حفظ الموعد</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">📅 طلبات ومواعيد تحديد المستوى الواردة</h3>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>اسم الطالب</th>
+                  <th>رقم الهاتف</th>
+                  <th>التاريخ والوقت</th>
+                  <th>الطريقة</th>
+                  <th>الهدف</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="bookingsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           [TAB 5: SYNC & EXPORT]
+      ========================================================== -->
+      <div id="tab-sync" class="tab-panel">
+        <div class="card card-brand-top">
+          <h3 class="section-title">☁️ مزامنة البيانات مع بوابة الطلاب (Student Portal)</h3>
+          <p style="font-size: 14px; color: var(--muted); margin-bottom: 16px;">
+            يمكنك ربط رابط <b>Google Apps Script Web App</b> للمزامنة التلقائية الفورية، أو نسخ كود البيانات المحدّث ولصقه مباشرة في ملف الطالب.
+          </p>
+          <div class="form-group">
+            <label>رابط Google Apps Script (SYNC_URL)</label>
+            <input type="text" id="syncUrlInput" placeholder="https://script.google.com/macros/s/..." style="direction: ltr; text-align: left;">
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn" onclick="saveSyncUrl()">حفظ الرابط ومزامنة السحابة</button>
+            <button class="btn btn-navy" onclick="exportPortalJson()">📋 نسخ بيانات PORTAL_DATA الجاهزة</button>
+            <button class="btn btn-sky" onclick="resetDefaultData()">↺ استعادة البيانات الافتراضية</button>
+          </div>
+          <div id="syncAlert" class="alert alert-success"></div>
+          <textarea id="jsonExportBox" rows="8" style="margin-top: 14px; direction: ltr; text-align: left; font-family: monospace; font-size: 12px;" readonly placeholder="سيظهر هنا كود البيانات الجاهز للنسخ عند الضغط على زر التصدير..."></textarea>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           [TAB 6: PASSWORDS & PERMISSIONS (MASTER ONLY)]
+      ========================================================== -->
+      <div id="tab-security" class="tab-panel">
+        <div class="card card-brand-top">
+          <h3 class="section-title">👑 إدارة كلمات السر النصية للأقسام</h3>
+          <p style="font-size: 13px; color: var(--muted); margin-bottom: 16px;">
+            جميع كلمات السر مخزنة كنص واضح مباشر بدون تشفير. يمكنك تعديل أي كلمة سر هنا وحفظها أو نسخ كودها لتثبيتها في الملف.
+          </p>
+          <form onsubmit="saveSecuritySettings(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>👑 كلمة السر الرئيسية (Hadi)</label>
+                <input type="text" id="secMasterPass" required style="direction: ltr; text-align: left;">
+              </div>
+              <div class="form-group">
+                <label>🎓 كلمة سر قسم الطلاب والعلامات</label>
+                <input type="text" id="secStudentsPass" required style="direction: ltr; text-align: left;">
+              </div>
+              <div class="form-group">
+                <label>💰 كلمة سر قسم المقبوضات المالية</label>
+                <input type="text" id="secFinancePass" required style="direction: ltr; text-align: left;">
+              </div>
+              <div class="form-group">
+                <label>📚 كلمة سر قسم إدارة الكورسات</label>
+                <input type="text" id="secCoursesPass" required style="direction: ltr; text-align: left;">
+              </div>
+              <div class="form-group">
+                <label>📅 كلمة سر قسم مواعيد تحديد المستوى</label>
+                <input type="text" id="secBookingsPass" required style="direction: ltr; text-align: left;">
+              </div>
+              <div class="form-group">
+                <label>☁️ كلمة سر قسم المزامنة والنسخ الاحتياطي</label>
+                <input type="text" id="secSyncPass" required style="direction: ltr; text-align: left;">
+              </div>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+              <button type="submit" class="btn btn-success">💾 حفظ كلمات السر الجديدة</button>
+              <button type="button" class="btn btn-navy" onclick="copyPasswordsSnippet()">📋 نسخ كود DEFAULT_PASSWORDS الجاهز</button>
+            </div>
+            <div id="secAlert" class="alert alert-success"></div>
+          </form>
+
+          <div style="margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);">
+            <label>كود كلمات السر (لصقه مكان <code>DEFAULT_PASSWORDS</code> في الكود لتثبيته على جميع الأجهزة):</label>
+            <textarea id="passwordsExportBox" rows="9" style="direction: ltr; text-align: left; font-family: monospace; font-size: 12px; background: #f8fafc;" readonly></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       [MODAL: UNLOCK SECTION PROMPT]
+  ========================================================== -->
+  <div id="unlockTabModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width: 420px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <h3 style="color: var(--primary);">🔐 قسم محمي بكلمة سر</h3>
+        <button class="btn btn-sm btn-navy" onclick="closeUnlockModal()">✕ إغلاق</button>
+      </div>
+      <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px;">
+        لفتح قسم <b id="unlockTabTitle" style="color: var(--primary);"></b>، أدخل كلمة السر الخاصة بهذا القسم أو كلمة السر الرئيسية:
+      </p>
+      <form onsubmit="verifyTabUnlock(event)">
+        <input type="hidden" id="unlockTargetTab">
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" id="unlockTabPassInput" required placeholder="••••••••" style="direction: ltr; text-align: left;">
+        </div>
+        <button type="submit" class="btn" style="width: 100%;">فتح القسم</button>
+        <div id="unlockTabError" class="alert alert-error">كلمة المرور غير صحيحة لهذا القسم.</div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       [MODAL 1: EDIT STUDENT GRADES & PAYMENTS]
+  ========================================================== -->
+  <div id="editModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="color: var(--primary);">✏️ تعديل ملف الطالب: <span id="editModalTitle"></span></h3>
+        <button class="btn btn-sm btn-navy" onclick="closeEditModal()">✕ إغلاق</button>
+      </div>
+      <form onsubmit="saveStudentEdits(event)">
+        <input type="hidden" id="editStIndex">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>الاسم</label>
+            <input type="text" id="editStName" required>
+          </div>
+          <div class="form-group">
+            <label>الكورس</label>
+            <select id="editStCourse"></select>
+          </div>
+          <div class="form-group">
+            <label>كلمة المرور</label>
+            <input type="text" id="editStPass" required style="direction: ltr; text-align: left;">
+          </div>
+          <div class="form-group" id="editStudentFeeGroup">
+            <label>إجمالي الرسوم ($)</label>
+            <input type="number" id="editStFee" required>
+          </div>
+        </div>
+
+        <h4 style="margin: 10px 0 8px; color: var(--primary);">علامات المهارات الخمس:</h4>
+        <div class="form-grid">
+          <div class="form-group"><label>Reading</label><input type="number" id="editStR" min="0" max="100" required></div>
+          <div class="form-group"><label>Writing</label><input type="number" id="editStW" min="0" max="100" required></div>
+          <div class="form-group"><label>Listening</label><input type="number" id="editStL" min="0" max="100" required></div>
+          <div class="form-group"><label>Speaking</label><input type="number" id="editStS" min="0" max="100" required></div>
+          <div class="form-group"><label>Grammar</label><input type="number" id="editStG" min="0" max="100" required></div>
+          <div class="form-group"><label>تاريخ التقييم</label><input type="date" id="editStDate" required></div>
+        </div>
+
+        <div id="editStudentFinanceSection">
+          <h4 style="margin: 12px 0 8px; color: var(--primary);">💳 سجل الدفعات السابقة (تعديل / حذف مباشر):</h4>
+          <div id="editStudentPaymentsList" style="margin-bottom: 14px; border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #f8fafc;"></div>
+
+          <h4 style="margin: 12px 0 8px; color: var(--primary);">➕ إضافة دفعة مالية جديدة (اختياري):</h4>
+          <div class="form-grid">
+            <div class="form-group"><label>المبلغ ($)</label><input type="number" id="newPayAmount" step="any" placeholder="0"></div>
+            <div class="form-group">
+              <label>طريقة الدفع</label>
+              <select id="newPayMethod">
+                <option value="شام كاش (Sham Cash)">شام كاش (Sham Cash)</option>
+                <option value="نقداً (Cash)">نقداً (Cash)</option>
+                <option value="حوالة مالية">حوالة مالية</option>
+                <option value="USDT / تحويل رقمي">USDT / تحويل رقمي</option>
+              </select>
+            </div>
+            <div class="form-group"><label>تاريخ الدفعة</label><input type="date" id="newPayDate"></div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn" style="width: 100%;">💾 حفظ جميع التعديلات</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       [MODAL 2: EDIT SINGLE PAYMENT]
+  ========================================================== -->
+  <div id="editPaymentModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width: 480px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="color: var(--primary);">✏️ تعديل دفعة مالية</h3>
+        <button class="btn btn-sm btn-navy" onclick="closeEditPaymentModal()">✕ إغلاق</button>
+      </div>
+      <form onsubmit="saveSinglePaymentEdit(event)">
+        <input type="hidden" id="editPayStIdx">
+        <input type="hidden" id="editPayIdx">
+        <div class="form-group">
+          <label>المبلغ ($)</label>
+          <input type="number" id="editPayAmount" step="any" min="0" required>
+        </div>
+        <div class="form-group">
+          <label>طريقة الدفع</label>
+          <select id="editPayMethod">
+            <option value="شام كاش (Sham Cash)">شام كاش (Sham Cash)</option>
+            <option value="نقداً (Cash)">نقداً (Cash)</option>
+            <option value="حوالة مالية">حوالة مالية</option>
+            <option value="USDT / تحويل رقمي">USDT / تحويل رقمي</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>تاريخ الدفعة</label>
+          <input type="date" id="editPayDate" required>
+        </div>
+        <div class="form-group">
+          <label>ملاحظات</label>
+          <input type="text" id="editPayNote" placeholder="اختياري">
+        </div>
+        <button type="submit" class="btn btn-success" style="width: 100%;">💾 حفظ تعديل الدفعة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       [MODAL 3: EDIT COURSE]
+  ========================================================== -->
+  <div id="editCourseModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width: 540px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="color: var(--primary);">✏️ تعديل بيانات الكورس</h3>
+        <button class="btn btn-sm btn-navy" onclick="closeEditCourseModal()">✕ إغلاق</button>
+      </div>
+      <form onsubmit="saveCourseEdits(event)">
+        <input type="hidden" id="editCourseIdx">
+        <div class="form-group">
+          <label>عنوان الكورس</label>
+          <input type="text" id="editCourseTitle" required>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>التصنيف / الشارة</label>
+            <input type="text" id="editCourseTag" required>
+          </div>
+          <div class="form-group">
+            <label>المدة</label>
+            <input type="text" id="editCourseDuration" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>السعر / التكلفة</label>
+          <input type="text" id="editCoursePrice" required>
+        </div>
+        <div class="form-group">
+          <label>وصف الكورس</label>
+          <textarea id="editCourseDesc" rows="3" required></textarea>
+        </div>
+        <button type="submit" class="btn" style="width: 100%;">💾 حفظ تعديل الكورس</button>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    © 2026 English with Hadi — Admin Control Panel
+  </footer>
+
+  <!-- =========================================================
+       [JAVASCRIPT: PLAIN TEXT AUTH, RBAC & STORAGE]
+  ========================================================== -->
+  <script>
+    const ADMIN_CONFIG = {
+      PASS_MARK: 60,
+      STORAGE_KEY: "EWH_ADMIN_PORTAL_DATA_V3_PLAIN"
+    };
+
+    const TAB_NAMES_AR = {
+      students: "إدارة الطلاب والعلامات",
+      finance: "المقبوضات المالية",
+      courses: "إدارة الكورسات",
+      bookings: "مواعيد تحديد المستوى",
+      sync: "المزامنة والنسخ الاحتياطي",
+      security: "كلمات السر والصلاحيات"
+    };
+
+    // كلمات السر النصية المباشرة (قابلة للتعديل مباشرة)
+    const DEFAULT_PASSWORDS = {
+      master:   "Hadi@2026",
+      students: "Students@2026",
+      finance:  "Finance@2026",
+      courses:  "Courses@2026",
+      bookings: "Bookings@2026",
+      sync:     "Sync@2026"
+    };
+
+    const DEFAULT_DATA = {
+      syncUrl: "",
+      passwords: { ...DEFAULT_PASSWORDS },
+      courses: [
+        { tag: "تحضير امتحانات", title: "IELTS Preparation Program", desc: "برنامج تدريبي فردي مكثف (25–30 جلسة) لتطوير المهارات الأربع وتحقيق الدرجة المطلوبة.", duration: "25 - 30 جلسة", price: "$6 أونلاين / $8 حضوري" },
+        { tag: "طلاقة ومحادثة", title: "Speaking Club", desc: "جلسات تفاعلية مبنية على أطر التواصل الحديثة والمناظرات لكسر حاجز التردد وبناء الثقة.", duration: "مستمر", price: "اشتراك شهري" },
+        { tag: "تأسيس وتطوير", title: "General English & Grammar", desc: "بناء القواعد والمفردات والاستماع بأسلوب عملي حديث بعيداً عن التلقين التقليدي.", duration: "حسب المستوى", price: "فردي / مجموعات" }
+      ],
+      students: [
+        {
+          code: "EWH-2026-001",
+          pass: "1234",
+          name: "طارق العلي",
+          course: "IELTS Preparation Program",
+          grades: { reading: 78, writing: 72, listening: 85, speaking: 80, grammar: 75, date: "2026-12-01" },
+          totalFee: 180,
+          payments: [
+            { date: "2026-11-01", amount: 60, method: "شام كاش (Sham Cash)", note: "الدفعة الأولى" },
+            { date: "2026-11-20", amount: 60, method: "نقداً (Cash)", note: "الدفعة الثانية" }
+          ]
+        },
+        {
+          code: "EWH-2026-002",
+          pass: "HS#4829",
+          name: "حمزة صالح شمالي",
+          course: "IELTS Preparation Program",
+          grades: { reading: 82, writing: 76, listening: 88, speaking: 84, grammar: 79, date: "2026-12-05" },
+          totalFee: 180,
+          payments: [
+            { date: "2026-11-10", amount: 60, method: "شام كاش (Sham Cash)", note: "دفعة مقدمة" },
+            { date: "2026-12-01", amount: 40, method: "نقداً (Cash)", note: "" }
+          ]
+        }
+      ],
+      bookings: [
+        { name: "نغم أحمد", phone: "0933112233", date: "2026-12-07", slot: "05:00 PM", mode: "Online", goal: "IELTS" }
+      ]
+    };
+
+    let ADMIN_DATA = JSON.parse(localStorage.getItem(ADMIN_CONFIG.STORAGE_KEY)) || structuredClone(DEFAULT_DATA);
+    if (!ADMIN_DATA.passwords) {
+      ADMIN_DATA.passwords = { ...DEFAULT_PASSWORDS };
+    }
+
+    let SESSION_AUTH = {
+      isMaster: false,
+      unlockedTabs: new Set()
+    };
+
+    function saveData() {
+      localStorage.setItem(ADMIN_CONFIG.STORAGE_KEY, JSON.stringify(ADMIN_DATA));
+      updateStats();
+      syncPushToCloud();
+    }
+
+    /* =========================================================
+       [AUTHENTICATION & PLAIN TEXT PERMISSIONS ENGINE]
+    ========================================================== */
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const enteredPass = document.getElementById('adminPassInput').value.trim();
+      const passes = ADMIN_DATA.passwords;
+
+      SESSION_AUTH.isMaster = false;
+      SESSION_AUTH.unlockedTabs.clear();
+
+      let initialTab = null;
+
+      if (enteredPass === passes.master) {
+        SESSION_AUTH.isMaster = true;
+        ['students', 'finance', 'courses', 'bookings', 'sync', 'security'].forEach(t => SESSION_AUTH.unlockedTabs.add(t));
+        initialTab = 'students';
+      } else {
+        ['students', 'finance', 'courses', 'bookings', 'sync'].forEach(tabKey => {
+          if (enteredPass === passes[tabKey]) {
+            SESSION_AUTH.unlockedTabs.add(tabKey);
+            if (!initialTab) initialTab = tabKey;
+          }
+        });
+      }
+
+      if (!initialTab) {
+        document.getElementById('adminLoginError').style.display = 'block';
+        return;
+      }
+
+      document.getElementById('adminLoginError').style.display = 'none';
+      document.getElementById('adminLoginBox').style.display = 'none';
+      document.getElementById('adminDashboard').style.display = 'block';
+      document.getElementById('adminLogoutBtn').style.display = 'inline-block';
+
+      const roleBadge = document.getElementById('currentRoleBadge');
+      roleBadge.style.display = 'inline-block';
+      roleBadge.textContent = SESSION_AUTH.isMaster
+        ? "👑 المدير العام (وصول كامل)"
+        : `🔑 صلاحية: ${TAB_NAMES_AR[initialTab]}`;
+
+      initAdminUI();
+      applyPermissionUI();
+      activateTab(initialTab);
+    }
+
+    function applyPermissionUI() {
+      const allTabs = ['students', 'finance', 'courses', 'bookings', 'sync'];
+      allTabs.forEach(tabId => {
+        const btn = document.getElementById('btn-tab-' + tabId);
+        const lockSpan = btn.querySelector('.lock-icon');
+        if (SESSION_AUTH.unlockedTabs.has(tabId)) {
+          btn.classList.remove('locked');
+          if (lockSpan) lockSpan.textContent = '🔓';
+        } else {
+          btn.classList.add('locked');
+          if (lockSpan) lockSpan.textContent = '🔒';
+        }
+      });
+
+      document.getElementById('btn-tab-security').style.display = SESSION_AUTH.isMaster ? 'inline-flex' : 'none';
+
+      const canSeeFinance = SESSION_AUTH.isMaster || SESSION_AUTH.unlockedTabs.has('finance');
+      document.getElementById('statCardPaid').style.display = canSeeFinance ? 'block' : 'none';
+      document.getElementById('statCardDue').style.display = canSeeFinance ? 'block' : 'none';
+    }
+
+    function requestTabAccess(tabId) {
+      if (SESSION_AUTH.isMaster || SESSION_AUTH.unlockedTabs.has(tabId)) {
+        activateTab(tabId);
+        return;
+      }
+      document.getElementById('unlockTargetTab').value = tabId;
+      document.getElementById('unlockTabTitle').textContent = TAB_NAMES_AR[tabId] || tabId;
+      document.getElementById('unlockTabPassInput').value = '';
+      document.getElementById('unlockTabError').style.display = 'none';
+      document.getElementById('unlockTabModal').classList.add('open');
+      setTimeout(() => document.getElementById('unlockTabPassInput').focus(), 100);
+    }
+
+    function verifyTabUnlock(e) {
+      e.preventDefault();
+      const tabId = document.getElementById('unlockTargetTab').value;
+      const enteredPass = document.getElementById('unlockTabPassInput').value.trim();
+      const passes = ADMIN_DATA.passwords;
+
+      if (enteredPass === passes.master) {
+        SESSION_AUTH.isMaster = true;
+        ['students', 'finance', 'courses', 'bookings', 'sync', 'security'].forEach(t => SESSION_AUTH.unlockedTabs.add(t));
+        document.getElementById('currentRoleBadge').textContent = "👑 المدير العام (وصول كامل)";
+        applyPermissionUI();
+        renderStudentsTable();
+        closeUnlockModal();
+        activateTab(tabId);
+        return;
+      }
+
+      if (enteredPass === passes[tabId]) {
+        SESSION_AUTH.unlockedTabs.add(tabId);
+        applyPermissionUI();
+        renderStudentsTable();
+        closeUnlockModal();
+        activateTab(tabId);
+        return;
+      }
+
+      document.getElementById('unlockTabError').style.display = 'block';
+    }
+
+    function closeUnlockModal() {
+      document.getElementById('unlockTabModal').classList.remove('open');
+    }
+
+    function activateTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      const targetBtn = document.getElementById('btn-tab-' + tabId);
+      if (targetBtn) targetBtn.classList.add('active');
+    }
+
+    function logoutAdmin() {
+      SESSION_AUTH.isMaster = false;
+      SESSION_AUTH.unlockedTabs.clear();
+      document.getElementById('adminDashboard').style.display = 'none';
+      document.getElementById('adminLoginBox').style.display = 'block';
+      document.getElementById('adminLogoutBtn').style.display = 'none';
+      document.getElementById('currentRoleBadge').style.display = 'none';
+      document.getElementById('adminPassInput').value = '';
+    }
+
+    function initAdminUI() {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('finDateInput').value = today;
+      document.getElementById('bkDate').value = today;
+      generateCredentials();
+      updateStats();
+      populateCourseDropdowns();
+      populateFinanceStudentSelect();
+      renderStudentsTable();
+      renderFinanceTable();
+      renderBookingsTable();
+      renderAdminCourses();
+      loadSecurityFields();
+      document.getElementById('syncUrlInput').value = ADMIN_DATA.syncUrl || "";
+    }
+
+    function formatPasswordsSnippet() {
+      const p = ADMIN_DATA.passwords;
+      return `const DEFAULT_PASSWORDS = {\n` +
+        `  master:   "${p.master}",\n` +
+        `  students: "${p.students}",\n` +
+        `  finance:  "${p.finance}",\n` +
+        `  courses:  "${p.courses}",\n` +
+        `  bookings: "${p.bookings}",\n` +
+        `  sync:     "${p.sync}"\n` +
+        `};`;
+    }
+
+    function loadSecurityFields() {
+      const p = ADMIN_DATA.passwords;
+      document.getElementById('secMasterPass').value = p.master;
+      document.getElementById('secStudentsPass').value = p.students;
+      document.getElementById('secFinancePass').value = p.finance;
+      document.getElementById('secCoursesPass').value = p.courses;
+      document.getElementById('secBookingsPass').value = p.bookings;
+      document.getElementById('secSyncPass').value = p.sync;
+      document.getElementById('passwordsExportBox').value = formatPasswordsSnippet();
+    }
+
+    function copyPasswordsSnippet() {
+      const box = document.getElementById('passwordsExportBox');
+      box.value = formatPasswordsSnippet();
+      box.select();
+      navigator.clipboard?.writeText(box.value);
+      const alertBox = document.getElementById('secAlert');
+      alertBox.textContent = "📋 تم نسخ كود DEFAULT_PASSWORDS إلى الحافظة! الصقه مكان المتغير نفسه في الكود لتثبيته على جميع الأجهزة.";
+      alertBox.style.display = 'block';
+      setTimeout(() => alertBox.style.display = 'none', 5000);
+    }
+
+    function saveSecuritySettings(e) {
+      e.preventDefault();
+      if (!SESSION_AUTH.isMaster) return;
+
+      ADMIN_DATA.passwords = {
+        master:   document.getElementById('secMasterPass').value.trim(),
+        students: document.getElementById('secStudentsPass').value.trim(),
+        finance:  document.getElementById('secFinancePass').value.trim(),
+        courses:  document.getElementById('secCoursesPass').value.trim(),
+        bookings: document.getElementById('secBookingsPass').value.trim(),
+        sync:     document.getElementById('secSyncPass').value.trim()
+      };
+
+      saveData();
+      loadSecurityFields();
+
+      const alertBox = document.getElementById('secAlert');
+      alertBox.textContent = "✅ تم حفظ كلمات السر الجديدة بنجاح! يمكنك الآن الضغط على زر النسخ لتثبيتها في الكود.";
+      alertBox.style.display = 'block';
+      setTimeout(() => alertBox.style.display = 'none', 5000);
+    }
+
+    function generateCredentials() {
+      const nextNum = String(ADMIN_DATA.students.length + 1).padStart(3, '0');
+      const randPass = "EWH#" + Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('newStCode').value = `EWH-2026-${nextNum}`;
+      document.getElementById('newStPass').value = randPass;
+    }
+
+    function updateStats() {
+      document.getElementById('statTotalStudents').textContent = ADMIN_DATA.students.length;
+      let totalPaid = 0;
+      let totalDue = 0;
+      ADMIN_DATA.students.forEach(st => {
+        const paid = (st.payments || []).reduce((s, p) => s + Number(p.amount), 0);
+        totalPaid += paid;
+        totalDue += Math.max(0, Number(st.totalFee) - paid);
+      });
+      document.getElementById('statTotalPaid').textContent = "$" + totalPaid;
+      document.getElementById('statTotalDue').textContent = "$" + totalDue;
+      document.getElementById('statTotalBookings').textContent = (ADMIN_DATA.bookings || []).length;
+    }
+
+    function populateCourseDropdowns() {
+      const options = ADMIN_DATA.courses.map(c => `<option value="${c.title}">${c.title}</option>`).join('');
+      document.getElementById('newStCourse').innerHTML = options;
+      document.getElementById('editStCourse').innerHTML = options;
+    }
+
+    function populateFinanceStudentSelect() {
+      const sel = document.getElementById('finStudentSelect');
+      if (!ADMIN_DATA.students.length) {
+        sel.innerHTML = `<option value="">لا يوجد طلاب مسجلون</option>`;
+        return;
+      }
+      sel.innerHTML = ADMIN_DATA.students.map((st, idx) => {
+        const paid = st.payments.reduce((s, p) => s + Number(p.amount), 0);
+        const due = Math.max(0, st.totalFee - paid);
+        return `<option value="${idx}">${st.name} (${st.code}) — المتبقي: $${due}</option>`;
+      }).join('');
+    }
+
+    /* =========================================================
+       [STUDENTS CRUD]
+    ========================================================== */
+    function addNewStudent(e) {
+      e.preventDefault();
+      const today = new Date().toISOString().split('T')[0];
+      const initPay = Number(document.getElementById('newStInitPay').value) || 0;
+      const payments = initPay > 0 ? [{ date: today, amount: initPay, method: "نقداً (Cash)", note: "دفعة عند التسجيل" }] : [];
+
+      const student = {
+        code: document.getElementById('newStCode').value.trim().toUpperCase(),
+        pass: document.getElementById('newStPass').value.trim(),
+        name: document.getElementById('newStName').value.trim(),
+        course: document.getElementById('newStCourse').value,
+        grades: {
+          reading: Number(document.getElementById('newStR').value) || 0,
+          writing: Number(document.getElementById('newStW').value) || 0,
+          listening: Number(document.getElementById('newStL').value) || 0,
+          speaking: Number(document.getElementById('newStS').value) || 0,
+          grammar: Number(document.getElementById('newStG').value) || 0,
+          date: today
+        },
+        totalFee: Number(document.getElementById('newStFee').value) || 0,
+        payments
+      };
+
+      ADMIN_DATA.students.push(student);
+      saveData();
+      renderStudentsTable();
+      renderFinanceTable();
+      populateFinanceStudentSelect();
+      e.target.reset();
+      generateCredentials();
+
+      const alertBox = document.getElementById('addStAlert');
+      alertBox.textContent = `✅ تمت إضافة الطالب ${student.name} بنجاح (الكود: ${student.code} | كلمة المرور: ${student.pass})`;
+      alertBox.style.display = 'block';
+      setTimeout(() => alertBox.style.display = 'none', 5000);
+    }
+
+    function renderStudentsTable() {
+      const query = (document.getElementById('searchStudentInput').value || "").toLowerCase();
+      const tbody = document.getElementById('adminStudentsTableBody');
+      const canSeeFinance = SESSION_AUTH.isMaster || SESSION_AUTH.unlockedTabs.has('finance');
+
+      tbody.innerHTML = ADMIN_DATA.students
+        .map((st, idx) => ({ st, idx }))
+        .filter(({ st }) => st.name.toLowerCase().includes(query) || st.code.toLowerCase().includes(query))
+        .map(({ st, idx }) => {
+          const g = st.grades;
+          const avg = Math.round((g.reading + g.writing + g.listening + g.speaking + g.grammar) / 5);
+          const paid = st.payments.reduce((s, p) => s + Number(p.amount), 0);
+          const due = Math.max(0, st.totalFee - paid);
+          const financeCell = canSeeFinance
+            ? `<span style="color:var(--success);font-weight:700;">$${paid}</span> / <span style="color:var(--danger);font-weight:700;">$${due}</span>`
+            : `<span style="color:var(--muted);">🔒 مقفل</span>`;
+
+          return `
+            <tr>
+              <td style="font-family: Inter, sans-serif; font-weight: 700;">${st.code}</td>
+              <td style="font-family: monospace;">${st.pass}</td>
+              <td><b>${st.name}</b></td>
+              <td>${st.course}</td>
+              <td><span class="badge ${avg >= ADMIN_CONFIG.PASS_MARK ? 'badge-pass' : 'badge-fail'}">${avg}%</span></td>
+              <td>${financeCell}</td>
+              <td>
+                <button class="btn btn-sm btn-navy" onclick="openEditModal(${idx})">تعديل</button>
+                <button class="btn btn-sm" onclick="deleteStudent(${idx})">حذف</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+    }
+
+    function openEditModal(idx) {
+      const st = ADMIN_DATA.students[idx];
+      const canSeeFinance = SESSION_AUTH.isMaster || SESSION_AUTH.unlockedTabs.has('finance');
+
+      document.getElementById('editStIndex').value = idx;
+      document.getElementById('editModalTitle').textContent = `${st.name} (${st.code})`;
+      document.getElementById('editStName').value = st.name;
+      document.getElementById('editStCourse').value = st.course;
+      document.getElementById('editStPass').value = st.pass;
+      document.getElementById('editStFee').value = st.totalFee;
+      document.getElementById('editStR').value = st.grades.reading;
+      document.getElementById('editStW').value = st.grades.writing;
+      document.getElementById('editStL').value = st.grades.listening;
+      document.getElementById('editStS').value = st.grades.speaking;
+      document.getElementById('editStG').value = st.grades.grammar;
+      document.getElementById('editStDate').value = st.grades.date || new Date().toISOString().split('T')[0];
+      document.getElementById('newPayAmount').value = "";
+      document.getElementById('newPayDate').value = new Date().toISOString().split('T')[0];
+
+      document.getElementById('editStudentFeeGroup').style.display = canSeeFinance ? 'block' : 'none';
+      document.getElementById('editStudentFinanceSection').style.display = canSeeFinance ? 'block' : 'none';
+
+      if (canSeeFinance) {
+        renderModalPaymentsList(idx);
+      }
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    function renderModalPaymentsList(stIdx) {
+      const st = ADMIN_DATA.students[stIdx];
+      const container = document.getElementById('editStudentPaymentsList');
+      if (!st.payments || !st.payments.length) {
+        container.innerHTML = `<p style="font-size:13px;color:var(--muted);text-align:center;">لا توجد دفعات مسجلة لهذا الطالب بعد.</p>`;
+        return;
+      }
+      container.innerHTML = `
+        <table style="margin-top:0;">
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>المبلغ</th>
+              <th>الطريقة</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${st.payments.map((p, pIdx) => `
+              <tr>
+                <td>${p.date}</td>
+                <td style="color:var(--success);font-weight:700;">$${p.amount}</td>
+                <td>${p.method}</td>
+                <td>
+                  <button type="button" class="btn btn-sm btn-sky" onclick="openEditPaymentModal(${stIdx}, ${pIdx})">تعديل</button>
+                  <button type="button" class="btn btn-sm" onclick="deletePayment(${stIdx}, ${pIdx}, true)">حذف</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.remove('open');
+    }
+
+    function saveStudentEdits(e) {
+      e.preventDefault();
+      const idx = Number(document.getElementById('editStIndex').value);
+      const st = ADMIN_DATA.students[idx];
+      const canSeeFinance = SESSION_AUTH.isMaster || SESSION_AUTH.unlockedTabs.has('finance');
+
+      st.name = document.getElementById('editStName').value.trim();
+      st.course = document.getElementById('editStCourse').value;
+      st.pass = document.getElementById('editStPass').value.trim();
+
+      if (canSeeFinance) {
+        st.totalFee = Number(document.getElementById('editStFee').value);
+        const payAmt = Number(document.getElementById('newPayAmount').value);
+        if (payAmt > 0) {
+          st.payments.push({
+            date: document.getElementById('newPayDate').value || new Date().toISOString().split('T')[0],
+            amount: payAmt,
+            method: document.getElementById('newPayMethod').value,
+            note: ""
+          });
+        }
+      }
+
+      st.grades = {
+        reading: Number(document.getElementById('editStR').value),
+        writing: Number(document.getElementById('editStW').value),
+        listening: Number(document.getElementById('editStL').value),
+        speaking: Number(document.getElementById('editStS').value),
+        grammar: Number(document.getElementById('editStG').value),
+        date: document.getElementById('editStDate').value
+      };
+
+      saveData();
+      renderStudentsTable();
+      renderFinanceTable();
+      populateFinanceStudentSelect();
+      closeEditModal();
+    }
+
+    function deleteStudent(idx) {
+      if (!confirm("هل أنت متأكد من حذف هذا الطالب؟")) return;
+      ADMIN_DATA.students.splice(idx, 1);
+      saveData();
+      renderStudentsTable();
+      renderFinanceTable();
+      populateFinanceStudentSelect();
+    }
+
+    /* =========================================================
+       [FINANCIAL RECEIPTS CRUD]
+    ========================================================== */
+    function addQuickPayment(e) {
+      e.preventDefault();
+      const stIdx = Number(document.getElementById('finStudentSelect').value);
+      const st = ADMIN_DATA.students[stIdx];
+      if (!st) return;
+
+      const amount = Number(document.getElementById('finAmountInput').value);
+      const method = document.getElementById('finMethodInput').value;
+      const date = document.getElementById('finDateInput').value;
+      const note = document.getElementById('finNoteInput').value.trim();
+
+      st.payments.push({ date, amount, method, note });
+      saveData();
+      renderFinanceTable();
+      renderStudentsTable();
+      populateFinanceStudentSelect();
+
+      document.getElementById('finAmountInput').value = "";
+      document.getElementById('finNoteInput').value = "";
+
+      const alertBox = document.getElementById('finAlert');
+      alertBox.textContent = `✅ تم تسجيل مقبوض مالي بقيمة $${amount} للطالب ${st.name}.`;
+      alertBox.style.display = 'block';
+      setTimeout(() => alertBox.style.display = 'none', 4000);
+    }
+
+    function renderFinanceTable() {
+      const query = (document.getElementById('searchFinanceInput').value || "").toLowerCase();
+      const tbody = document.getElementById('financeTableBody');
+      const rows = [];
+
+      ADMIN_DATA.students.forEach((st, stIdx) => {
+        (st.payments || []).forEach((p, pIdx) => {
+          if (
+            st.name.toLowerCase().includes(query) ||
+            st.code.toLowerCase().includes(query) ||
+            p.method.toLowerCase().includes(query) ||
+            (p.note || "").toLowerCase().includes(query)
+          ) {
+            rows.push({ st, stIdx, p, pIdx });
+          }
+        });
+      });
+
+      rows.sort((a, b) => (b.p.date || "").localeCompare(a.p.date || ""));
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);">لا توجد مقبوضات مالية مطابقة للبحث.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(({ st, stIdx, p, pIdx }) => `
+        <tr>
+          <td>${p.date}</td>
+          <td><b>${st.name}</b></td>
+          <td style="font-family: Inter, sans-serif;">${st.code}</td>
+          <td><span class="badge badge-pass" style="font-size:12px;">$${p.amount}</span></td>
+          <td>${p.method}</td>
+          <td>${p.note || "—"}</td>
+          <td>
+            <button class="btn btn-sm btn-sky" onclick="openEditPaymentModal(${stIdx}, ${pIdx})">✏️ تعديل</button>
+            <button class="btn btn-sm" onclick="deletePayment(${stIdx}, ${pIdx}, false)">🗑️ حذف</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openEditPaymentModal(stIdx, pIdx) {
+      const p = ADMIN_DATA.students[stIdx].payments[pIdx];
+      document.getElementById('editPayStIdx').value = stIdx;
+      document.getElementById('editPayIdx').value = pIdx;
+      document.getElementById('editPayAmount').value = p.amount;
+      document.getElementById('editPayMethod').value = p.method;
+      document.getElementById('editPayDate').value = p.date;
+      document.getElementById('editPayNote').value = p.note || "";
+      document.getElementById('editPaymentModal').classList.add('open');
+    }
+
+    function closeEditPaymentModal() {
+      document.getElementById('editPaymentModal').classList.remove('open');
+    }
+
+    function saveSinglePaymentEdit(e) {
+      e.preventDefault();
+      const stIdx = Number(document.getElementById('editPayStIdx').value);
+      const pIdx = Number(document.getElementById('editPayIdx').value);
+
+      ADMIN_DATA.students[stIdx].payments[pIdx] = {
+        amount: Number(document.getElementById('editPayAmount').value),
+        method: document.getElementById('editPayMethod').value,
+        date: document.getElementById('editPayDate').value,
+        note: document.getElementById('editPayNote').value.trim()
+      };
+
+      saveData();
+      renderFinanceTable();
+      renderStudentsTable();
+      populateFinanceStudentSelect();
+      if (document.getElementById('editModal').classList.contains('open')) {
+        renderModalPaymentsList(stIdx);
+      }
+      closeEditPaymentModal();
+    }
+
+    function deletePayment(stIdx, pIdx, fromStudentModal) {
+      if (!confirm("هل أنت متأكد من حذف هذه الدفعة المالية؟")) return;
+      ADMIN_DATA.students[stIdx].payments.splice(pIdx, 1);
+      saveData();
+      renderFinanceTable();
+      renderStudentsTable();
+      populateFinanceStudentSelect();
+      if (fromStudentModal) {
+        renderModalPaymentsList(stIdx);
+      }
+    }
+
+    function exportFinanceCSV() {
+      let csv = "\uFEFFالتاريخ,اسم الطالب,الكود,المبلغ ($),طريقة الدفع,ملاحظات\n";
+      ADMIN_DATA.students.forEach(st => {
+        (st.payments || []).forEach(p => {
+          csv += `"${p.date}","${st.name}","${st.code}","${p.amount}","${p.method}","${p.note || ''}"\n`;
+        });
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `EWH_Financial_Receipts_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+    }
+
+    /* =========================================================
+       [COURSES CRUD]
+    ========================================================== */
+    function addNewCourse(e) {
+      e.preventDefault();
+      const course = {
+        title: document.getElementById('newCourseTitle').value.trim(),
+        tag: document.getElementById('newCourseTag').value.trim(),
+        duration: document.getElementById('newCourseDuration').value.trim(),
+        price: document.getElementById('newCoursePrice').value.trim(),
+        desc: document.getElementById('newCourseDesc').value.trim()
+      };
+
+      ADMIN_DATA.courses.push(course);
+      saveData();
+      renderAdminCourses();
+      populateCourseDropdowns();
+      e.target.reset();
+
+      const alertBox = document.getElementById('courseAlert');
+      alertBox.textContent = `✅ تمت إضافة كورس "${course.title}" بنجاح!`;
+      alertBox.style.display = 'block';
+      setTimeout(() => alertBox.style.display = 'none', 4000);
+    }
+
+    function renderAdminCourses() {
+      const list = document.getElementById('adminCoursesList');
+      if (!ADMIN_DATA.courses.length) {
+        list.innerHTML = `<p style="color:var(--muted);text-align:center;">لا توجد كورسات مضافة حالياً.</p>`;
+        return;
+      }
+      list.innerHTML = ADMIN_DATA.courses.map((c, idx) => `
+        <div style="padding:16px;border:1px solid var(--border);border-radius:12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div style="flex:1;min-width:240px;">
+            <span class="badge badge-pass">${c.tag}</span>
+            <strong style="margin-right:8px;font-size:16px;color:var(--primary);">${c.title}</strong>
+            <p style="font-size:13px;color:var(--muted);margin-top:6px;">${c.desc}</p>
+          </div>
+          <div style="text-align:left;">
+            <div style="font-weight:800;color:var(--accent);margin-bottom:8px;">${c.price} <span style="color:var(--muted);font-weight:600;">(${c.duration})</span></div>
+            <button class="btn btn-sm btn-navy" onclick="openEditCourseModal(${idx})">✏️ تعديل</button>
+            <button class="btn btn-sm" onclick="deleteCourse(${idx})">🗑️ حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openEditCourseModal(idx) {
+      const c = ADMIN_DATA.courses[idx];
+      document.getElementById('editCourseIdx').value = idx;
+      document.getElementById('editCourseTitle').value = c.title;
+      document.getElementById('editCourseTag').value = c.tag;
+      document.getElementById('editCourseDuration').value = c.duration;
+      document.getElementById('editCoursePrice').value = c.price;
+      document.getElementById('editCourseDesc').value = c.desc;
+      document.getElementById('editCourseModal').classList.add('open');
+    }
+
+    function closeEditCourseModal() {
+      document.getElementById('editCourseModal').classList.remove('open');
+    }
+
+    function saveCourseEdits(e) {
+      e.preventDefault();
+      const idx = Number(document.getElementById('editCourseIdx').value);
+      ADMIN_DATA.courses[idx] = {
+        title: document.getElementById('editCourseTitle').value.trim(),
+        tag: document.getElementById('editCourseTag').value.trim(),
+        duration: document.getElementById('editCourseDuration').value.trim(),
+        price: document.getElementById('editCoursePrice').value.trim(),
+        desc: document.getElementById('editCourseDesc').value.trim()
+      };
+      saveData();
+      renderAdminCourses();
+      populateCourseDropdowns();
+      closeEditCourseModal();
+    }
+
+    function deleteCourse(idx) {
+      if (!confirm("هل أنت متأكد من حذف هذا الكورس؟")) return;
+      ADMIN_DATA.courses.splice(idx, 1);
+      saveData();
+      renderAdminCourses();
+      populateCourseDropdowns();
+    }
+
+    /* =========================================================
+       [BOOKINGS CRUD]
+    ========================================================== */
+    function addManualBooking(e) {
+      e.preventDefault();
+      ADMIN_DATA.bookings.push({
+        name: document.getElementById('bkName').value.trim(),
+        phone: document.getElementById('bkPhone').value.trim(),
+        date: document.getElementById('bkDate').value,
+        slot: document.getElementById('bkSlot').value.trim(),
+        mode: document.getElementById('bkMode').value,
+        goal: document.getElementById('bkGoal').value.trim()
+      });
+      saveData();
+      renderBookingsTable();
+      e.target.reset();
+    }
+
+    function renderBookingsTable() {
+      const tbody = document.getElementById('bookingsTableBody');
+      const list = ADMIN_DATA.bookings || [];
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد مواعيد مسجلة حالياً.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map((b, idx) => {
+        let digits = b.phone.replace(/\D/g, '');
+        if (digits.startsWith('0')) digits = '963' + digits.slice(1);
+        const msg = encodeURIComponent(`أهلاً بك يا ${b.name} من English with Hadi، نذكرك بموعد تحديد المستوى يوم ${b.date} الساعة ${b.slot}.`);
+        return `
+          <tr>
+            <td><b>${b.name}</b></td>
+            <td style="direction:ltr;text-align:right;">${b.phone}</td>
+            <td>${b.date} — <b>${b.slot}</b></td>
+            <td>${b.mode}</td>
+            <td>${b.goal}</td>
+            <td>
+              <a href="https://wa.me/${digits}?text=${msg}" target="_blank" class="btn-whatsapp">📲 واتساب</a>
+              <button class="btn btn-sm" onclick="deleteBooking(${idx})">حذف</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function deleteBooking(idx) {
+      if (!confirm("حذف هذا الموعد؟")) return;
+      ADMIN_DATA.bookings.splice(idx, 1);
+      saveData();
+      renderBookingsTable();
+    }
+
+    /* =========================================================
+       [SYNC & EXPORT]
+    ========================================================== */
+    function saveSyncUrl() {
+      ADMIN_DATA.syncUrl = document.getElementById('syncUrlInput').value.trim();
+      saveData();
+      const alertBox = document.getElementById('syncAlert');
+      alertBox.textContent = "✅ تم حفظ رابط المزامنة بنجاح!";
+      alertBox.style.display = 'block';
+    }
+
+    async function syncPushToCloud() {
+      if (!ADMIN_DATA.syncUrl) return;
+      try {
+        await fetch(ADMIN_DATA.syncUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "ADMIN_SYNC", data: { courses: ADMIN_DATA.courses, students: ADMIN_DATA.students } })
+        });
+      } catch (err) {
+        console.error("Cloud sync error:", err);
+      }
+    }
+
+    function exportPortalJson() {
+      const exportPayload = {
+        courses: ADMIN_DATA.courses,
+        students: ADMIN_DATA.students
+      };
+      const formatted = "let PORTAL_DATA = " + JSON.stringify(exportPayload, null, 2) + ";";
+      const box = document.getElementById('jsonExportBox');
+      box.value = formatted;
+      box.select();
+      navigator.clipboard?.writeText(formatted);
+      const alertBox = document.getElementById('syncAlert');
+      alertBox.textContent = "✅ تم نسخ بيانات PORTAL_DATA إلى الحافظة! يمكنك لصقها مباشرة في كود بوابة الطلاب.";
+      alertBox.style.display = 'block';
+    }
+
+    function resetDefaultData() {
+      if (!confirm("هل تريد استعادة البيانات الافتراضية؟")) return;
+      const currentPasswords = { ...ADMIN_DATA.passwords };
+      ADMIN_DATA = structuredClone(DEFAULT_DATA);
+      ADMIN_DATA.passwords = currentPasswords;
+      saveData();
+      initAdminUI();
+    }
+  </script>
+</body>
+</html>
