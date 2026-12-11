@@ -6,7 +6,7 @@
   <title>English with Hadi — Admin Portal</title>
   <link rel="icon" type="image/jpeg" href="logo.jpg">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  
+
   <style>
     :root {
       --primary: #1b243b;
@@ -23,6 +23,8 @@
       --muted: #5b6782;
       --border: #dce2ee;
       --success: #16a34a;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
       --whatsapp: #25D366;
       --danger: #d6242e;
       --radius: 16px;
@@ -144,43 +146,142 @@
     .stat-box span { font-size: 13px; color: var(--muted); display: block; }
     .stat-box strong { font-size: 26px; color: var(--primary); font-family: 'Inter', sans-serif; }
 
-    .tabs {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 22px;
-      border-bottom: 2px solid var(--border);
-      padding-bottom: 12px;
-    }
-    .tab-btn {
-      background: var(--card);
-      color: var(--primary);
-      border: 1.5px solid var(--border);
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      transition: 0.2s;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .tab-btn:hover { border-color: var(--sky); }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .tab-btn.locked {
-      background: #f1f5f9;
-      color: var(--muted);
-      border-style: dashed;
-    }
-
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
+
+    /* ADMIN HUB HOME INTERFACE */
+    .admin-hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-top: 10px;
+    }
+    .action-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 12px rgba(27, 36, 59, 0.04);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .action-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--sky), var(--accent));
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .action-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-5px);
+      box-shadow: 0 14px 28px rgba(27, 36, 59, 0.12);
+    }
+    .action-card:hover::before { opacity: 1; }
+    .action-card.locked-card {
+      background: #f8fafc;
+      border-style: dashed;
+    }
+    .action-card.master-card {
+      background: linear-gradient(145deg, #1b243b 0%, #243356 100%);
+      border-color: #f59e0b;
+      color: #fff;
+    }
+    .action-card.master-card::before {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24, #d72638);
+      opacity: 1;
+    }
+    .action-card.master-card h3 { color: #fde68a; }
+    .action-card.master-card p { color: #cbd5e1; }
+    .action-card.master-card .action-icon {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fde68a;
+    }
+    .action-card.master-card .hub-pill {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+    }
+    .action-card.master-card .action-btn {
+      background: #f59e0b;
+      color: #1b243b;
+    }
+    .action-card.master-card:hover .action-btn {
+      background: #fbbf24;
+      color: #1b243b;
+    }
+    .action-icon {
+      width: 62px; height: 62px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: var(--sky-soft);
+      color: var(--primary);
+      border: 1.5px solid rgba(29, 161, 242, 0.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+    }
+    .action-card h3 { font-size: 18px; font-weight: 800; margin-bottom: 8px; color: var(--primary); }
+    .action-card p { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .hub-pill {
+      display: inline-block;
+      background: #eef2f8;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin: 0 auto 14px;
+    }
+    .hub-lock-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 16px;
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+    .action-card.master-card .hub-lock-tag {
+      background: rgba(255,255,255,0.12);
+      color: #fde68a;
+    }
+    .action-btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      padding: 9px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      transition: 0.2s;
+      margin: 0 auto;
+    }
+    .action-card:hover .action-btn { background: var(--primary); }
+    .breadcrumb-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary);
+    }
 
     .form-grid {
       display: grid;
@@ -221,6 +322,7 @@
     .btn-navy:hover { background: var(--primary-dark); }
     .btn-sky { background: var(--sky); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
     .btn-whatsapp { background: var(--whatsapp); color: #fff; text-decoration: none; display: inline-block; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; }
     .btn-sm { padding: 6px 12px; font-size: 12px; }
 
@@ -229,10 +331,36 @@
     th { background: #eef2f8; color: var(--primary); font-weight: 800; }
     tr:hover td { background: #f8fafc; }
 
-    .badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+    .badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; display: inline-block; }
     .badge-pass { background: #dcfce7; color: var(--success); }
     .badge-fail { background: var(--accent-soft); color: var(--danger); }
+    .badge-warn { background: var(--warning-soft); color: #b45309; }
     .badge-sky { background: var(--sky-soft); color: var(--primary); }
+    .badge-muted { background: #e2e8f0; color: #475569; }
+
+    .slot-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--sky-soft);
+      color: var(--primary);
+      border: 1px solid var(--sky);
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      margin: 3px;
+      font-family: 'Inter', sans-serif;
+    }
+    .slot-chip button {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+    }
 
     .alert {
       padding: 12px 16px;
@@ -276,6 +404,40 @@
       border-top: 3px solid var(--sky);
       margin-top: 40px;
     }
+
+    .modal-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .modal-tab-btn {
+      background: #eef2f8;
+      color: var(--primary);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .modal-tab-panel { display: none; }
+    .modal-tab-panel.active { display: block; }
+    .enrollment-bar {
+      background: #eef2f8;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
   </style>
 </head>
 <body>
@@ -315,45 +477,94 @@
 
     <!-- DASHBOARD -->
     <div id="adminDashboard" style="display: none;">
-      <div id="statsRowContainer" class="stats-row">
-        <div class="stat-box">
-          <span>إجمالي الطلاب</span>
-          <strong id="statTotalStudents">0</strong>
-        </div>
-        <div class="stat-box" id="statCardPaid">
-          <span>المقبوضات المالية</span>
-          <strong id="statTotalPaid" style="color: var(--success);">$0</strong>
-        </div>
-        <div class="stat-box" id="statCardDue">
-          <span>الذمم المتبقية</span>
-          <strong id="statTotalDue" style="color: var(--danger);">$0</strong>
-        </div>
-        <div class="stat-box">
-          <span>مواعيد تحديد المستوى</span>
-          <strong id="statTotalBookings" style="color: var(--sky);">0</strong>
+      <!-- ADMIN HUB HOME SCREEN -->
+      <div id="adminHubView">
+        <div class="admin-hub-grid">
+          <div id="hubCard-students" class="action-card" onclick="requestTabAccess('students')">
+            <span id="hubLock-students" class="hub-lock-tag">🔒 مقفل</span>
+            <div>
+              <div class="action-icon">🎓</div>
+              <h3>إدارة الطلاب والعلامات</h3>
+              <p>إضافة الطلاب وتعديل الكورسات المسجلة والاختبارات والواجبات والحصص.</p>
+              <div id="hubBadgeStudents" class="hub-pill">0 طالب</div>
+            </div>
+            <span class="action-btn">فتح القسم</span>
+          </div>
+
+          <div id="hubCard-finance" class="action-card" onclick="requestTabAccess('finance')">
+            <span id="hubLock-finance" class="hub-lock-tag">🔒 مقفل</span>
+            <div>
+              <div class="action-icon">💰</div>
+              <h3>المقبوضات المالية</h3>
+              <p>تسجيل الدفعات المالية والأقساط ومتابعة الذمم المتبقية لكل كورس.</p>
+              <div id="hubBadgeFinance" class="hub-pill">$0 مقبوض</div>
+            </div>
+            <span class="action-btn">فتح المالية</span>
+          </div>
+
+          <div id="hubCard-courses" class="action-card" onclick="requestTabAccess('courses')">
+            <span id="hubLock-courses" class="hub-lock-tag">🔒 مقفل</span>
+            <div>
+              <div class="action-icon">📚</div>
+              <h3>إدارة الكورسات</h3>
+              <p>إضافة وتعديل البرامج التدريبية والأسعار وآراء الطلاب المميزة.</p>
+              <div id="hubBadgeCourses" class="hub-pill">0 كورسات</div>
+            </div>
+            <span class="action-btn">فتح الكورسات</span>
+          </div>
+
+          <div id="hubCard-bookings" class="action-card" onclick="requestTabAccess('bookings')">
+            <span id="hubLock-bookings" class="hub-lock-tag">🔒 مقفل</span>
+            <div>
+              <div class="action-icon">📅</div>
+              <h3>مواعيد تحديد المستوى</h3>
+              <p>مراجعة طلبات الحجز والموافقة عليها وإدارة أوقات الدوام المتاحة.</p>
+              <div id="hubBadgeBookings" class="hub-pill">0 مواعيد</div>
+            </div>
+            <span class="action-btn">فتح المواعيد</span>
+          </div>
+
+          <div id="hubCard-requests" class="action-card" onclick="requestTabAccess('requests')">
+            <span id="hubLock-requests" class="hub-lock-tag">🔒 مقفل</span>
+            <div>
+              <div class="action-icon">📩</div>
+              <h3>طلبات الطلاب</h3>
+              <p>معالجة طلبات التجديد وجلسات التقييم والمراجعة الإضافية الواردة من الطلاب.</p>
+              <div id="hubBadgeRequests" class="hub-pill">0 طلبات معلقة</div>
+            </div>
+            <span class="action-btn">فتح الطلبات</span>
+          </div>
+
+          <div id="hubCard-sync" class="action-card" onclick="requestTabAccess('sync')">
+            <span id="hubLock-sync" class="hub-lock-tag">🔒 مقفل</span>
+            <div>
+              <div class="action-icon">☁️</div>
+              <h3>المزامنة والنسخ الاحتياطي</h3>
+              <p>المزامنة السحابية مع Firebase وتنزيل أو استعادة نسخة احتياطية كاملة.</p>
+              <div id="hubBadgeSync" class="hub-pill">متصل بالسحابة</div>
+            </div>
+            <span class="action-btn">فتح المزامنة</span>
+          </div>
+
+          <div id="hubCard-security" class="action-card master-card" onclick="requestTabAccess('security')">
+            <span id="hubLock-security" class="hub-lock-tag">👑 للمدير العام</span>
+            <div>
+              <div class="action-icon">👑</div>
+              <h3>المدير العام</h3>
+              <p>كلمات السر والصلاحيات، إدارة مفاتيح الأقسام، ومراجعة سجل النشاطات الإداري.</p>
+              <div id="hubBadgeSecurity" class="hub-pill">خاص بالمدير العام</div>
+            </div>
+            <span class="action-btn">دخول المدير العام</span>
+          </div>
         </div>
       </div>
 
-      <div class="tabs">
-        <button id="btn-tab-students" class="tab-btn" onclick="requestTabAccess('students')">
-          <span class="lock-icon">🔒</span> 🎓 إدارة الطلاب والعلامات
-        </button>
-        <button id="btn-tab-finance" class="tab-btn" onclick="requestTabAccess('finance')">
-          <span class="lock-icon">🔒</span> 💰 المقبوضات المالية
-        </button>
-        <button id="btn-tab-courses" class="tab-btn" onclick="requestTabAccess('courses')">
-          <span class="lock-icon">🔒</span> 📚 إدارة الكورسات
-        </button>
-        <button id="btn-tab-bookings" class="tab-btn" onclick="requestTabAccess('bookings')">
-          <span class="lock-icon">🔒</span> 📅 مواعيد تحديد المستوى
-        </button>
-        <button id="btn-tab-sync" class="tab-btn" onclick="requestTabAccess('sync')">
-          <span class="lock-icon">🔒</span> ☁️ المزامنة والنسخ الاحتياطي
-        </button>
-        <button id="btn-tab-security" class="tab-btn" style="display:none;" onclick="requestTabAccess('security')">
-          👑 كلمات السر والصلاحيات
-        </button>
-      </div>
+      <!-- ADMIN SUB-VIEWS WITH BREADCRUMB -->
+      <div id="adminSubView" style="display: none;">
+        <div class="breadcrumb-bar">
+          <span id="adminBreadcrumb">لوحة التحكم ← القسم</span>
+          <button type="button" class="btn btn-sm" style="background: var(--primary);" onclick="showAdminHub()">← العودة للواجهة الرئيسية</button>
+        </div>
 
       <!-- TAB 1: STUDENTS -->
       <div id="tab-students" class="tab-panel">
@@ -374,7 +585,7 @@
                 <input type="text" id="newStCode" required style="direction: ltr; text-align: left;">
               </div>
               <div class="form-group">
-                <label>كلمة المرور</label>
+                <label>كلمة المرور (تُشفّر تلقائياً)</label>
                 <input type="text" id="newStPass" required style="direction: ltr; text-align: left;">
               </div>
               <div class="form-group">
@@ -384,6 +595,14 @@
               <div class="form-group">
                 <label>الدفعة الأولى (اختياري $)</label>
                 <input type="number" id="newStInitPay" value="0" min="0">
+              </div>
+              <div class="form-group">
+                <label>إجمالي جلسات الباقة</label>
+                <input type="number" id="newStSessionsTotal" value="25" min="1">
+              </div>
+              <div class="form-group">
+                <label>الجلسات المنجزة</label>
+                <input type="number" id="newStSessionsCompleted" value="0" min="0">
               </div>
             </div>
 
@@ -413,9 +632,10 @@
               <thead>
                 <tr>
                   <th>الكود</th>
-                  <th>كلمة المرور</th>
+                  <th>حالة كلمة المرور</th>
                   <th>اسم الطالب</th>
                   <th>الكورس</th>
+                  <th>الجلسات</th>
                   <th>المعدل</th>
                   <th>المدفوع / المتبقي</th>
                   <th>إجراءات</th>
@@ -429,13 +649,32 @@
 
       <!-- TAB 2: FINANCE -->
       <div id="tab-finance" class="tab-panel">
+        <div class="stats-row">
+          <div class="stat-box">
+            <span>المقبوضات المالية</span>
+            <strong id="finStatTotalPaid" style="color: var(--success);">$0</strong>
+          </div>
+          <div class="stat-box">
+            <span>الذمم المتبقية</span>
+            <strong id="finStatTotalDue" style="color: var(--danger);">$0</strong>
+          </div>
+          <div class="stat-box">
+            <span>نسبة التحصيل</span>
+            <strong id="finStatCollectionRate" style="color: var(--sky);">0%</strong>
+          </div>
+        </div>
+
         <div class="card card-brand-top">
           <h3 class="section-title">➕ تسجيل مقبوض مالي جديد</h3>
           <form onsubmit="addQuickPayment(event)">
             <div class="form-grid">
               <div class="form-group">
                 <label>اختر الطالب</label>
-                <select id="finStudentSelect" required></select>
+                <select id="finStudentSelect" required onchange="populateFinanceEnrollmentSelect()"></select>
+              </div>
+              <div class="form-group">
+                <label>الكورس المستحق للدفعة</label>
+                <select id="finEnrollmentSelect" required></select>
               </div>
               <div class="form-group">
                 <label>المبلغ المقبوض ($)</label>
@@ -489,6 +728,27 @@
             </table>
           </div>
         </div>
+
+        <div class="card card-sky-top">
+          <h3 class="section-title">📜 سجل التدقيق المالي (Audit Logs — للقراءة فقط)</h3>
+          <p style="font-size: 13px; color: var(--muted); margin-bottom: 10px;">
+            يتم توثيق كل إضافة أو تعديل أو حذف على السجلات المالية تلقائياً لمنع أي تلاعب.
+          </p>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>الوقت</th>
+                  <th>الصلاحية المنفّذة</th>
+                  <th>العملية</th>
+                  <th>الطالب</th>
+                  <th>التفاصيل</th>
+                </tr>
+              </thead>
+              <tbody id="auditLogsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
       <!-- TAB 3: COURSES -->
@@ -527,10 +787,110 @@
           <h3 class="section-title">📚 البرامج التدريبية الحالية (قابلة للتعديل والحذف)</h3>
           <div id="adminCoursesList"></div>
         </div>
+
+        <div class="card card-sky-top">
+          <h3 class="section-title">⭐ إدارة آراء ونتائج الطلاب (تظهر في الصفحة الرئيسية)</h3>
+          <form onsubmit="addNewTestimonial(event)" style="margin-bottom: 16px;">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>اسم الطالب</label>
+                <input type="text" id="newTestimName" required placeholder="مثال: سارة م.">
+              </div>
+              <div class="form-group">
+                <label>النتيجة / الإنجاز</label>
+                <input type="text" id="newTestimAchiev" required placeholder="مثال: IELTS Band 7.5">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>رأي الطالب أو قصته</label>
+              <textarea id="newTestimQuote" rows="2" required placeholder="اكتب شهادة الطالب هنا..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-sky">➕ إضافة الرأي للبوابة</button>
+          </form>
+          <div id="adminTestimonialsList"></div>
+        </div>
       </div>
 
-      <!-- TAB 4: BOOKINGS -->
+      <!-- TAB 4: BOOKINGS & AVAILABILITY -->
       <div id="tab-bookings" class="tab-panel">
+        <!-- AVAILABILITY & DAILY LIMIT -->
+        <div class="card card-sky-top">
+          <h3 class="section-title">⏰ جدول الأوقات المتاحة والحد اليومي للحجوزات</h3>
+          <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px;">
+            حدّد ساعات الفراغ الأسبوعية أو المواعيد الخاصة، واضبط السقف اليومي للحجوزات. تُزامَن هذه الإعدادات تلقائياً مع السحابة ليراها الطالب عند الحجز.
+          </p>
+
+          <div class="form-grid" style="align-items: end; margin-bottom: 16px;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label>الحد الأقصى للحجوزات في اليوم الواحد (Daily Limit)</label>
+              <input type="number" id="dailyLimitInput" min="1" max="50" value="5">
+            </div>
+            <div>
+              <button type="button" class="btn btn-navy" onclick="saveDailyLimit()">💾 حفظ الحد اليومي</button>
+            </div>
+          </div>
+
+          <hr style="border: none; border-top: 1px solid var(--border); margin: 16px 0;">
+
+          <h4 style="color: var(--primary); margin-bottom: 10px;">1) الجدولة الدورية الأسبوعية:</h4>
+          <div class="form-grid" style="align-items: end;">
+            <div class="form-group">
+              <label>اختر اليوم</label>
+              <select id="availDaySelect" onchange="renderDaySlotsEditor()">
+                <option value="0">الأحد</option>
+                <option value="1">الاثنين</option>
+                <option value="2">الثلاثاء</option>
+                <option value="3">الأربعاء</option>
+                <option value="4">الخميس</option>
+                <option value="5">الجمعة</option>
+                <option value="6">السبت</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>حالة اليوم</label>
+              <select id="availDayActive" onchange="toggleDayActive()">
+                <option value="true">متاح للطلاب</option>
+                <option value="false">مغلق (عطلة)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>إضافة ساعة فراغ (مثال: 05:30 PM)</label>
+              <input type="text" id="availNewSlotInput" placeholder="06:00 PM" style="direction: ltr; text-align: left;">
+            </div>
+            <div class="form-group">
+              <button type="button" class="btn btn-sky" onclick="addWeeklySlot()" style="width: 100%;">➕ إضافة الموعد</button>
+            </div>
+          </div>
+          <div id="availDaySlotsContainer" style="margin-bottom: 16px;"></div>
+
+          <hr style="border: none; border-top: 1px solid var(--border); margin: 16px 0;">
+
+          <h4 style="color: var(--primary); margin-bottom: 10px;">2) استثناءات ومواعيد خاصة ليوم محدد:</h4>
+          <div class="form-grid" style="align-items: end;">
+            <div class="form-group">
+              <label>التاريخ</label>
+              <input type="date" id="customOverrideDate">
+            </div>
+            <div class="form-group">
+              <label>النوع</label>
+              <select id="customOverrideClosed">
+                <option value="false">أوقات مخصصة لهذا اليوم</option>
+                <option value="true">إغلاق هذا اليوم بالكامل</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>الأوقات (افصل بفاصلة ، عند التخصيص)</label>
+              <input type="text" id="customOverrideSlots" placeholder="04:00 PM, 06:00 PM" style="direction: ltr; text-align: left;">
+            </div>
+            <div class="form-group">
+              <button type="button" class="btn btn-navy" onclick="saveCustomDateOverride()" style="width: 100%;">💾 حفظ الاستثناء</button>
+            </div>
+          </div>
+          <div id="customOverridesList"></div>
+          <div id="availAlert" class="alert alert-success"></div>
+        </div>
+
+        <!-- MANUAL BOOKING -->
         <div class="card card-brand-top">
           <h3 class="section-title">➕ إضافة موعد تحديد مستوى يدوياً</h3>
           <form onsubmit="addManualBooking(event)">
@@ -564,13 +924,24 @@
               </div>
             </div>
             <button type="submit" class="btn btn-sky">حفظ الموعد</button>
+            <div id="bkAddAlert" class="alert alert-error"></div>
           </form>
         </div>
 
+        <!-- BOOKINGS TABLE & APPROVAL WORKFLOW -->
         <div class="card">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
             <h3 class="section-title" style="margin-bottom: 0;">📅 طلبات ومواعيد تحديد المستوى الواردة</h3>
-            <button class="btn btn-sm btn-navy" onclick="pullFromFirebase(true)">🔄 تحديث المواعيد من السحابة الآن</button>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+              <select id="bookingStatusFilter" onchange="renderBookingsTable()" style="width: auto; padding: 7px 12px;">
+                <option value="all">جميع الحالات</option>
+                <option value="pending">قيد المراجعة</option>
+                <option value="approved">مقبول / مؤكد</option>
+                <option value="rejected">مرفوض</option>
+                <option value="cancelled">ملغي</option>
+              </select>
+              <button class="btn btn-sm btn-navy" onclick="pullFromFirebase(true)">🔄 تحديث من السحابة</button>
+            </div>
           </div>
           <div id="bookingsRefreshStatus" style="font-size: 12px; color: var(--muted); margin-bottom: 8px;"></div>
           <div style="overflow-x: auto;">
@@ -580,12 +951,59 @@
                   <th>اسم الطالب</th>
                   <th>رقم الهاتف</th>
                   <th>التاريخ والوقت</th>
-                  <th>الطريقة</th>
-                  <th>الهدف</th>
-                  <th>إجراءات</th>
+                  <th>الطريقة / الهدف</th>
+                  <th>الحالة</th>
+                  <th>إجراءات الاعتماد والإلغاء</th>
                 </tr>
               </thead>
               <tbody id="bookingsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: STUDENT REQUESTS -->
+      <div id="tab-requests" class="tab-panel">
+        <div class="card card-brand-top">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+            <div>
+              <h3 class="section-title" style="margin-bottom: 4px;">📩 مراجعة طلبات الطلاب المسجلين</h3>
+              <p style="font-size: 13px; color: var(--muted);">
+                طلبات تجديد الكورس، جلسات التقييم الإضافية، وجلسات المراجعة الواردة من بوابة الطلاب.
+              </p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+              <select id="requestTypeFilter" onchange="renderStudentRequestsTable()" style="width: auto; padding: 7px 12px;">
+                <option value="all">جميع أنواع الطلبات</option>
+                <option value="تجديد الكورس">تجديد الكورس</option>
+                <option value="جلسة تقييم إضافية">جلسة تقييم إضافية</option>
+                <option value="جلسة مراجعة">جلسة مراجعة</option>
+              </select>
+              <select id="requestStatusFilter" onchange="renderStudentRequestsTable()" style="width: auto; padding: 7px 12px;">
+                <option value="all">جميع الحالات</option>
+                <option value="pending">قيد المراجعة</option>
+                <option value="approved">تمت الموافقة</option>
+                <option value="completed">مكتمل</option>
+                <option value="rejected">مرفوض</option>
+                <option value="cancelled">ملغي</option>
+              </select>
+              <button class="btn btn-sm btn-navy" onclick="pullFromFirebase(true)">🔄 تحديث من السحابة</button>
+            </div>
+          </div>
+          <div id="requestsRefreshStatus" style="font-size: 12px; color: var(--muted); margin-bottom: 10px;"></div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>الطالب والكود</th>
+                  <th>نوع الطلب</th>
+                  <th>التفاصيل والوقت المفضل</th>
+                  <th>تاريخ الإرسال</th>
+                  <th>الحالة ورد الإدارة</th>
+                  <th>إجراءات المراجعة</th>
+                </tr>
+              </thead>
+              <tbody id="studentRequestsTableBody"></tbody>
             </table>
           </div>
         </div>
@@ -596,7 +1014,7 @@
         <div class="card card-brand-top">
           <h3 class="section-title">☁️ مزامنة البيانات مع بوابة الطلاب (Firebase Cloud)</h3>
           <p style="font-size: 14px; color: var(--muted); margin-bottom: 16px;">
-            اللوحة مربوطة تلقائياً بـ <b>Firebase Realtime Database</b> لمزامنة المواعيد والطلاب والكورسات مباشرة بين جميع الأجهزة.
+            اللوحة مربوطة تلقائياً بـ <b>Firebase Realtime Database</b> لمزامنة المواعيد والجدول المتاح والطلاب والكورسات مباشرة.
           </p>
           <div class="form-group">
             <label>رابط Firebase Realtime Database</label>
@@ -606,6 +1024,7 @@
             <button class="btn" onclick="saveSyncUrl()">حفظ الرابط ومزامنة السحابة</button>
             <button class="btn btn-success" onclick="pullFromFirebase(true)">⬇️ جلب أحدث البيانات من السحابة</button>
             <button class="btn btn-navy" onclick="exportPortalJson()">📋 نسخ بيانات PORTAL_DATA الجاهزة</button>
+            <button class="btn btn-success" onclick="downloadFullBackupJson()">💾 تنزيل نسخة احتياطية كاملة (.json)</button>
             <button class="btn btn-sky" onclick="resetDefaultData()">↺ استعادة البيانات الافتراضية</button>
           </div>
           <div id="syncAlert" class="alert alert-success"></div>
@@ -613,52 +1032,72 @@
         </div>
       </div>
 
-      <!-- TAB 6: PASSWORDS & PERMISSIONS -->
+      <!-- TAB 6: PASSWORDS & PERMISSIONS (HASHED + SALTED) -->
       <div id="tab-security" class="tab-panel">
+        <div class="stats-row">
+          <div class="stat-box">
+            <span>إجمالي الطلاب</span>
+            <strong id="gmStatTotalStudents">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>المقبوضات المالية</span>
+            <strong id="gmStatTotalPaid" style="color: var(--success);">$0</strong>
+          </div>
+          <div class="stat-box">
+            <span>الذمم المتبقية</span>
+            <strong id="gmStatTotalDue" style="color: var(--danger);">$0</strong>
+          </div>
+          <div class="stat-box">
+            <span>مواعيد تحديد المستوى</span>
+            <strong id="gmStatTotalBookings" style="color: var(--sky);">0</strong>
+          </div>
+        </div>
+
         <div class="card card-brand-top">
-          <h3 class="section-title">👑 إدارة كلمات السر النصية للأقسام</h3>
+          <h3 class="section-title">👑 إدارة كلمات السر المشفرة للأقسام (PBKDF2 + Salt)</h3>
           <p style="font-size: 13px; color: var(--muted); margin-bottom: 16px;">
-            جميع كلمات السر مخزنة كنص واضح مباشر. يمكنك تعديل أي كلمة سر هنا وحفظها أو نسخ كودها لتثبيتها في الملف.
+            جميع كلمات السر مخزنة كتجزئات مشفرة مملحة (<span style="direction:ltr;display:inline-block;">PBKDF2-SHA256 + Salt</span>) ولا تظهر كنص صريح أبداً. أدخل كلمة سر جديدة فقط في الحقل الذي تريد تغييره.
           </p>
           <form onsubmit="saveSecuritySettings(event)">
             <div class="form-grid">
               <div class="form-group">
-                <label>👑 كلمة السر الرئيسية (Hadi)</label>
-                <input type="text" id="secMasterPass" required style="direction: ltr; text-align: left;">
+                <label>👑 كلمة السر الرئيسية الجديدة (Hadi)</label>
+                <input type="password" id="secMasterPass" placeholder="اتركه فارغاً للإبقاء على الحالية" style="direction: ltr; text-align: left;">
               </div>
               <div class="form-group">
-                <label>🎓 كلمة سر قسم الطلاب والعلامات</label>
-                <input type="text" id="secStudentsPass" required style="direction: ltr; text-align: left;">
+                <label>🎓 كلمة سر قسم الطلاب الجديدة</label>
+                <input type="password" id="secStudentsPass" placeholder="اتركه فارغاً للإبقاء على الحالية" style="direction: ltr; text-align: left;">
               </div>
               <div class="form-group">
-                <label>💰 كلمة سر قسم المقبوضات المالية</label>
-                <input type="text" id="secFinancePass" required style="direction: ltr; text-align: left;">
+                <label>💰 كلمة سر قسم المالية الجديدة</label>
+                <input type="password" id="secFinancePass" placeholder="اتركه فارغاً للإبقاء على الحالية" style="direction: ltr; text-align: left;">
               </div>
               <div class="form-group">
-                <label>📚 كلمة سر قسم إدارة الكورسات</label>
-                <input type="text" id="secCoursesPass" required style="direction: ltr; text-align: left;">
+                <label>📚 كلمة سر قسم الكورسات الجديدة</label>
+                <input type="password" id="secCoursesPass" placeholder="اتركه فارغاً للإبقاء على الحالية" style="direction: ltr; text-align: left;">
               </div>
               <div class="form-group">
-                <label>📅 كلمة سر قسم مواعيد تحديد المستوى</label>
-                <input type="text" id="secBookingsPass" required style="direction: ltr; text-align: left;">
+                <label>📅 كلمة سر قسم المواعيد الجديدة</label>
+                <input type="password" id="secBookingsPass" placeholder="اتركه فارغاً للإبقاء على الحالية" style="direction: ltr; text-align: left;">
               </div>
               <div class="form-group">
-                <label>☁️ كلمة سر قسم المزامنة والنسخ الاحتياطي</label>
-                <input type="text" id="secSyncPass" required style="direction: ltr; text-align: left;">
+                <label>☁️ كلمة سر قسم المزامنة الجديدة</label>
+                <input type="password" id="secSyncPass" placeholder="اتركه فارغاً للإبقاء على الحالية" style="direction: ltr; text-align: left;">
               </div>
             </div>
             <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
-              <button type="submit" class="btn btn-success">💾 حفظ كلمات السر الجديدة</button>
-              <button type="button" class="btn btn-navy" onclick="copyPasswordsSnippet()">📋 نسخ كود DEFAULT_PASSWORDS الجاهز</button>
+              <button type="submit" class="btn btn-success">💾 تشفير وحفظ كلمات السر المحدّثة</button>
+              <button type="button" class="btn btn-navy" onclick="copyPasswordsSnippet()">📋 نسخ التجزئات المشفرة (DEFAULT_PASSWORDS)</button>
             </div>
             <div id="secAlert" class="alert alert-success"></div>
           </form>
 
           <div style="margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);">
-            <label>كود كلمات السر (لصقه مكان <code>DEFAULT_PASSWORDS</code> في الكود لتثبيته على جميع الأجهزة):</label>
+            <label>التجزئات المشفرة الجاهزة للتثبيت في الكود (خالية من أي كلمات سر نصية):</label>
             <textarea id="passwordsExportBox" rows="9" style="direction: ltr; text-align: left; font-family: monospace; font-size: 12px; background: #f8fafc;" readonly></textarea>
           </div>
         </div>
+      </div>
       </div>
     </div>
   </main>
@@ -685,65 +1124,212 @@
     </div>
   </div>
 
+  <!-- MODAL: CONFIRM ACTION (CANCELLATION / DELETION) -->
+  <div id="confirmActionModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width: 460px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 id="confirmModalTitle" style="color: var(--danger);">⚠️ تأكيد الإجراء</h3>
+        <button class="btn btn-sm btn-navy" onclick="closeConfirmModal()">✕ تراجع</button>
+      </div>
+      <p id="confirmModalMessage" style="font-size: 14px; color: var(--text); margin-bottom: 18px; line-height: 1.7;"></p>
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button type="button" class="btn btn-navy" onclick="closeConfirmModal()">إلغاء الأمر</button>
+        <button type="button" class="btn" id="confirmModalProceedBtn">نعم، تأكيد التنفيذ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RESCHEDULE BOOKING -->
+  <div id="rescheduleModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width: 460px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <h3 style="color: var(--primary);">✏️ تعديل موعد تحديد المستوى</h3>
+        <button class="btn btn-sm btn-navy" onclick="closeRescheduleModal()">✕ إغلاق</button>
+      </div>
+      <form onsubmit="saveRescheduleBooking(event)">
+        <input type="hidden" id="rescheduleIdx">
+        <div class="form-group">
+          <label>التاريخ الجديد</label>
+          <input type="date" id="rescheduleDate" required>
+        </div>
+        <div class="form-group">
+          <label>الوقت الجديد</label>
+          <input type="text" id="rescheduleSlot" required placeholder="06:00 PM" style="direction: ltr; text-align: left;">
+        </div>
+        <button type="submit" class="btn btn-success" style="width: 100%;">💾 حفظ وتعديل الموعد</button>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: EDIT STUDENT -->
   <div id="editModal" class="modal-backdrop">
     <div class="modal-card">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
         <h3 style="color: var(--primary);">✏️ تعديل ملف الطالب: <span id="editModalTitle"></span></h3>
         <button class="btn btn-sm btn-navy" onclick="closeEditModal()">✕ إغلاق</button>
       </div>
+
+      <div class="enrollment-bar">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:end;">
+          <div style="flex:1; min-width:200px;">
+            <label>الكورس النشط للتعديل</label>
+            <select id="editEnrollmentSelect" onchange="switchEditEnrollment()"></select>
+          </div>
+          <button type="button" class="btn btn-sm btn-sky" onclick="toggleAddEnrollmentBox()">➕ إضافة كورس آخر للطالب</button>
+          <button type="button" class="btn btn-sm" id="deleteEnrollmentBtn" onclick="deleteCurrentEnrollment()" style="display:none;">🗑️ حذف هذا الكورس</button>
+        </div>
+        <div id="addEnrollmentBox" style="display:none; margin-top:12px; padding-top:12px; border-top:1px dashed var(--border);">
+          <div class="form-grid">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>الكورس الجديد</label>
+              <select id="addEnrCourse"></select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>رسوم الكورس ($)</label>
+              <input type="number" id="addEnrFee" value="180" min="0">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>عدد الجلسات</label>
+              <input type="number" id="addEnrSessions" value="25" min="1">
+            </div>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:8px;">
+            <button type="button" class="btn btn-sm btn-success" onclick="addEnrollmentToStudent()">✅ تثبيت وإضافة الكورس</button>
+            <button type="button" class="btn btn-sm btn-navy" onclick="toggleAddEnrollmentBox(false)">إلغاء</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-tabs">
+        <button type="button" id="editTabBtn-info" class="modal-tab-btn active" onclick="switchEditModalTab('info')">👤 البيانات والجلسات</button>
+        <button type="button" id="editTabBtn-tests" class="modal-tab-btn" onclick="switchEditModalTab('tests')">📝 الاختبارات</button>
+        <button type="button" id="editTabBtn-homework" class="modal-tab-btn" onclick="switchEditModalTab('homework')">📚 الواجبات</button>
+        <button type="button" id="editTabBtn-finance" class="modal-tab-btn" onclick="switchEditModalTab('finance')">💳 المالية</button>
+      </div>
+
       <form onsubmit="saveStudentEdits(event)">
         <input type="hidden" id="editStIndex">
-        <div class="form-grid">
-          <div class="form-group">
-            <label>الاسم</label>
-            <input type="text" id="editStName" required>
-          </div>
-          <div class="form-group">
-            <label>الكورس</label>
-            <select id="editStCourse"></select>
-          </div>
-          <div class="form-group">
-            <label>كلمة المرور</label>
-            <input type="text" id="editStPass" required style="direction: ltr; text-align: left;">
-          </div>
-          <div class="form-group" id="editStudentFeeGroup">
-            <label>إجمالي الرسوم ($)</label>
-            <input type="number" id="editStFee" required>
-          </div>
-        </div>
+        <input type="hidden" id="editEnrIndex" value="0">
 
-        <h4 style="margin: 10px 0 8px; color: var(--primary);">علامات المهارات الخمس:</h4>
-        <div class="form-grid">
-          <div class="form-group"><label>Reading</label><input type="number" id="editStR" min="0" max="100" required></div>
-          <div class="form-group"><label>Writing</label><input type="number" id="editStW" min="0" max="100" required></div>
-          <div class="form-group"><label>Listening</label><input type="number" id="editStL" min="0" max="100" required></div>
-          <div class="form-group"><label>Speaking</label><input type="number" id="editStS" min="0" max="100" required></div>
-          <div class="form-group"><label>Grammar</label><input type="number" id="editStG" min="0" max="100" required></div>
-          <div class="form-group"><label>تاريخ التقييم</label><input type="date" id="editStDate" required></div>
-        </div>
-
-        <div id="editStudentFinanceSection">
-          <h4 style="margin: 12px 0 8px; color: var(--primary);">💳 سجل الدفعات السابقة (تعديل / حذف مباشر):</h4>
-          <div id="editStudentPaymentsList" style="margin-bottom: 14px; border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #f8fafc;"></div>
-
-          <h4 style="margin: 12px 0 8px; color: var(--primary);">➕ إضافة دفعة مالية جديدة (اختياري):</h4>
+        <!-- MODAL TAB: INFO & SESSIONS -->
+        <div id="editTab-info" class="modal-tab-panel active">
           <div class="form-grid">
-            <div class="form-group"><label>المبلغ ($)</label><input type="number" id="newPayAmount" step="any" placeholder="0"></div>
             <div class="form-group">
-              <label>طريقة الدفع</label>
-              <select id="newPayMethod">
-                <option value="شام كاش (Sham Cash)">شام كاش (Sham Cash)</option>
-                <option value="نقداً (Cash)">نقداً (Cash)</option>
-                <option value="حوالة مالية">حوالة مالية</option>
-                <option value="USDT / تحويل رقمي">USDT / تحويل رقمي</option>
-              </select>
+              <label>الاسم</label>
+              <input type="text" id="editStName" required>
             </div>
-            <div class="form-group"><label>تاريخ الدفعة</label><input type="date" id="newPayDate"></div>
+            <div class="form-group">
+              <label>اسم الكورس الحالي</label>
+              <select id="editStCourse"></select>
+            </div>
+            <div class="form-group">
+              <label>كلمة مرور جديدة للحساب (اختياري)</label>
+              <input type="password" id="editStPass" placeholder="اتركه فارغاً للإبقاء على الحالية" style="direction: ltr; text-align: left;">
+            </div>
+            <div class="form-group" id="editStudentFeeGroup">
+              <label>إجمالي رسوم هذا الكورس ($)</label>
+              <input type="number" id="editStFee" required>
+            </div>
+            <div class="form-group">
+              <label>إجمالي جلسات الكورس</label>
+              <input type="number" id="editStSessionsTotal" min="1" value="25">
+            </div>
+            <div class="form-group">
+              <label>الجلسات المنجزة</label>
+              <input type="number" id="editStSessionsCompleted" min="0" value="0">
+            </div>
           </div>
         </div>
 
-        <button type="submit" class="btn" style="width: 100%;">💾 حفظ جميع التعديلات</button>
+        <!-- MODAL TAB: TESTS -->
+        <div id="editTab-tests" class="modal-tab-panel">
+          <h4 style="margin: 4px 0 8px; color: var(--primary);">📝 سجل اختبارات هذا الكورس (تعديل / حذف مباشر):</h4>
+          <div id="editStudentTestsList" style="margin-bottom: 14px; border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #f8fafc; overflow-x: auto;"></div>
+
+          <h4 style="margin: 12px 0 8px; color: var(--primary);">➕ إضافة اختبار / تقييم جديد لهذا الكورس:</h4>
+          <div class="form-grid">
+            <div class="form-group"><label>اسم / نوع الاختبار</label><input type="text" id="newTestTitle" placeholder="مثال: اختبار منتصف الكورس"></div>
+            <div class="form-group"><label>Reading</label><input type="number" id="newTestR" min="0" max="100" placeholder="0-100"></div>
+            <div class="form-group"><label>Writing</label><input type="number" id="newTestW" min="0" max="100" placeholder="0-100"></div>
+            <div class="form-group"><label>Listening</label><input type="number" id="newTestL" min="0" max="100" placeholder="0-100"></div>
+            <div class="form-group"><label>Speaking</label><input type="number" id="newTestS" min="0" max="100" placeholder="0-100"></div>
+            <div class="form-group"><label>Grammar</label><input type="number" id="newTestG" min="0" max="100" placeholder="0-100"></div>
+            <div class="form-group"><label>تاريخ التقييم</label><input type="date" id="newTestDate"></div>
+            <div class="form-group"><label>ملاحظة الأستاذ حول الاختبار</label><input type="text" id="newTestNote" placeholder="اختياري — تظهر للطالب"></div>
+          </div>
+          <div style="margin-bottom: 10px;">
+            <button type="button" class="btn btn-sm btn-sky" onclick="addTestFromEditModal()">➕ إضافة الاختبار للسجل الآن</button>
+          </div>
+        </div>
+
+        <!-- MODAL TAB: HOMEWORK -->
+        <div id="editTab-homework" class="modal-tab-panel">
+          <h4 style="margin: 4px 0 8px; color: var(--primary);">📚 واجبات وملاحظات هذا الكورس:</h4>
+          <div id="editStudentHomeworkList" style="margin-bottom: 12px; border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #f8fafc;"></div>
+          <div class="form-grid">
+            <div class="form-group"><label>عنوان الحصة / الواجب</label><input type="text" id="newHwTitle" placeholder="مثال: الحصة 5 — Task 2 Essay"></div>
+            <div class="form-group"><label>التاريخ</label><input type="date" id="newHwDate"></div>
+            <div class="form-group"><label>الرابط (اختياري)</label><input type="url" id="newHwLink" placeholder="https://..." style="direction: ltr; text-align: left;"></div>
+          </div>
+          <div class="form-group">
+            <label>تفاصيل الواجب أو الملاحظة</label>
+            <textarea id="newHwTask" rows="2" placeholder="اكتب ما تم إنجازه أو الواجب المطلوب من الطالب..."></textarea>
+          </div>
+          <div style="margin-bottom: 10px;">
+            <button type="button" class="btn btn-sm btn-sky" onclick="addHomeworkFromEditModal()">➕ إضافة الواجب للسجل الآن</button>
+          </div>
+        </div>
+
+        <!-- MODAL TAB: FINANCE -->
+        <div id="editTab-finance" class="modal-tab-panel">
+          <div id="editStudentFinanceSection">
+            <h4 style="margin: 4px 0 8px; color: var(--primary);">💳 سجل دفعات هذا الكورس (تعديل / حذف مباشر):</h4>
+            <div id="editStudentPaymentsList" style="margin-bottom: 14px; border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #f8fafc;"></div>
+
+            <h4 style="margin: 12px 0 8px; color: var(--primary);">➕ إضافة دفعة مالية جديدة لهذا الكورس:</h4>
+            <div class="form-grid">
+              <div class="form-group"><label>المبلغ ($)</label><input type="number" id="newPayAmount" step="any" placeholder="0"></div>
+              <div class="form-group">
+                <label>طريقة الدفع</label>
+                <select id="newPayMethod">
+                  <option value="شام كاش (Sham Cash)">شام كاش (Sham Cash)</option>
+                  <option value="نقداً (Cash)">نقداً (Cash)</option>
+                  <option value="حوالة مالية">حوالة مالية</option>
+                  <option value="USDT / تحويل رقمي">USDT / تحويل رقمي</option>
+                </select>
+              </div>
+              <div class="form-group"><label>تاريخ الدفعة</label><input type="date" id="newPayDate"></div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn" style="width: 100%; margin-top: 12px;">💾 حفظ جميع التعديلات</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT SINGLE TEST -->
+  <div id="editTestModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width: 560px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="color: var(--primary);">✏️ تعديل درجات الاختبار</h3>
+        <button class="btn btn-sm btn-navy" onclick="closeEditTestModal()">✕ إغلاق</button>
+      </div>
+      <form onsubmit="saveSingleTestEdit(event)">
+        <input type="hidden" id="editTestStIdx">
+        <input type="hidden" id="editTestEnrIdx">
+        <input type="hidden" id="editTestIdx">
+        <div class="form-grid">
+          <div class="form-group"><label>اسم الاختبار</label><input type="text" id="editTestTitle" required></div>
+          <div class="form-group"><label>تاريخ التقييم</label><input type="date" id="editTestDate" required></div>
+          <div class="form-group"><label>Reading</label><input type="number" id="editTestR" min="0" max="100" required></div>
+          <div class="form-group"><label>Writing</label><input type="number" id="editTestW" min="0" max="100" required></div>
+          <div class="form-group"><label>Listening</label><input type="number" id="editTestL" min="0" max="100" required></div>
+          <div class="form-group"><label>Speaking</label><input type="number" id="editTestS" min="0" max="100" required></div>
+          <div class="form-group"><label>Grammar</label><input type="number" id="editTestG" min="0" max="100" required></div>
+          <div class="form-group"><label>ملاحظة الأستاذ</label><input type="text" id="editTestNote" placeholder="اختياري"></div>
+        </div>
+        <button type="submit" class="btn" style="width: 100%;">💾 حفظ تعديل الاختبار</button>
       </form>
     </div>
   </div>
@@ -757,6 +1343,7 @@
       </div>
       <form onsubmit="saveSinglePaymentEdit(event)">
         <input type="hidden" id="editPayStIdx">
+        <input type="hidden" id="editPayEnrIdx">
         <input type="hidden" id="editPayIdx">
         <div class="form-group">
           <label>المبلغ ($)</label>
@@ -825,13 +1412,45 @@
   </footer>
 
   <!-- =========================================================
-       [JAVASCRIPT: FIREBASE SYNC, AUTH & CRUD]
+       [JAVASCRIPT: CRYPTO HASHING, FIREBASE SYNC, RBAC & CRUD]
   ========================================================== -->
+  <!-- MODAL: REVIEW STUDENT REQUEST -->
+  <div id="reviewRequestModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 style="color: var(--primary); margin-bottom: 8px;">📩 مراجعة طلب الطالب</h3>
+      <p id="revReqHeaderInfo" style="font-size: 13px; color: var(--muted); margin-bottom: 14px;"></p>
+      <form onsubmit="saveStudentRequestReview(event)">
+        <input type="hidden" id="revReqIndex">
+        <div class="form-group">
+          <label>قرار المراجعة / الحالة</label>
+          <select id="revReqStatus">
+            <option value="approved">✅ تمت الموافقة (Approved)</option>
+            <option value="completed">✔️ مكتمل / تم التنفيذ (Completed)</option>
+            <option value="pending">⏳ قيد المراجعة (Pending)</option>
+            <option value="rejected">❌ مرفوض (Rejected)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>الموعد المعتمد (للجلسات الإضافية - اختياري)</label>
+          <input type="text" id="revReqScheduledSlot" placeholder="مثال: الخميس 2026-12-17 الساعة 05:00 مساءً">
+        </div>
+        <div class="form-group">
+          <label>رد / ملاحظة الإدارة (تظهر للطالب في حسابه)</label>
+          <textarea id="revReqAdminNote" rows="3" placeholder="اكتب توضيحاً أو رسالة قصيرة للطالب..."></textarea>
+        </div>
+        <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeReviewRequestModal()">إلغاء</button>
+          <button type="submit" class="btn btn-sm">حفظ التحديث</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     const ADMIN_CONFIG = {
       FIREBASE_URL: "https://englishwithhadi-5dbb9-default-rtdb.europe-west1.firebasedatabase.app",
       PASS_MARK: 60,
-      STORAGE_KEY: "EWH_ADMIN_PORTAL_DATA_V4_FIREBASE"
+      STORAGE_KEY: "EWH_ADMIN_PORTAL_DATA_V5_SECURED"
     };
 
     const TAB_NAMES_AR = {
@@ -839,22 +1458,41 @@
       finance: "المقبوضات المالية",
       courses: "إدارة الكورسات",
       bookings: "مواعيد تحديد المستوى",
+      requests: "طلبات الطلاب",
       sync: "المزامنة والنسخ الاحتياطي",
       security: "كلمات السر والصلاحيات"
     };
 
+    const DAY_NAMES_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+
+    // PBKDF2-SHA256 Salted Hashes (Zero plaintext passwords in source code)
     const DEFAULT_PASSWORDS = {
-      master:   "Hadi@2026",
-      students: "Students@2026",
-      finance:  "Finance@2026",
-      courses:  "Courses@2026",
-      bookings: "Bookings@2026",
-      sync:     "Sync@2026"
+      master:   { salt: "8666b3af1f9d62172a5272586eb49928", hash: "908ddd98fc1f0fb6bf004a777de83c013edbd6cab007ae5108fb81365ee4638c" },
+      students: { salt: "6911e6a4a5a8d1b801a0539d0c95442d", hash: "44dbf85ec7f9d3bc6a6b07767f8688a347339dd3100473e448e8ed42e3e6c6ca" },
+      finance:  { salt: "3278b36299de9d321595c8cf71f9832e", hash: "2e770a31bec996282dd172ffc876761abb1945df39aeab63d845b2fb2765dfee" },
+      courses:  { salt: "bace7aa37da324117c2d4bc6b9ff6f02", hash: "3bc970d8631a0335295ca914e948d068db42a071440883a414bbcfb01103b1a4" },
+      bookings: { salt: "d83b95233b5dffcfe33232ae05e0f517", hash: "810476c3ecce47f5f8b0a921033f664a280173730a04b995a3470ae3a3d84638" },
+      sync:     { salt: "d709066d2c8d4de920062b162030db54", hash: "1e4c382bc1180ae80cae8ea924b73b96920ec94dbdbf8869e506b6ae93806703" }
+    };
+
+    const DEFAULT_AVAILABILITY = {
+      dailyLimit: 5,
+      weekly: {
+        "0": { active: true,  slots: ["10:00 AM", "04:00 PM", "06:00 PM"] },
+        "1": { active: true,  slots: ["10:00 AM", "04:00 PM", "06:00 PM"] },
+        "2": { active: true,  slots: ["10:00 AM", "04:00 PM", "06:00 PM"] },
+        "3": { active: true,  slots: ["10:00 AM", "04:00 PM", "06:00 PM"] },
+        "4": { active: true,  slots: ["10:00 AM", "04:00 PM"] },
+        "5": { active: false, slots: [] },
+        "6": { active: true,  slots: ["11:00 AM", "05:00 PM"] }
+      },
+      customDates: {}
     };
 
     const DEFAULT_DATA = {
       syncUrl: ADMIN_CONFIG.FIREBASE_URL,
-      passwords: { ...DEFAULT_PASSWORDS },
+      passwords: structuredClone(DEFAULT_PASSWORDS),
+      availability: structuredClone(DEFAULT_AVAILABILITY),
       courses: [
         { tag: "تحضير امتحانات", title: "IELTS Preparation Program", desc: "برنامج تدريبي فردي مكثف (25–30 جلسة) لتطوير المهارات الأربع وتحقيق الدرجة المطلوبة.", duration: "25 - 30 جلسة", price: "$6 أونلاين / $8 حضوري" },
         { tag: "طلاقة ومحادثة", title: "Speaking Club", desc: "جلسات تفاعلية مبنية على أطر التواصل الحديثة والمناظرات لكسر حاجز التردد وبناء الثقة.", duration: "مستمر", price: "اشتراك شهري" },
@@ -863,7 +1501,8 @@
       students: [
         {
           code: "EWH-2026-001",
-          pass: "1234",
+          passSalt: "47ca6813870440c42edcb2a0064e8b94",
+          passHash: "6741296bc1a59e71c16f5f1379df97b560f9be3c15a6acf2bcd2a1503b6a54f2",
           name: "طارق العلي",
           course: "IELTS Preparation Program",
           grades: { reading: 78, writing: 72, listening: 85, speaking: 80, grammar: 75, date: "2026-12-01" },
@@ -875,7 +1514,8 @@
         },
         {
           code: "EWH-2026-002",
-          pass: "HS#4829",
+          passSalt: "006926c0599fdbebca554ebfbedc3af4",
+          passHash: "40721462203950c45af9db9aaad201245b5f175656b6e062314cc5e3ee0134af",
           name: "حمزة صالح شمالي",
           course: "IELTS Preparation Program",
           grades: { reading: 82, writing: 76, listening: 88, speaking: 84, grammar: 79, date: "2026-12-05" },
@@ -886,15 +1526,97 @@
           ]
         }
       ],
-      bookings: []
+      testimonials: [
+        { name: "سارة م.", achievement: "IELTS Band 7.5", quote: "التدريب الفردي والملاحظات الدقيقة على مهارتي الكتابة والمحادثة ساعدتني على رفع درجتي خلال شهرين." },
+        { name: "كريم ح.", achievement: "طلاقة ومحادثة", quote: "أسلوب عملي بعيد عن التلقين، أصبحت أتحدث بثقة في اجتماعات العمل." }
+      ],
+      bookings: [],
+      studentRequests: [],
+      auditLogs: []
     };
 
-    let ADMIN_DATA = JSON.parse(localStorage.getItem(ADMIN_CONFIG.STORAGE_KEY)) || structuredClone(DEFAULT_DATA);
-    if (!ADMIN_DATA.passwords) {
-      ADMIN_DATA.passwords = { ...DEFAULT_PASSWORDS };
+    /* =========================================================
+       [CRYPTO: PBKDF2-SHA256 + RANDOM SALT]
+    ========================================================== */
+    function bufToHex(buffer) {
+      return Array.from(new Uint8Array(buffer)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
-    if (!ADMIN_DATA.syncUrl) {
-      ADMIN_DATA.syncUrl = ADMIN_CONFIG.FIREBASE_URL;
+
+    function hexToBytes(hex) {
+      const bytes = new Uint8Array(hex.length / 2);
+      for (let i = 0; i < hex.length; i += 2) {
+        bytes[i / 2] = parseInt(hex.slice(i, i + 2), 16);
+      }
+      return bytes;
+    }
+
+    function generateSaltHex(len = 16) {
+      const arr = new Uint8Array(len);
+      crypto.getRandomValues(arr);
+      return bufToHex(arr.buffer);
+    }
+
+    async function hashPassword(plainText, existingSaltHex = null) {
+      const saltHex = existingSaltHex || generateSaltHex(16);
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(plainText),
+        { name: "PBKDF2" },
+        false,
+        ["deriveBits"]
+      );
+      const bits = await crypto.subtle.deriveBits(
+        {
+          name: "PBKDF2",
+          salt: hexToBytes(saltHex),
+          iterations: 100000,
+          hash: "SHA-256"
+        },
+        keyMaterial,
+        256
+      );
+      return { salt: saltHex, hash: bufToHex(bits) };
+    }
+
+    async function verifyPassword(plainText, storedCred) {
+      if (!storedCred) return false;
+      if (typeof storedCred === "string") {
+        return plainText === storedCred;
+      }
+      if (storedCred.salt && storedCred.hash) {
+        const derived = await hashPassword(plainText, storedCred.salt);
+        return derived.hash === storedCred.hash;
+      }
+      return false;
+    }
+
+    let ADMIN_DATA = JSON.parse(localStorage.getItem(ADMIN_CONFIG.STORAGE_KEY)) || structuredClone(DEFAULT_DATA);
+    if (!ADMIN_DATA.passwords) ADMIN_DATA.passwords = structuredClone(DEFAULT_PASSWORDS);
+    if (!ADMIN_DATA.availability) ADMIN_DATA.availability = structuredClone(DEFAULT_AVAILABILITY);
+    if (!ADMIN_DATA.auditLogs) ADMIN_DATA.auditLogs = [];
+    if (!ADMIN_DATA.syncUrl) ADMIN_DATA.syncUrl = ADMIN_CONFIG.FIREBASE_URL;
+
+    async function migrateLegacyPlaintextData() {
+      let changed = false;
+      for (const key of Object.keys(ADMIN_DATA.passwords || {})) {
+        if (typeof ADMIN_DATA.passwords[key] === "string") {
+          ADMIN_DATA.passwords[key] = await hashPassword(ADMIN_DATA.passwords[key]);
+          changed = true;
+        }
+      }
+      for (const st of (ADMIN_DATA.students || [])) {
+        if (st.pass && !st.passHash) {
+          const hashed = await hashPassword(st.pass);
+          st.passSalt = hashed.salt;
+          st.passHash = hashed.hash;
+          delete st.pass;
+          changed = true;
+        }
+      }
+      if (changed) {
+        localStorage.setItem(ADMIN_CONFIG.STORAGE_KEY, JSON.stringify(ADMIN_DATA));
+      }
     }
 
     let SESSION_AUTH = {
@@ -903,15 +1625,62 @@
     };
 
     let autoRefreshTimer = null;
+    let pendingConfirmCallback = null;
 
     function getFirebaseUrl() {
       return (ADMIN_DATA.syncUrl || ADMIN_CONFIG.FIREBASE_URL || "").trim().replace(/\/+$/, "");
+    }
+
+    function canManageFinance() {
+      return SESSION_AUTH.isMaster || SESSION_AUTH.unlockedTabs.has('finance');
+    }
+
+    function getActorRoleLabel() {
+      return SESSION_AUTH.isMaster ? "المدير العام (Master)" : "قسم المالية (Finance)";
+    }
+
+    function addFinancialAuditLog(action, student, details) {
+      if (!ADMIN_DATA.auditLogs) ADMIN_DATA.auditLogs = [];
+      ADMIN_DATA.auditLogs.unshift({
+        id: "AUD-" + Date.now(),
+        timestamp: new Date().toISOString(),
+        actorRole: getActorRoleLabel(),
+        action,
+        studentCode: student ? student.code : "—",
+        studentName: student ? student.name : "—",
+        details
+      });
+      if (ADMIN_DATA.auditLogs.length > 200) {
+        ADMIN_DATA.auditLogs = ADMIN_DATA.auditLogs.slice(0, 200);
+      }
     }
 
     function saveData() {
       localStorage.setItem(ADMIN_CONFIG.STORAGE_KEY, JSON.stringify(ADMIN_DATA));
       updateStats();
       syncPushToCloud();
+    }
+
+    /* =========================================================
+       [CONFIRMATION MODAL HELPER]
+    ========================================================== */
+    function openConfirmModal(title, message, proceedBtnText, onProceed) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      const btn = document.getElementById('confirmModalProceedBtn');
+      btn.textContent = proceedBtnText || "نعم، تأكيد التنفيذ";
+      pendingConfirmCallback = onProceed;
+      btn.onclick = async () => {
+        const cb = pendingConfirmCallback;
+        closeConfirmModal();
+        if (cb) await cb();
+      };
+      document.getElementById('confirmActionModal').classList.add('open');
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmCallback = null;
+      document.getElementById('confirmActionModal').classList.remove('open');
     }
 
     /* =========================================================
@@ -927,8 +1696,15 @@
           body: JSON.stringify({
             courses: ADMIN_DATA.courses,
             students: ADMIN_DATA.students,
+            testimonials: ADMIN_DATA.testimonials || [],
+            auditLogs: ADMIN_DATA.auditLogs,
             updatedAt: new Date().toISOString()
           })
+        });
+        await fetch(`${fbUrl}/availability.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(ADMIN_DATA.availability)
         });
       } catch (err) {
         console.error("Firebase push error:", err);
@@ -953,12 +1729,23 @@
         if (bkObj && typeof bkObj === "object") {
           Object.entries(bkObj).forEach(([fbKey, val]) => {
             if (val) {
-              cloudBookings.push({ ...val, _fbKey: fbKey });
+              cloudBookings.push({ status: "pending", ...val, _fbKey: fbKey });
             }
           });
         }
         cloudBookings.reverse();
         ADMIN_DATA.bookings = cloudBookings;
+
+        const reqRes = await fetch(`${fbUrl}/student_requests.json`);
+        const reqObj = await reqRes.json();
+        const cloudRequests = [];
+        if (reqObj && typeof reqObj === "object") {
+          Object.entries(reqObj).forEach(([fbKey, val]) => {
+            if (val) cloudRequests.push({ status: "pending", ...val, _fbKey: fbKey });
+          });
+        }
+        cloudRequests.reverse();
+        ADMIN_DATA.studentRequests = cloudRequests;
 
         const portalRes = await fetch(`${fbUrl}/portal.json`);
         const portalObj = await portalRes.json();
@@ -966,19 +1753,38 @@
           if (Array.isArray(portalObj.courses) && portalObj.courses.length) {
             ADMIN_DATA.courses = portalObj.courses;
           }
+          if (Array.isArray(portalObj.testimonials)) {
+            ADMIN_DATA.testimonials = portalObj.testimonials;
+          }
           if (Array.isArray(portalObj.students) && portalObj.students.length) {
             ADMIN_DATA.students = portalObj.students;
+            await migrateLegacyPlaintextData();
           }
+          if (Array.isArray(portalObj.auditLogs)) {
+            ADMIN_DATA.auditLogs = portalObj.auditLogs;
+          }
+        }
+
+        const availRes = await fetch(`${fbUrl}/availability.json`);
+        const availObj = await availRes.json();
+        if (availObj && typeof availObj === "object" && availObj.weekly) {
+          ADMIN_DATA.availability = availObj;
         }
 
         localStorage.setItem(ADMIN_CONFIG.STORAGE_KEY, JSON.stringify(ADMIN_DATA));
         updateStats();
         renderBookingsTable();
+      renderStudentRequestsTable();
+        renderStudentRequestsTable();
         renderStudentsTable();
         renderFinanceTable();
+        renderAuditLogsTable();
         populateCourseDropdowns();
         populateFinanceStudentSelect();
         renderAdminCourses();
+      renderAdminTestimonials();
+        renderAdminTestimonials();
+        renderAvailabilityUI();
 
         if (cloudBadge) cloudBadge.style.display = "inline-block";
         const nowTime = new Date().toLocaleTimeString('ar-SY');
@@ -994,7 +1800,7 @@
         }
       } catch (err) {
         console.error("Firebase pull error:", err);
-        if (statusEl) statusEl.textContent = "❌ تعذر الاتصال بـ Firebase. تأكد من أن قواعد Database في وضع Test Mode.";
+        if (statusEl) statusEl.textContent = "❌ تعذر الاتصال بـ Firebase. تأكد من صلاحيات قاعدة البيانات.";
       }
     }
 
@@ -1003,6 +1809,7 @@
     ========================================================== */
     async function handleAdminLogin(e) {
       e.preventDefault();
+      await migrateLegacyPlaintextData();
       const enteredPass = document.getElementById('adminPassInput').value.trim();
       const passes = ADMIN_DATA.passwords;
 
@@ -1011,17 +1818,20 @@
 
       let initialTab = null;
 
-      if (enteredPass === passes.master) {
+      if (await verifyPassword(enteredPass, passes.master)) {
         SESSION_AUTH.isMaster = true;
-        ['students', 'finance', 'courses', 'bookings', 'sync', 'security'].forEach(t => SESSION_AUTH.unlockedTabs.add(t));
+        ['students', 'finance', 'courses', 'bookings', 'requests', 'sync', 'security'].forEach(t => SESSION_AUTH.unlockedTabs.add(t));
         initialTab = 'bookings';
       } else {
-        ['students', 'finance', 'courses', 'bookings', 'sync'].forEach(tabKey => {
-          if (enteredPass === passes[tabKey]) {
+        for (const tabKey of ['students', 'finance', 'courses', 'bookings', 'sync']) {
+          if (await verifyPassword(enteredPass, passes[tabKey])) {
             SESSION_AUTH.unlockedTabs.add(tabKey);
             if (!initialTab) initialTab = tabKey;
           }
-        });
+        }
+        if (SESSION_AUTH.unlockedTabs.has('bookings') || SESSION_AUTH.unlockedTabs.has('students')) {
+          SESSION_AUTH.unlockedTabs.add('requests');
+        }
       }
 
       if (!initialTab) {
@@ -1042,32 +1852,34 @@
 
       initAdminUI();
       applyPermissionUI();
-      activateTab(initialTab);
+      showAdminHub();
 
       await pullFromFirebase(false);
       if (autoRefreshTimer) clearInterval(autoRefreshTimer);
       autoRefreshTimer = setInterval(() => pullFromFirebase(false), 10000);
     }
-
     function applyPermissionUI() {
-      const allTabs = ['students', 'finance', 'courses', 'bookings', 'sync'];
+      const allTabs = ['students', 'finance', 'courses', 'bookings', 'requests', 'sync'];
       allTabs.forEach(tabId => {
-        const btn = document.getElementById('btn-tab-' + tabId);
-        const lockSpan = btn.querySelector('.lock-icon');
-        if (SESSION_AUTH.unlockedTabs.has(tabId)) {
-          btn.classList.remove('locked');
-          if (lockSpan) lockSpan.textContent = '🔓';
-        } else {
-          btn.classList.add('locked');
-          if (lockSpan) lockSpan.textContent = '🔒';
+        const card = document.getElementById('hubCard-' + tabId);
+        const lockTag = document.getElementById('hubLock-' + tabId);
+        if (card && lockTag) {
+          if (SESSION_AUTH.unlockedTabs.has(tabId)) {
+            card.classList.remove('locked-card');
+            lockTag.textContent = '🔓 مفتوح';
+          } else {
+            card.classList.add('locked-card');
+            lockTag.textContent = '🔒 مقفل';
+          }
         }
       });
 
-      document.getElementById('btn-tab-security').style.display = SESSION_AUTH.isMaster ? 'inline-flex' : 'none';
+      const secLockTag = document.getElementById('hubLock-security');
+      if (secLockTag) {
+        secLockTag.textContent = SESSION_AUTH.isMaster ? '🔓 مفتوح للمدير العام' : '🔒 للمدير العام فقط';
+      }
 
-      const canSeeFinance = SESSION_AUTH.isMaster || SESSION_AUTH.unlockedTabs.has('finance');
-      document.getElementById('statCardPaid').style.display = canSeeFinance ? 'block' : 'none';
-      document.getElementById('statCardDue').style.display = canSeeFinance ? 'block' : 'none';
+      updateAdminHubUI();
     }
 
     function requestTabAccess(tabId) {
@@ -1083,15 +1895,15 @@
       setTimeout(() => document.getElementById('unlockTabPassInput').focus(), 100);
     }
 
-    function verifyTabUnlock(e) {
+    async function verifyTabUnlock(e) {
       e.preventDefault();
       const tabId = document.getElementById('unlockTargetTab').value;
       const enteredPass = document.getElementById('unlockTabPassInput').value.trim();
       const passes = ADMIN_DATA.passwords;
 
-      if (enteredPass === passes.master) {
+      if (await verifyPassword(enteredPass, passes.master)) {
         SESSION_AUTH.isMaster = true;
-        ['students', 'finance', 'courses', 'bookings', 'sync', 'security'].forEach(t => SESSION_AUTH.unlockedTabs.add(t));
+        ['students', 'finance', 'courses', 'bookings', 'requests', 'sync', 'security'].forEach(t => SESSION_AUTH.unlockedTabs.add(t));
         document.getElementById('currentRoleBadge').textContent = "👑 المدير العام (وصول كامل)";
         applyPermissionUI();
         renderStudentsTable();
@@ -1100,7 +1912,8 @@
         return;
       }
 
-      if (enteredPass === passes[tabId]) {
+      const passToVerify = (tabId === 'requests') ? (passes.bookings || passes.students) : passes[tabId];
+      if (await verifyPassword(enteredPass, passToVerify) || (tabId === 'requests' && await verifyPassword(enteredPass, passes.students))) {
         SESSION_AUTH.unlockedTabs.add(tabId);
         applyPermissionUI();
         renderStudentsTable();
@@ -1116,12 +1929,59 @@
       document.getElementById('unlockTabModal').classList.remove('open');
     }
 
-    function activateTab(tabId) {
+    function showAdminHub() {
+      const hub = document.getElementById('adminHubView');
+      const sub = document.getElementById('adminSubView');
+      if (hub) hub.style.display = 'block';
+      if (sub) sub.style.display = 'none';
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      updateAdminHubUI();
+    }
+
+    function updateAdminHubUI() {
+      const stEl = document.getElementById('hubBadgeStudents');
+      if (stEl) stEl.textContent = `${(ADMIN_DATA.students || []).length} طالب`;
+
+      const finEl = document.getElementById('hubBadgeFinance');
+      if (finEl) {
+        if (canManageFinance()) {
+          let totalPaid = 0;
+          (ADMIN_DATA.students || []).forEach(st => {
+            ensureStudentEnrollments(st).forEach(enr => {
+              totalPaid += (enr.payments || []).reduce((s, p) => s + Number(p.amount), 0);
+            });
+          });
+          finEl.textContent = `$${totalPaid} مقبوض`;
+        } else {
+          finEl.textContent = "محمي بصلاحية المالية";
+        }
+      }
+
+      const crsEl = document.getElementById('hubBadgeCourses');
+      if (crsEl) crsEl.textContent = `${(ADMIN_DATA.courses || []).length} كورسات`;
+
+      const bkEl = document.getElementById('hubBadgeBookings');
+      if (bkEl) {
+        const pendingBk = (ADMIN_DATA.bookings || []).filter(b => (b.status || 'pending') === 'pending').length;
+        bkEl.textContent = pendingBk > 0 ? `${pendingBk} بانتظار الموافقة` : `${(ADMIN_DATA.bookings || []).length} مواعيد`;
+      }
+
+      const reqEl = document.getElementById('hubBadgeRequests');
+      if (reqEl) {
+        const pendingReq = (ADMIN_DATA.studentRequests || []).filter(r => (r.status || 'pending') === 'pending').length;
+        reqEl.textContent = pendingReq > 0 ? `${pendingReq} طلبات معلقة` : "لا توجد طلبات معلقة";
+      }
+    }
+
+    function activateTab(tabId) {
+      const hub = document.getElementById('adminHubView');
+      const sub = document.getElementById('adminSubView');
+      if (hub) hub.style.display = 'none';
+      if (sub) sub.style.display = 'block';
+      const bc = document.getElementById('adminBreadcrumb');
+      if (bc) bc.textContent = `لوحة التحكم ← ${TAB_NAMES_AR[tabId] || tabId}`;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.getElementById('tab-' + tabId).classList.add('active');
-      const targetBtn = document.getElementById('btn-tab-' + tabId);
-      if (targetBtn) targetBtn.classList.add('active');
     }
 
     function logoutAdmin() {
@@ -1140,14 +2000,17 @@
       const today = new Date().toISOString().split('T')[0];
       document.getElementById('finDateInput').value = today;
       document.getElementById('bkDate').value = today;
+      document.getElementById('customOverrideDate').value = today;
       generateCredentials();
       updateStats();
       populateCourseDropdowns();
       populateFinanceStudentSelect();
       renderStudentsTable();
       renderFinanceTable();
+      renderAuditLogsTable();
       renderBookingsTable();
       renderAdminCourses();
+      renderAvailabilityUI();
       loadSecurityFields();
       document.getElementById('syncUrlInput').value = getFirebaseUrl();
     }
@@ -1155,23 +2018,18 @@
     function formatPasswordsSnippet() {
       const p = ADMIN_DATA.passwords;
       return `const DEFAULT_PASSWORDS = {\n` +
-        `  master:   "${p.master}",\n` +
-        `  students: "${p.students}",\n` +
-        `  finance:  "${p.finance}",\n` +
-        `  courses:  "${p.courses}",\n` +
-        `  bookings: "${p.bookings}",\n` +
-        `  sync:     "${p.sync}"\n` +
+        `  master:   ${JSON.stringify(p.master)},\n` +
+        `  students: ${JSON.stringify(p.students)},\n` +
+        `  finance:  ${JSON.stringify(p.finance)},\n` +
+        `  courses:  ${JSON.stringify(p.courses)},\n` +
+        `  bookings: ${JSON.stringify(p.bookings)},\n` +
+        `  sync:     ${JSON.stringify(p.sync)}\n` +
         `};`;
     }
 
     function loadSecurityFields() {
-      const p = ADMIN_DATA.passwords;
-      document.getElementById('secMasterPass').value = p.master;
-      document.getElementById('secStudentsPass').value = p.students;
-      document.getElementById('secFinancePass').value = p.finance;
-      document.getElementById('secCoursesPass').value = p.courses;
-      document.getElementById('secBookingsPass').value = p.bookings;
-      document.getElementById('secSyncPass').value = p.sync;
+      ['secMasterPass', 'secStudentsPass', 'secFinancePass', 'secCoursesPass', 'secBookingsPass', 'secSyncPass']
+        .forEach(id => { document.getElementById(id).value = ""; });
       document.getElementById('passwordsExportBox').value = formatPasswordsSnippet();
     }
 
@@ -1181,29 +2039,42 @@
       box.select();
       navigator.clipboard?.writeText(box.value);
       const alertBox = document.getElementById('secAlert');
-      alertBox.textContent = "📋 تم نسخ كود DEFAULT_PASSWORDS إلى الحافظة!";
+      alertBox.textContent = "📋 تم نسخ التجزئات المشفرة DEFAULT_PASSWORDS إلى الحافظة!";
       alertBox.style.display = 'block';
       setTimeout(() => alertBox.style.display = 'none', 5000);
     }
 
-    function saveSecuritySettings(e) {
+    async function saveSecuritySettings(e) {
       e.preventDefault();
       if (!SESSION_AUTH.isMaster) return;
 
-      ADMIN_DATA.passwords = {
-        master:   document.getElementById('secMasterPass').value.trim(),
-        students: document.getElementById('secStudentsPass').value.trim(),
-        finance:  document.getElementById('secFinancePass').value.trim(),
-        courses:  document.getElementById('secCoursesPass').value.trim(),
-        bookings: document.getElementById('secBookingsPass').value.trim(),
-        sync:     document.getElementById('secSyncPass').value.trim()
+      const fieldMap = {
+        master: 'secMasterPass',
+        students: 'secStudentsPass',
+        finance: 'secFinancePass',
+        courses: 'secCoursesPass',
+        bookings: 'secBookingsPass',
+        sync: 'secSyncPass'
       };
 
-      saveData();
+      let updatedCount = 0;
+      for (const [key, inputId] of Object.entries(fieldMap)) {
+        const val = document.getElementById(inputId).value.trim();
+        if (val) {
+          ADMIN_DATA.passwords[key] = await hashPassword(val);
+          updatedCount++;
+        }
+      }
+
+      if (updatedCount > 0) {
+        saveData();
+      }
       loadSecurityFields();
 
       const alertBox = document.getElementById('secAlert');
-      alertBox.textContent = "✅ تم حفظ كلمات السر الجديدة بنجاح!";
+      alertBox.textContent = updatedCount > 0
+        ? `✅ تم تشفير وحفظ ${updatedCount} كلمة سر بنجاح باستخدام PBKDF2 + Salt!`
+        : "ℹ️ لم يتم إدخال كلمات سر جديدة للتغيير.";
       alertBox.style.display = 'block';
       setTimeout(() => alertBox.style.display = 'none', 5000);
     }
@@ -1215,75 +2086,203 @@
       document.getElementById('newStPass').value = randPass;
     }
 
+    function ensureStudentEnrollments(st) {
+      if (!st) return [];
+      if (!Array.isArray(st.enrollments) || !st.enrollments.length) {
+        const legacyTests = Array.isArray(st.tests) && st.tests.length
+          ? st.tests
+          : (st.grades && typeof st.grades === "object" ? [{
+              title: st.grades.title || "التقييم الأساسي",
+              reading: Number(st.grades.reading) || 0,
+              writing: Number(st.grades.writing) || 0,
+              listening: Number(st.grades.listening) || 0,
+              speaking: Number(st.grades.speaking) || 0,
+              grammar: Number(st.grades.grammar) || 0,
+              date: st.grades.date || new Date().toISOString().split('T')[0],
+              note: st.grades.note || ""
+            }] : []);
+        st.enrollments = [{
+          course: st.course || (ADMIN_DATA.courses[0] && ADMIN_DATA.courses[0].title) || "General English",
+          sessionsTotal: Number(st.sessionsTotal ?? 25),
+          sessionsCompleted: Number(st.sessionsCompleted ?? 0),
+          totalFee: Number(st.totalFee ?? 0),
+          payments: Array.isArray(st.payments) ? st.payments : [],
+          tests: legacyTests,
+          homework: Array.isArray(st.homework) ? st.homework : []
+        }];
+      } else {
+        st.enrollments.forEach(enr => {
+          if (!Array.isArray(enr.payments)) enr.payments = [];
+          if (!Array.isArray(enr.tests)) enr.tests = [];
+          if (!Array.isArray(enr.homework)) enr.homework = [];
+          enr.sessionsTotal = Number(enr.sessionsTotal ?? 25);
+          enr.sessionsCompleted = Number(enr.sessionsCompleted ?? 0);
+          enr.totalFee = Number(enr.totalFee ?? 0);
+        });
+      }
+      return st.enrollments;
+    }
+
+    function syncLegacyTopLevelFromFirstEnrollment(st) {
+      const enrs = ensureStudentEnrollments(st);
+      if (!enrs.length) return;
+      const first = enrs[0];
+      st.course = first.course;
+      st.sessionsTotal = first.sessionsTotal;
+      st.sessionsCompleted = first.sessionsCompleted;
+      st.totalFee = first.totalFee;
+      st.payments = first.payments;
+      st.tests = first.tests;
+      st.homework = first.homework;
+      if (first.tests.length) {
+        const latest = first.tests[first.tests.length - 1];
+        st.grades = {
+          reading: Number(latest.reading) || 0,
+          writing: Number(latest.writing) || 0,
+          listening: Number(latest.listening) || 0,
+          speaking: Number(latest.speaking) || 0,
+          grammar: Number(latest.grammar) || 0,
+          date: latest.date || new Date().toISOString().split('T')[0]
+        };
+      }
+    }
+
     function updateStats() {
-      document.getElementById('statTotalStudents').textContent = ADMIN_DATA.students.length;
+      const totalStudents = ADMIN_DATA.students.length;
+      const totalBookings = (ADMIN_DATA.bookings || []).length;
       let totalPaid = 0;
       let totalDue = 0;
       ADMIN_DATA.students.forEach(st => {
-        const paid = (st.payments || []).reduce((s, p) => s + Number(p.amount), 0);
-        totalPaid += paid;
-        totalDue += Math.max(0, Number(st.totalFee) - paid);
+        const enrs = ensureStudentEnrollments(st);
+        enrs.forEach(enr => {
+          const paid = (enr.payments || []).reduce((s, p) => s + Number(p.amount), 0);
+          totalPaid += paid;
+          totalDue += Math.max(0, Number(enr.totalFee) - paid);
+        });
       });
-      document.getElementById('statTotalPaid').textContent = "$" + totalPaid;
-      document.getElementById('statTotalDue').textContent = "$" + totalDue;
-      document.getElementById('statTotalBookings').textContent = (ADMIN_DATA.bookings || []).length;
+      const totalExpected = totalPaid + totalDue;
+      const collectionRate = totalExpected > 0 ? Math.round((totalPaid / totalExpected) * 100) : 0;
+
+      const finPaidEl = document.getElementById('finStatTotalPaid');
+      const finDueEl = document.getElementById('finStatTotalDue');
+      const finRateEl = document.getElementById('finStatCollectionRate');
+      if (finPaidEl) finPaidEl.textContent = "$" + totalPaid;
+      if (finDueEl) finDueEl.textContent = "$" + totalDue;
+      if (finRateEl) finRateEl.textContent = collectionRate + "%";
+
+      const gmStEl = document.getElementById('gmStatTotalStudents');
+      const gmPaidEl = document.getElementById('gmStatTotalPaid');
+      const gmDueEl = document.getElementById('gmStatTotalDue');
+      const gmBkEl = document.getElementById('gmStatTotalBookings');
+      if (gmStEl) gmStEl.textContent = totalStudents;
+      if (gmPaidEl) gmPaidEl.textContent = "$" + totalPaid;
+      if (gmDueEl) gmDueEl.textContent = "$" + totalDue;
+      if (gmBkEl) gmBkEl.textContent = totalBookings;
+
+      updateAdminHubUI();
     }
 
     function populateCourseDropdowns() {
       const options = ADMIN_DATA.courses.map(c => `<option value="${c.title}">${c.title}</option>`).join('');
       document.getElementById('newStCourse').innerHTML = options;
       document.getElementById('editStCourse').innerHTML = options;
+      const addEnrSel = document.getElementById('addEnrCourse');
+      if (addEnrSel) addEnrSel.innerHTML = options;
     }
 
     function populateFinanceStudentSelect() {
       const sel = document.getElementById('finStudentSelect');
       if (!ADMIN_DATA.students.length) {
         sel.innerHTML = `<option value="">لا يوجد طلاب مسجلون</option>`;
+        populateFinanceEnrollmentSelect();
         return;
       }
       sel.innerHTML = ADMIN_DATA.students.map((st, idx) => {
-        const paid = (st.payments || []).reduce((s, p) => s + Number(p.amount), 0);
-        const due = Math.max(0, st.totalFee - paid);
+        const enrs = ensureStudentEnrollments(st);
+        const totalFee = enrs.reduce((s, e) => s + Number(e.totalFee), 0);
+        const paid = enrs.reduce((s, e) => s + (e.payments || []).reduce((ps, p) => ps + Number(p.amount), 0), 0);
+        const due = Math.max(0, totalFee - paid);
         return `<option value="${idx}">${st.name} (${st.code}) — المتبقي: $${due}</option>`;
+      }).join('');
+      populateFinanceEnrollmentSelect();
+    }
+
+    function populateFinanceEnrollmentSelect() {
+      const stIdx = Number(document.getElementById('finStudentSelect').value);
+      const enrSel = document.getElementById('finEnrollmentSelect');
+      if (!enrSel) return;
+      const st = ADMIN_DATA.students[stIdx];
+      if (!st) {
+        enrSel.innerHTML = `<option value="0">—</option>`;
+        return;
+      }
+      const enrs = ensureStudentEnrollments(st);
+      enrSel.innerHTML = enrs.map((enr, eIdx) => {
+        const paid = (enr.payments || []).reduce((s, p) => s + Number(p.amount), 0);
+        const due = Math.max(0, Number(enr.totalFee) - paid);
+        return `<option value="${eIdx}">${enr.course} (المتبقي: $${due})</option>`;
       }).join('');
     }
 
     /* =========================================================
-       [STUDENTS CRUD]
+       [STUDENTS CRUD (MULTI-COURSE ENROLLMENTS + MODAL TABS)]
     ========================================================== */
-    function addNewStudent(e) {
+    async function addNewStudent(e) {
       e.preventDefault();
       const today = new Date().toISOString().split('T')[0];
       const initPay = Number(document.getElementById('newStInitPay').value) || 0;
       const payments = initPay > 0 ? [{ date: today, amount: initPay, method: "نقداً (Cash)", note: "دفعة عند التسجيل" }] : [];
 
+      const rawPass = document.getElementById('newStPass').value.trim();
+      const hashed = await hashPassword(rawPass);
+      const firstCourse = document.getElementById('newStCourse').value;
+      const firstTest = {
+        title: "التقييم الأول",
+        reading: Number(document.getElementById('newStR').value) || 0,
+        writing: Number(document.getElementById('newStW').value) || 0,
+        listening: Number(document.getElementById('newStL').value) || 0,
+        speaking: Number(document.getElementById('newStS').value) || 0,
+        grammar: Number(document.getElementById('newStG').value) || 0,
+        date: today,
+        note: ""
+      };
+      const sessTotal = Number(document.getElementById('newStSessionsTotal').value) || 25;
+      const sessDone = Number(document.getElementById('newStSessionsCompleted').value) || 0;
+      const totalFee = Number(document.getElementById('newStFee').value) || 0;
+
       const student = {
         code: document.getElementById('newStCode').value.trim().toUpperCase(),
-        pass: document.getElementById('newStPass').value.trim(),
+        passSalt: hashed.salt,
+        passHash: hashed.hash,
         name: document.getElementById('newStName').value.trim(),
-        course: document.getElementById('newStCourse').value,
-        grades: {
-          reading: Number(document.getElementById('newStR').value) || 0,
-          writing: Number(document.getElementById('newStW').value) || 0,
-          listening: Number(document.getElementById('newStL').value) || 0,
-          speaking: Number(document.getElementById('newStS').value) || 0,
-          grammar: Number(document.getElementById('newStG').value) || 0,
-          date: today
-        },
-        totalFee: Number(document.getElementById('newStFee').value) || 0,
-        payments
+        course: firstCourse,
+        enrollments: [{
+          course: firstCourse,
+          sessionsTotal: sessTotal,
+          sessionsCompleted: sessDone,
+          totalFee,
+          payments,
+          tests: [firstTest],
+          homework: []
+        }]
       };
+      syncLegacyTopLevelFromFirstEnrollment(student);
+
+      if (initPay > 0 && canManageFinance()) {
+        addFinancialAuditLog("إضافة دفعة أولى", student, `تسجيل دفعة أولى بقيمة $${initPay} (${firstCourse})`);
+      }
 
       ADMIN_DATA.students.push(student);
       saveData();
       renderStudentsTable();
       renderFinanceTable();
+      renderAuditLogsTable();
       populateFinanceStudentSelect();
       e.target.reset();
       generateCredentials();
 
       const alertBox = document.getElementById('addStAlert');
-      alertBox.textContent = `✅ تمت إضافة الطالب ${student.name} بنجاح ومزامنته مع بوابة الطلاب!`;
+      alertBox.textContent = `✅ تمت إضافة الطالب ${student.name} وتشفير كلمة مروره بنجاح!`;
       alertBox.style.display = 'block';
       setTimeout(() => alertBox.style.display = 'none', 5000);
     }
@@ -1291,30 +2290,48 @@
     function renderStudentsTable() {
       const query = (document.getElementById('searchStudentInput').value || "").toLowerCase();
       const tbody = document.getElementById('adminStudentsTableBody');
-      const canSeeFinance = SESSION_AUTH.isMaster || SESSION_AUTH.unlockedTabs.has('finance');
+      const canSeeFinance = canManageFinance();
 
       tbody.innerHTML = ADMIN_DATA.students
         .map((st, idx) => ({ st, idx }))
-        .filter(({ st }) => st.name.toLowerCase().includes(query) || st.code.toLowerCase().includes(query))
+        .filter(({ st }) => {
+          const enrs = ensureStudentEnrollments(st);
+          const coursesStr = enrs.map(e => e.course).join(' ').toLowerCase();
+          return st.name.toLowerCase().includes(query) || st.code.toLowerCase().includes(query) || coursesStr.includes(query);
+        })
         .map(({ st, idx }) => {
-          const g = st.grades;
-          const avg = Math.round((g.reading + g.writing + g.listening + g.speaking + g.grammar) / 5);
-          const paid = (st.payments || []).reduce((s, p) => s + Number(p.amount), 0);
-          const due = Math.max(0, st.totalFee - paid);
+          const enrs = ensureStudentEnrollments(st);
+          const allTests = enrs.flatMap(e => e.tests || []);
+          const avg = calcStudentOverallAvg(allTests);
+          const totalFee = enrs.reduce((s, e) => s + Number(e.totalFee), 0);
+          const paid = enrs.reduce((s, e) => s + (e.payments || []).reduce((ps, p) => ps + Number(p.amount), 0), 0);
+          const due = Math.max(0, totalFee - paid);
           const financeCell = canSeeFinance
             ? `<span style="color:var(--success);font-weight:700;">$${paid}</span> / <span style="color:var(--danger);font-weight:700;">$${due}</span>`
             : `<span style="color:var(--muted);">🔒 مقفل</span>`;
 
+          const coursesHtml = enrs.map((e, eIdx) =>
+            `<span class="badge badge-sky" style="margin:2px 0;cursor:pointer;" onclick="openEditModal(${idx}, ${eIdx})">${e.course}</span>`
+          ).join('<br>');
+
+          const sessionsHtml = enrs.map((e, eIdx) => `
+            <div style="margin:2px 0; white-space:nowrap;">
+              <b>${e.sessionsCompleted ?? 0}/${e.sessionsTotal ?? 25}</b>
+              <button type="button" class="btn btn-sm btn-sky" style="padding:1px 6px;font-size:11px;margin-right:3px;" onclick="incrementStudentSession(${idx}, ${eIdx})" title="تسجيل جلسة منجزة لـ ${e.course}">+1</button>
+            </div>
+          `).join('');
+
           return `
             <tr>
               <td style="font-family: Inter, sans-serif; font-weight: 700;">${st.code}</td>
-              <td style="font-family: monospace;">${st.pass}</td>
+              <td><span class="badge badge-sky">🔒 مشفرة</span></td>
               <td><b>${st.name}</b></td>
-              <td>${st.course}</td>
+              <td>${coursesHtml}</td>
+              <td>${sessionsHtml}</td>
               <td><span class="badge ${avg >= ADMIN_CONFIG.PASS_MARK ? 'badge-pass' : 'badge-fail'}">${avg}%</span></td>
               <td>${financeCell}</td>
               <td>
-                <button class="btn btn-sm btn-navy" onclick="openEditModal(${idx})">تعديل</button>
+                <button class="btn btn-sm btn-navy" onclick="openEditModal(${idx}, 0)">تعديل</button>
                 <button class="btn btn-sm" onclick="deleteStudent(${idx})">حذف</button>
               </td>
             </tr>
@@ -1322,39 +2339,313 @@
         }).join('');
     }
 
-    function openEditModal(idx) {
+    function switchEditModalTab(tabId) {
+      document.querySelectorAll('#editModal .modal-tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#editModal .modal-tab-panel').forEach(p => p.classList.remove('active'));
+      const btn = document.getElementById('editTabBtn-' + tabId);
+      const panel = document.getElementById('editTab-' + tabId);
+      if (btn) btn.classList.add('active');
+      if (panel) panel.classList.add('active');
+    }
+
+    function toggleAddEnrollmentBox(forceState = null) {
+      const box = document.getElementById('addEnrollmentBox');
+      if (!box) return;
+      const show = forceState !== null ? forceState : (box.style.display === 'none');
+      box.style.display = show ? 'block' : 'none';
+    }
+
+    function openEditModal(idx, enrIdx = 0) {
       const st = ADMIN_DATA.students[idx];
-      const canSeeFinance = SESSION_AUTH.isMaster || SESSION_AUTH.unlockedTabs.has('finance');
+      const enrs = ensureStudentEnrollments(st);
+      if (enrIdx >= enrs.length) enrIdx = 0;
 
       document.getElementById('editStIndex').value = idx;
+      document.getElementById('editEnrIndex').value = enrIdx;
       document.getElementById('editModalTitle').textContent = `${st.name} (${st.code})`;
       document.getElementById('editStName').value = st.name;
-      document.getElementById('editStCourse').value = st.course;
-      document.getElementById('editStPass').value = st.pass;
-      document.getElementById('editStFee').value = st.totalFee;
-      document.getElementById('editStR').value = st.grades.reading;
-      document.getElementById('editStW').value = st.grades.writing;
-      document.getElementById('editStL').value = st.grades.listening;
-      document.getElementById('editStS').value = st.grades.speaking;
-      document.getElementById('editStG').value = st.grades.grammar;
-      document.getElementById('editStDate').value = st.grades.date || new Date().toISOString().split('T')[0];
+      document.getElementById('editStPass').value = "";
+      toggleAddEnrollmentBox(false);
+
+      const enrSel = document.getElementById('editEnrollmentSelect');
+      enrSel.innerHTML = enrs.map((e, i) => `<option value="${i}">${e.course} (${e.sessionsCompleted}/${e.sessionsTotal} جلسة)</option>`).join('');
+      enrSel.value = String(enrIdx);
+      document.getElementById('deleteEnrollmentBtn').style.display = enrs.length > 1 ? 'inline-block' : 'none';
+
+      loadEnrollmentIntoEditModal(idx, enrIdx);
+      switchEditModalTab('info');
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    function loadEnrollmentIntoEditModal(stIdx, enrIdx) {
+      const st = ADMIN_DATA.students[stIdx];
+      const enrs = ensureStudentEnrollments(st);
+      const enr = enrs[enrIdx] || enrs[0];
+      const canSeeFinance = canManageFinance();
+
+      document.getElementById('editEnrIndex').value = enrIdx;
+      const courseSel = document.getElementById('editStCourse');
+      if (!Array.from(courseSel.options).some(o => o.value === enr.course)) {
+        const opt = document.createElement('option');
+        opt.value = enr.course;
+        opt.textContent = enr.course;
+        courseSel.appendChild(opt);
+      }
+      courseSel.value = enr.course;
+      document.getElementById('editStFee').value = enr.totalFee;
+      document.getElementById('editStSessionsTotal').value = enr.sessionsTotal ?? 25;
+      document.getElementById('editStSessionsCompleted').value = enr.sessionsCompleted ?? 0;
+
+      clearNewTestInputs();
+      renderModalTestsList(stIdx, enrIdx);
+      clearNewHomeworkInputs();
+      renderModalHomeworkList(stIdx, enrIdx);
+
       document.getElementById('newPayAmount').value = "";
       document.getElementById('newPayDate').value = new Date().toISOString().split('T')[0];
 
       document.getElementById('editStudentFeeGroup').style.display = canSeeFinance ? 'block' : 'none';
+      document.getElementById('editTabBtn-finance').style.display = canSeeFinance ? 'inline-block' : 'none';
       document.getElementById('editStudentFinanceSection').style.display = canSeeFinance ? 'block' : 'none';
 
       if (canSeeFinance) {
-        renderModalPaymentsList(idx);
+        renderModalPaymentsList(stIdx, enrIdx);
       }
-      document.getElementById('editModal').classList.add('open');
     }
 
-    function renderModalPaymentsList(stIdx) {
+    function switchEditEnrollment() {
+      const stIdx = Number(document.getElementById('editStIndex').value);
+      const enrIdx = Number(document.getElementById('editEnrollmentSelect').value);
+      loadEnrollmentIntoEditModal(stIdx, enrIdx);
+    }
+
+    function addEnrollmentToStudent() {
+      const stIdx = Number(document.getElementById('editStIndex').value);
       const st = ADMIN_DATA.students[stIdx];
+      const enrs = ensureStudentEnrollments(st);
+      const courseName = document.getElementById('addEnrCourse').value;
+      const fee = Number(document.getElementById('addEnrFee').value) || 0;
+      const sessions = Math.max(1, Number(document.getElementById('addEnrSessions').value) || 25);
+
+      enrs.push({
+        course: courseName,
+        sessionsTotal: sessions,
+        sessionsCompleted: 0,
+        totalFee: fee,
+        payments: [],
+        tests: [],
+        homework: []
+      });
+      syncLegacyTopLevelFromFirstEnrollment(st);
+      saveData();
+      renderStudentsTable();
+      populateFinanceStudentSelect();
+      openEditModal(stIdx, enrs.length - 1);
+    }
+
+    function deleteCurrentEnrollment() {
+      const stIdx = Number(document.getElementById('editStIndex').value);
+      const enrIdx = Number(document.getElementById('editEnrIndex').value);
+      const st = ADMIN_DATA.students[stIdx];
+      const enrs = ensureStudentEnrollments(st);
+      if (enrs.length <= 1) return;
+      const targetCourse = enrs[enrIdx].course;
+      openConfirmModal(
+        "⚠️ تأكيد حذف الكورس من ملف الطالب",
+        `هل أنت متأكد من حذف اشتراك كورس "${targetCourse}" واختباراته وواجباته من حساب الطالب "${st.name}"؟`,
+        "نعم، حذف الكورس",
+        () => {
+          enrs.splice(enrIdx, 1);
+          syncLegacyTopLevelFromFirstEnrollment(st);
+          saveData();
+          renderStudentsTable();
+          renderFinanceTable();
+          populateFinanceStudentSelect();
+          openEditModal(stIdx, 0);
+        }
+      );
+    }
+
+    function calcTestAvg(t) {
+      return Math.round(((Number(t.reading)||0) + (Number(t.writing)||0) + (Number(t.listening)||0) + (Number(t.speaking)||0) + (Number(t.grammar)||0)) / 5);
+    }
+
+    function calcStudentOverallAvg(tests) {
+      if (!tests || !tests.length) return 0;
+      const sum = tests.reduce((acc, t) => acc + calcTestAvg(t), 0);
+      return Math.round(sum / tests.length);
+    }
+
+    function clearNewTestInputs() {
+      document.getElementById('newTestTitle').value = "";
+      document.getElementById('newTestR').value = "";
+      document.getElementById('newTestW').value = "";
+      document.getElementById('newTestL').value = "";
+      document.getElementById('newTestS').value = "";
+      document.getElementById('newTestG').value = "";
+      document.getElementById('newTestDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('newTestNote').value = "";
+    }
+
+    function collectNewTestIfProvided(enr) {
+      const rVal = document.getElementById('newTestR').value.trim();
+      const wVal = document.getElementById('newTestW').value.trim();
+      const lVal = document.getElementById('newTestL').value.trim();
+      const sVal = document.getElementById('newTestS').value.trim();
+      const gVal = document.getElementById('newTestG').value.trim();
+      const titleVal = document.getElementById('newTestTitle').value.trim();
+
+      if (rVal === "" && wVal === "" && lVal === "" && sVal === "" && gVal === "" && titleVal === "") {
+        return false;
+      }
+      if (!Array.isArray(enr.tests)) enr.tests = [];
+      enr.tests.push({
+        title: titleVal || `اختبار رقم ${enr.tests.length + 1}`,
+        reading: Number(rVal) || 0,
+        writing: Number(wVal) || 0,
+        listening: Number(lVal) || 0,
+        speaking: Number(sVal) || 0,
+        grammar: Number(gVal) || 0,
+        date: document.getElementById('newTestDate').value || new Date().toISOString().split('T')[0],
+        note: document.getElementById('newTestNote').value.trim()
+      });
+      return true;
+    }
+
+    function addTestFromEditModal() {
+      const stIdx = Number(document.getElementById('editStIndex').value);
+      const enrIdx = Number(document.getElementById('editEnrIndex').value);
+      const st = ADMIN_DATA.students[stIdx];
+      const enr = ensureStudentEnrollments(st)[enrIdx];
+      if (!collectNewTestIfProvided(enr)) {
+        alert("يرجى إدخال درجة واحدة على الأقل أو اسم الاختبار قبل الإضافة.");
+        return;
+      }
+      syncLegacyTopLevelFromFirstEnrollment(st);
+      clearNewTestInputs();
+      saveData();
+      renderModalTestsList(stIdx, enrIdx);
+      renderStudentsTable();
+    }
+
+    function renderModalTestsList(stIdx, enrIdx) {
+      const st = ADMIN_DATA.students[stIdx];
+      const enr = ensureStudentEnrollments(st)[enrIdx];
+      const tests = enr.tests || [];
+      const container = document.getElementById('editStudentTestsList');
+      if (!tests.length) {
+        container.innerHTML = `<p style="font-size:13px;color:var(--muted);text-align:center;">لا توجد اختبارات مسجلة لهذا الكورس بعد.</p>`;
+        return;
+      }
+      container.innerHTML = `
+        <table style="margin-top:0;">
+          <thead>
+            <tr>
+              <th>الاختبار</th>
+              <th>التاريخ</th>
+              <th>R</th>
+              <th>W</th>
+              <th>L</th>
+              <th>S</th>
+              <th>G</th>
+              <th>المعدل</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${tests.map((t, tIdx) => {
+              const tAvg = calcTestAvg(t);
+              return `
+                <tr>
+                  <td><b>${t.title || ('اختبار ' + (tIdx + 1))}</b>${t.note ? `<div style="font-size:11px;color:var(--union-blue);">💬 ${t.note}</div>` : ''}</td>
+                  <td>${t.date || '-'}</td>
+                  <td>${t.reading}</td>
+                  <td>${t.writing}</td>
+                  <td>${t.listening}</td>
+                  <td>${t.speaking}</td>
+                  <td>${t.grammar}</td>
+                  <td><span class="badge ${tAvg >= ADMIN_CONFIG.PASS_MARK ? 'badge-pass' : 'badge-fail'}">${tAvg}%</span></td>
+                  <td>
+                    <button type="button" class="btn btn-sm btn-sky" onclick="openEditTestModal(${stIdx}, ${enrIdx}, ${tIdx})">تعديل</button>
+                    <button type="button" class="btn btn-sm" onclick="deleteStudentTest(${stIdx}, ${enrIdx}, ${tIdx})">حذف</button>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function openEditTestModal(stIdx, enrIdx, tIdx) {
+      const enr = ensureStudentEnrollments(ADMIN_DATA.students[stIdx])[enrIdx];
+      const t = enr.tests[tIdx];
+      document.getElementById('editTestStIdx').value = stIdx;
+      document.getElementById('editTestEnrIdx').value = enrIdx;
+      document.getElementById('editTestIdx').value = tIdx;
+      document.getElementById('editTestTitle').value = t.title || `اختبار ${tIdx + 1}`;
+      document.getElementById('editTestDate').value = t.date || new Date().toISOString().split('T')[0];
+      document.getElementById('editTestR').value = t.reading;
+      document.getElementById('editTestW').value = t.writing;
+      document.getElementById('editTestL').value = t.listening;
+      document.getElementById('editTestS').value = t.speaking;
+      document.getElementById('editTestG').value = t.grammar;
+      document.getElementById('editTestNote').value = t.note || "";
+      document.getElementById('editTestModal').classList.add('open');
+    }
+
+    function closeEditTestModal() {
+      document.getElementById('editTestModal').classList.remove('open');
+    }
+
+    function saveSingleTestEdit(e) {
+      e.preventDefault();
+      const stIdx = Number(document.getElementById('editTestStIdx').value);
+      const enrIdx = Number(document.getElementById('editTestEnrIdx').value);
+      const tIdx = Number(document.getElementById('editTestIdx').value);
+      const st = ADMIN_DATA.students[stIdx];
+      const enr = ensureStudentEnrollments(st)[enrIdx];
+      enr.tests[tIdx] = {
+        title: document.getElementById('editTestTitle').value.trim(),
+        date: document.getElementById('editTestDate').value,
+        reading: Number(document.getElementById('editTestR').value),
+        writing: Number(document.getElementById('editTestW').value),
+        listening: Number(document.getElementById('editTestL').value),
+        speaking: Number(document.getElementById('editTestS').value),
+        grammar: Number(document.getElementById('editTestG').value),
+        note: document.getElementById('editTestNote').value.trim()
+      };
+      syncLegacyTopLevelFromFirstEnrollment(st);
+      saveData();
+      renderModalTestsList(stIdx, enrIdx);
+      renderStudentsTable();
+      closeEditTestModal();
+    }
+
+    function deleteStudentTest(stIdx, enrIdx, tIdx) {
+      const st = ADMIN_DATA.students[stIdx];
+      const enr = ensureStudentEnrollments(st)[enrIdx];
+      const t = enr.tests[tIdx];
+      openConfirmModal(
+        "⚠️ تأكيد حذف الاختبار",
+        `هل أنت متأكد من حذف "${t.title || 'الاختبار'}" بتاريخ ${t.date}؟`,
+        "نعم، حذف الاختبار",
+        () => {
+          enr.tests.splice(tIdx, 1);
+          syncLegacyTopLevelFromFirstEnrollment(st);
+          saveData();
+          renderModalTestsList(stIdx, enrIdx);
+          renderStudentsTable();
+        }
+      );
+    }
+
+    function renderModalPaymentsList(stIdx, enrIdx) {
+      const st = ADMIN_DATA.students[stIdx];
+      const enr = ensureStudentEnrollments(st)[enrIdx];
       const container = document.getElementById('editStudentPaymentsList');
-      if (!st.payments || !st.payments.length) {
-        container.innerHTML = `<p style="font-size:13px;color:var(--muted);text-align:center;">لا توجد دفعات مسجلة لهذا الطالب بعد.</p>`;
+      if (!enr.payments || !enr.payments.length) {
+        container.innerHTML = `<p style="font-size:13px;color:var(--muted);text-align:center;">لا توجد دفعات مسجلة لهذا الكورس بعد.</p>`;
         return;
       }
       container.innerHTML = `
@@ -1368,14 +2659,14 @@
             </tr>
           </thead>
           <tbody>
-            ${st.payments.map((p, pIdx) => `
+            ${enr.payments.map((p, pIdx) => `
               <tr>
                 <td>${p.date}</td>
                 <td style="color:var(--success);font-weight:700;">$${p.amount}</td>
                 <td>${p.method}</td>
                 <td>
-                  <button type="button" class="btn btn-sm btn-sky" onclick="openEditPaymentModal(${stIdx}, ${pIdx})">تعديل</button>
-                  <button type="button" class="btn btn-sm" onclick="deletePayment(${stIdx}, ${pIdx}, true)">حذف</button>
+                  <button type="button" class="btn btn-sm btn-sky" onclick="openEditPaymentModal(${stIdx}, ${enrIdx}, ${pIdx})">تعديل</button>
+                  <button type="button" class="btn btn-sm" onclick="deletePayment(${stIdx}, ${enrIdx}, ${pIdx}, true)">حذف</button>
                 </td>
               </tr>
             `).join('')}
@@ -1388,73 +2679,98 @@
       document.getElementById('editModal').classList.remove('open');
     }
 
-    function saveStudentEdits(e) {
+    async function saveStudentEdits(e) {
       e.preventDefault();
       const idx = Number(document.getElementById('editStIndex').value);
+      const enrIdx = Number(document.getElementById('editEnrIndex').value);
       const st = ADMIN_DATA.students[idx];
-      const canSeeFinance = SESSION_AUTH.isMaster || SESSION_AUTH.unlockedTabs.has('finance');
+      const enr = ensureStudentEnrollments(st)[enrIdx];
 
       st.name = document.getElementById('editStName').value.trim();
-      st.course = document.getElementById('editStCourse').value;
-      st.pass = document.getElementById('editStPass').value.trim();
+      enr.course = document.getElementById('editStCourse').value;
+      enr.sessionsTotal = Math.max(1, Number(document.getElementById('editStSessionsTotal').value) || 25);
+      enr.sessionsCompleted = Math.max(0, Number(document.getElementById('editStSessionsCompleted').value) || 0);
+      collectNewHomeworkIfProvided(enr);
 
-      if (canSeeFinance) {
-        st.totalFee = Number(document.getElementById('editStFee').value);
+      const newPass = document.getElementById('editStPass').value.trim();
+      if (newPass) {
+        const hashed = await hashPassword(newPass);
+        st.passSalt = hashed.salt;
+        st.passHash = hashed.hash;
+        delete st.pass;
+      }
+
+      if (canManageFinance()) {
+        const newFee = Number(document.getElementById('editStFee').value);
+        if (newFee !== Number(enr.totalFee)) {
+          addFinancialAuditLog("تعديل رسوم كورس", st, `تغيير رسوم (${enr.course}) من $${enr.totalFee} إلى $${newFee}`);
+          enr.totalFee = newFee;
+        }
         const payAmt = Number(document.getElementById('newPayAmount').value);
         if (payAmt > 0) {
-          if (!st.payments) st.payments = [];
-          st.payments.push({
-            date: document.getElementById('newPayDate').value || new Date().toISOString().split('T')[0],
-            amount: payAmt,
-            method: document.getElementById('newPayMethod').value,
-            note: ""
-          });
+          if (!enr.payments) enr.payments = [];
+          const payDate = document.getElementById('newPayDate').value || new Date().toISOString().split('T')[0];
+          const payMethod = document.getElementById('newPayMethod').value;
+          enr.payments.push({ date: payDate, amount: payAmt, method: payMethod, note: "" });
+          addFinancialAuditLog("إضافة دفعة", st, `مبلغ $${payAmt} (${payMethod}) لكورس ${enr.course} بتاريخ ${payDate}`);
         }
       }
 
-      st.grades = {
-        reading: Number(document.getElementById('editStR').value),
-        writing: Number(document.getElementById('editStW').value),
-        listening: Number(document.getElementById('editStL').value),
-        speaking: Number(document.getElementById('editStS').value),
-        grammar: Number(document.getElementById('editStG').value),
-        date: document.getElementById('editStDate').value
-      };
+      collectNewTestIfProvided(enr);
+      syncLegacyTopLevelFromFirstEnrollment(st);
 
       saveData();
       renderStudentsTable();
       renderFinanceTable();
+      renderAuditLogsTable();
       populateFinanceStudentSelect();
       closeEditModal();
     }
 
     function deleteStudent(idx) {
-      if (!confirm("هل أنت متأكد من حذف هذا الطالب؟")) return;
-      ADMIN_DATA.students.splice(idx, 1);
-      saveData();
-      renderStudentsTable();
-      renderFinanceTable();
-      populateFinanceStudentSelect();
+      const st = ADMIN_DATA.students[idx];
+      openConfirmModal(
+        "⚠️ تأكيد حذف الطالب",
+        `هل أنت متأكد من حذف سجل الطالب "${st.name}" (${st.code})؟ لا يمكن التراجع عن هذا الإجراء.`,
+        "نعم، حذف الطالب",
+        () => {
+          ADMIN_DATA.students.splice(idx, 1);
+          saveData();
+          renderStudentsTable();
+          renderFinanceTable();
+          populateFinanceStudentSelect();
+        }
+      );
     }
 
     /* =========================================================
-       [FINANCE CRUD]
+       [FINANCE CRUD & AUDIT LOGS (RBAC GUARDED)]
     ========================================================== */
     function addQuickPayment(e) {
       e.preventDefault();
+      if (!canManageFinance()) {
+        alert("⛔ غير مصرح لك بتعديل البيانات المالية.");
+        return;
+      }
       const stIdx = Number(document.getElementById('finStudentSelect').value);
+      const enrIdx = Number(document.getElementById('finEnrollmentSelect').value) || 0;
       const st = ADMIN_DATA.students[stIdx];
       if (!st) return;
+      const enr = ensureStudentEnrollments(st)[enrIdx] || ensureStudentEnrollments(st)[0];
 
       const amount = Number(document.getElementById('finAmountInput').value);
       const method = document.getElementById('finMethodInput').value;
       const date = document.getElementById('finDateInput').value;
       const note = document.getElementById('finNoteInput').value.trim();
 
-      if (!st.payments) st.payments = [];
-      st.payments.push({ date, amount, method, note });
+      if (!enr.payments) enr.payments = [];
+      enr.payments.push({ date, amount, method, note });
+      syncLegacyTopLevelFromFirstEnrollment(st);
+      addFinancialAuditLog("إضافة دفعة مالية", st, `مبلغ $${amount} — ${method} (${enr.course})${note ? ' — ' + note : ''}`);
+
       saveData();
       renderFinanceTable();
+      renderAuditLogsTable();
       renderStudentsTable();
       populateFinanceStudentSelect();
 
@@ -1462,7 +2778,7 @@
       document.getElementById('finNoteInput').value = "";
 
       const alertBox = document.getElementById('finAlert');
-      alertBox.textContent = `✅ تم تسجيل مقبوض مالي بقيمة $${amount} للطالب ${st.name}.`;
+      alertBox.textContent = `✅ تم تسجيل مقبوض مالي بقيمة $${amount} للطالب ${st.name} (${enr.course}) وتوثيقه في سجل التدقيق.`;
       alertBox.style.display = 'block';
       setTimeout(() => alertBox.style.display = 'none', 4000);
     }
@@ -1473,15 +2789,18 @@
       const rows = [];
 
       ADMIN_DATA.students.forEach((st, stIdx) => {
-        (st.payments || []).forEach((p, pIdx) => {
-          if (
-            st.name.toLowerCase().includes(query) ||
-            st.code.toLowerCase().includes(query) ||
-            p.method.toLowerCase().includes(query) ||
-            (p.note || "").toLowerCase().includes(query)
-          ) {
-            rows.push({ st, stIdx, p, pIdx });
-          }
+        ensureStudentEnrollments(st).forEach((enr, enrIdx) => {
+          (enr.payments || []).forEach((p, pIdx) => {
+            if (
+              st.name.toLowerCase().includes(query) ||
+              st.code.toLowerCase().includes(query) ||
+              enr.course.toLowerCase().includes(query) ||
+              p.method.toLowerCase().includes(query) ||
+              (p.note || "").toLowerCase().includes(query)
+            ) {
+              rows.push({ st, stIdx, enr, enrIdx, p, pIdx });
+            }
+          });
         });
       });
 
@@ -1492,25 +2811,52 @@
         return;
       }
 
-      tbody.innerHTML = rows.map(({ st, stIdx, p, pIdx }) => `
+      tbody.innerHTML = rows.map(({ st, stIdx, enr, enrIdx, p, pIdx }) => `
         <tr>
           <td>${p.date}</td>
-          <td><b>${st.name}</b></td>
+          <td><b>${st.name}</b><div style="font-size:11px;color:var(--union-blue);">${enr.course}</div></td>
           <td style="font-family: Inter, sans-serif;">${st.code}</td>
           <td><span class="badge badge-pass" style="font-size:12px;">$${p.amount}</span></td>
           <td>${p.method}</td>
           <td>${p.note || "—"}</td>
           <td>
-            <button class="btn btn-sm btn-sky" onclick="openEditPaymentModal(${stIdx}, ${pIdx})">✏️ تعديل</button>
-            <button class="btn btn-sm" onclick="deletePayment(${stIdx}, ${pIdx}, false)">🗑️ حذف</button>
+            <button class="btn btn-sm btn-sky" onclick="openEditPaymentModal(${stIdx}, ${enrIdx}, ${pIdx})">✏️ تعديل</button>
+            <button class="btn btn-sm" onclick="deletePayment(${stIdx}, ${enrIdx}, ${pIdx}, false)">🗑️ حذف</button>
           </td>
         </tr>
       `).join('');
     }
 
-    function openEditPaymentModal(stIdx, pIdx) {
-      const p = ADMIN_DATA.students[stIdx].payments[pIdx];
+    function renderAuditLogsTable() {
+      const tbody = document.getElementById('auditLogsTableBody');
+      if (!tbody) return;
+      const logs = ADMIN_DATA.auditLogs || [];
+      if (!logs.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);">لا توجد حركات مسجلة في سجل التدقيق بعد.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = logs.slice(0, 50).map(log => {
+        const dt = new Date(log.timestamp).toLocaleString('ar-SY');
+        return `
+          <tr>
+            <td style="font-size:12px;">${dt}</td>
+            <td><span class="badge badge-sky">${log.actorRole}</span></td>
+            <td><b>${log.action}</b></td>
+            <td>${log.studentName} (${log.studentCode})</td>
+            <td>${log.details}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openEditPaymentModal(stIdx, enrIdx, pIdx) {
+      if (!canManageFinance()) {
+        alert("⛔ غير مصرح لك بتعديل البيانات المالية.");
+        return;
+      }
+      const p = ensureStudentEnrollments(ADMIN_DATA.students[stIdx])[enrIdx].payments[pIdx];
       document.getElementById('editPayStIdx').value = stIdx;
+      document.getElementById('editPayEnrIdx').value = enrIdx;
       document.getElementById('editPayIdx').value = pIdx;
       document.getElementById('editPayAmount').value = p.amount;
       document.getElementById('editPayMethod').value = p.method;
@@ -1525,43 +2871,77 @@
 
     function saveSinglePaymentEdit(e) {
       e.preventDefault();
+      if (!canManageFinance()) {
+        alert("⛔ غير مصرح لك بتعديل البيانات المالية.");
+        return;
+      }
       const stIdx = Number(document.getElementById('editPayStIdx').value);
+      const enrIdx = Number(document.getElementById('editPayEnrIdx').value);
       const pIdx = Number(document.getElementById('editPayIdx').value);
+      const st = ADMIN_DATA.students[stIdx];
+      const enr = ensureStudentEnrollments(st)[enrIdx];
+      const oldPay = enr.payments[pIdx];
+      const newAmt = Number(document.getElementById('editPayAmount').value);
 
-      ADMIN_DATA.students[stIdx].payments[pIdx] = {
-        amount: Number(document.getElementById('editPayAmount').value),
+      enr.payments[pIdx] = {
+        amount: newAmt,
         method: document.getElementById('editPayMethod').value,
         date: document.getElementById('editPayDate').value,
         note: document.getElementById('editPayNote').value.trim()
       };
+      syncLegacyTopLevelFromFirstEnrollment(st);
 
+      addFinancialAuditLog("تعديل دفعة مالية", st, `تعديل المبلغ (${enr.course}) من $${oldPay.amount} إلى $${newAmt}`);
       saveData();
       renderFinanceTable();
+      renderAuditLogsTable();
       renderStudentsTable();
       populateFinanceStudentSelect();
       if (document.getElementById('editModal').classList.contains('open')) {
-        renderModalPaymentsList(stIdx);
+        renderModalPaymentsList(stIdx, enrIdx);
       }
       closeEditPaymentModal();
     }
 
-    function deletePayment(stIdx, pIdx, fromStudentModal) {
-      if (!confirm("هل أنت متأكد من حذف هذه الدفعة المالية؟")) return;
-      ADMIN_DATA.students[stIdx].payments.splice(pIdx, 1);
-      saveData();
-      renderFinanceTable();
-      renderStudentsTable();
-      populateFinanceStudentSelect();
-      if (fromStudentModal) {
-        renderModalPaymentsList(stIdx);
+    function deletePayment(stIdx, enrIdx, pIdx, fromStudentModal) {
+      if (!canManageFinance()) {
+        alert("⛔ غير مصرح لك بحذف البيانات المالية.");
+        return;
       }
+      const st = ADMIN_DATA.students[stIdx];
+      const enr = ensureStudentEnrollments(st)[enrIdx];
+      const p = enr.payments[pIdx];
+      openConfirmModal(
+        "⚠️ تأكيد حذف الدفعة المالية",
+        `هل أنت متأكد من حذف دفعة بقيمة $${p.amount} للطالب "${st.name}" (${enr.course})؟ سيتم توثيق الحذف في سجل التدقيق.`,
+        "نعم، حذف الدفعة",
+        () => {
+          enr.payments.splice(pIdx, 1);
+          syncLegacyTopLevelFromFirstEnrollment(st);
+          addFinancialAuditLog("حذف دفعة مالية", st, `حذف دفعة بقيمة $${p.amount} (${enr.course}) بتاريخ ${p.date}`);
+          saveData();
+          renderFinanceTable();
+          renderAuditLogsTable();
+          renderStudentsTable();
+          populateFinanceStudentSelect();
+          if (fromStudentModal) {
+            renderModalPaymentsList(stIdx, enrIdx);
+          }
+        }
+      );
     }
 
     function exportFinanceCSV() {
-      let csv = "\uFEFFالتاريخ,اسم الطالب,الكود,المبلغ ($),طريقة الدفع,ملاحظات\n";
+      if (!canManageFinance()) {
+        alert("⛔ غير مصرح لك بتصدير البيانات المالية.");
+        return;
+      }
+      let csv = "\uFEFFالتاريخ,اسم الطالب,الكود,الكورس,المبلغ ($),طريقة الدفع,ملاحظات\n";
       ADMIN_DATA.students.forEach(st => {
-        (st.payments || []).forEach(p => {
-          csv += `"${p.date}","${st.name}","${st.code}","${p.amount}","${p.method}","${p.note || ''}"\n`;
+        ensureStudentEnrollments(st).forEach(enr => {
+          (enr.payments || []).forEach(p => {
+            csv += `"${p.date}","${st.name}","${st.code}","${enr.course}","${p.amount}","${p.method}","${p.note || ''}"\n`;
+          });
         });
       });
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -1651,25 +3031,160 @@
     }
 
     function deleteCourse(idx) {
-      if (!confirm("هل أنت متأكد من حذف هذا الكورس؟")) return;
-      ADMIN_DATA.courses.splice(idx, 1);
-      saveData();
-      renderAdminCourses();
-      populateCourseDropdowns();
+      openConfirmModal(
+        "⚠️ تأكيد حذف الكورس",
+        `هل أنت متأكد من حذف كورس "${ADMIN_DATA.courses[idx].title}"؟`,
+        "نعم، حذف الكورس",
+        () => {
+          ADMIN_DATA.courses.splice(idx, 1);
+          saveData();
+          renderAdminCourses();
+          populateCourseDropdowns();
+        }
+      );
     }
 
     /* =========================================================
-       [BOOKINGS CRUD — CLOUD & LOCAL]
+       [AVAILABILITY SCHEDULING & DAILY LIMITS]
     ========================================================== */
+    function renderAvailabilityUI() {
+      const avail = ADMIN_DATA.availability || DEFAULT_AVAILABILITY;
+      const limitEl = document.getElementById('dailyLimitInput');
+      if (limitEl) limitEl.value = avail.dailyLimit || 5;
+      renderDaySlotsEditor();
+      renderCustomOverridesList();
+    }
+
+    function showAvailAlert(msg) {
+      const el = document.getElementById('availAlert');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => el.style.display = 'none', 4000);
+    }
+
+    function saveDailyLimit() {
+      const val = Math.max(1, Number(document.getElementById('dailyLimitInput').value) || 5);
+      ADMIN_DATA.availability.dailyLimit = val;
+      saveData();
+      showAvailAlert(`✅ تم حفظ الحد اليومي للحجوزات (${val} مواعيد/يوم) ومزامنته مع السحابة.`);
+    }
+
+    function renderDaySlotsEditor() {
+      const dayKey = document.getElementById('availDaySelect').value;
+      const dayCfg = ADMIN_DATA.availability.weekly[dayKey] || { active: false, slots: [] };
+      document.getElementById('availDayActive').value = String(Boolean(dayCfg.active));
+      const container = document.getElementById('availDaySlotsContainer');
+      if (!dayCfg.slots || !dayCfg.slots.length) {
+        container.innerHTML = `<span style="font-size:13px;color:var(--muted);">لا توجد ساعات فراغ مضافة ليوم ${DAY_NAMES_AR[Number(dayKey)]}.</span>`;
+        return;
+      }
+      container.innerHTML = dayCfg.slots.map((slot, sIdx) => `
+        <span class="slot-chip">${slot} <button type="button" onclick="removeWeeklySlot('${dayKey}', ${sIdx})" title="إزالة">×</button></span>
+      `).join('');
+    }
+
+    function toggleDayActive() {
+      const dayKey = document.getElementById('availDaySelect').value;
+      const isActive = document.getElementById('availDayActive').value === "true";
+      if (!ADMIN_DATA.availability.weekly[dayKey]) {
+        ADMIN_DATA.availability.weekly[dayKey] = { active: isActive, slots: [] };
+      }
+      ADMIN_DATA.availability.weekly[dayKey].active = isActive;
+      saveData();
+      showAvailAlert(`✅ تم تحديث حالة يوم ${DAY_NAMES_AR[Number(dayKey)]}.`);
+    }
+
+    function addWeeklySlot() {
+      const dayKey = document.getElementById('availDaySelect').value;
+      const input = document.getElementById('availNewSlotInput');
+      const slot = input.value.trim();
+      if (!slot) return;
+      if (!ADMIN_DATA.availability.weekly[dayKey]) {
+        ADMIN_DATA.availability.weekly[dayKey] = { active: true, slots: [] };
+      }
+      if (!ADMIN_DATA.availability.weekly[dayKey].slots.includes(slot)) {
+        ADMIN_DATA.availability.weekly[dayKey].slots.push(slot);
+        ADMIN_DATA.availability.weekly[dayKey].active = true;
+        saveData();
+        renderDaySlotsEditor();
+        showAvailAlert(`✅ تمت إضافة الموعد (${slot}) ليوم ${DAY_NAMES_AR[Number(dayKey)]}.`);
+      }
+      input.value = "";
+    }
+
+    function removeWeeklySlot(dayKey, sIdx) {
+      ADMIN_DATA.availability.weekly[dayKey].slots.splice(sIdx, 1);
+      saveData();
+      renderDaySlotsEditor();
+    }
+
+    function saveCustomDateOverride() {
+      const date = document.getElementById('customOverrideDate').value;
+      if (!date) return;
+      const closed = document.getElementById('customOverrideClosed').value === "true";
+      const rawSlots = document.getElementById('customOverrideSlots').value;
+      const slots = closed ? [] : rawSlots.split(',').map(s => s.trim()).filter(Boolean);
+      if (!ADMIN_DATA.availability.customDates) ADMIN_DATA.availability.customDates = {};
+      ADMIN_DATA.availability.customDates[date] = { closed, slots };
+      saveData();
+      renderCustomOverridesList();
+      showAvailAlert(`✅ تم حفظ إعدادات التاريخ الخاص (${date}).`);
+    }
+
+    function renderCustomOverridesList() {
+      const container = document.getElementById('customOverridesList');
+      const overrides = ADMIN_DATA.availability.customDates || {};
+      const entries = Object.entries(overrides);
+      if (!entries.length) {
+        container.innerHTML = "";
+        return;
+      }
+      container.innerHTML = entries.map(([dt, cfg]) => `
+        <span class="slot-chip" style="background:#fef3c7;border-color:#d97706;">
+          ${dt}: ${cfg.closed ? 'مغلق بالكامل' : (cfg.slots || []).join(' | ')}
+          <button type="button" onclick="removeCustomDateOverride('${dt}')">×</button>
+        </span>
+      `).join('');
+    }
+
+    function removeCustomDateOverride(dt) {
+      delete ADMIN_DATA.availability.customDates[dt];
+      saveData();
+      renderCustomOverridesList();
+    }
+
+    /* =========================================================
+       [BOOKINGS: DAILY LIMIT, APPROVAL WORKFLOW & CANCELLATION]
+    ========================================================== */
+    function countActiveBookingsForDate(dateStr) {
+      return (ADMIN_DATA.bookings || []).filter(b => {
+        const st = b.status || 'pending';
+        return b.date === dateStr && st !== 'rejected' && st !== 'cancelled';
+      }).length;
+    }
+
     async function addManualBooking(e) {
       e.preventDefault();
+      const date = document.getElementById('bkDate').value;
+      const limit = Number((ADMIN_DATA.availability && ADMIN_DATA.availability.dailyLimit) || 5);
+      const alertEl = document.getElementById('bkAddAlert');
+      alertEl.style.display = 'none';
+
+      if (countActiveBookingsForDate(date) >= limit) {
+        alertEl.textContent = `⛔ تم الوصول إلى الحد اليومي الأقصى (${limit} مواعيد) ليوم ${date}.`;
+        alertEl.style.display = 'block';
+        return;
+      }
+
       const newBk = {
         name: document.getElementById('bkName').value.trim(),
         phone: document.getElementById('bkPhone').value.trim(),
-        date: document.getElementById('bkDate').value,
+        date,
         slot: document.getElementById('bkSlot').value.trim(),
         mode: document.getElementById('bkMode').value,
         goal: document.getElementById('bkGoal').value.trim(),
+        status: "approved",
         createdAt: new Date().toISOString()
       };
 
@@ -1689,14 +3204,101 @@
       e.target.reset();
     }
 
+    function getStatusBadge(status) {
+      const st = status || 'pending';
+      if (st === 'approved') return `<span class="badge badge-pass">مقبول</span>`;
+      if (st === 'rejected') return `<span class="badge badge-fail">مرفوض</span>`;
+      if (st === 'cancelled') return `<span class="badge badge-muted">ملغي</span>`;
+      return `<span class="badge badge-warn">قيد المراجعة</span>`;
+    }
+
+    async function updateBookingStatus(idx, newStatus) {
+      const target = ADMIN_DATA.bookings[idx];
+      if (!target) return;
+
+      if (newStatus === 'approved' && (target.status === 'rejected' || target.status === 'cancelled')) {
+        const limit = Number((ADMIN_DATA.availability && ADMIN_DATA.availability.dailyLimit) || 5);
+        if (countActiveBookingsForDate(target.date) >= limit) {
+          alert(`⛔ لا يمكن قبول الموعد: تم بلوغ الحد اليومي (${limit}) ليوم ${target.date}.`);
+          return;
+        }
+      }
+
+      const fbUrl = getFirebaseUrl();
+      if (fbUrl && target._fbKey) {
+        await fetch(`${fbUrl}/bookings/${target._fbKey}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: newStatus, updatedAt: new Date().toISOString() })
+        });
+        await pullFromFirebase(false);
+      } else {
+        target.status = newStatus;
+        saveData();
+        renderBookingsTable();
+      }
+    }
+
+    function requestCancelBooking(idx) {
+      const b = ADMIN_DATA.bookings[idx];
+      openConfirmModal(
+        "🚫 تأكيد إلغاء الموعد",
+        `هل أنت متأكد من إلغاء موعد تحديد المستوى للطالب "${b.name}" بتاريخ ${b.date} الساعة ${b.slot}؟ سيتم تحرير الموعد ليصبح متاحاً للطلاب مجدداً.`,
+        "نعم، إلغاء الموعد",
+        () => updateBookingStatus(idx, 'cancelled')
+      );
+    }
+
+    function openRescheduleModal(idx) {
+      const b = ADMIN_DATA.bookings[idx];
+      document.getElementById('rescheduleIdx').value = idx;
+      document.getElementById('rescheduleDate').value = b.date;
+      document.getElementById('rescheduleSlot').value = b.slot;
+      document.getElementById('rescheduleModal').classList.add('open');
+    }
+
+    function closeRescheduleModal() {
+      document.getElementById('rescheduleModal').classList.remove('open');
+    }
+
+    async function saveRescheduleBooking(e) {
+      e.preventDefault();
+      const idx = Number(document.getElementById('rescheduleIdx').value);
+      const target = ADMIN_DATA.bookings[idx];
+      const newDate = document.getElementById('rescheduleDate').value;
+      const newSlot = document.getElementById('rescheduleSlot').value.trim();
+      const fbUrl = getFirebaseUrl();
+
+      if (fbUrl && target._fbKey) {
+        await fetch(`${fbUrl}/bookings/${target._fbKey}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ date: newDate, slot: newSlot, status: "approved", updatedAt: new Date().toISOString() })
+        });
+        await pullFromFirebase(false);
+      } else {
+        target.date = newDate;
+        target.slot = newSlot;
+        target.status = "approved";
+        saveData();
+        renderBookingsTable();
+      }
+      closeRescheduleModal();
+    }
+
     function renderBookingsTable() {
       const tbody = document.getElementById('bookingsTableBody');
-      const list = ADMIN_DATA.bookings || [];
+      const filterVal = (document.getElementById('bookingStatusFilter') || {}).value || 'all';
+      const list = (ADMIN_DATA.bookings || [])
+        .map((b, idx) => ({ b, idx }))
+        .filter(({ b }) => filterVal === 'all' || (b.status || 'pending') === filterVal);
+
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد مواعيد مسجلة حالياً.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد مواعيد مطابقة للفلتر المحدد.</td></tr>`;
         return;
       }
-      tbody.innerHTML = list.map((b, idx) => {
+      tbody.innerHTML = list.map(({ b, idx }) => {
+        const st = b.status || 'pending';
         let digits = (b.phone || "").replace(/\D/g, '');
         if (digits.startsWith('0')) digits = '963' + digits.slice(1);
         const msg = encodeURIComponent(`أهلاً بك يا ${b.name} من English with Hadi، نذكرك بموعد تحديد المستوى يوم ${b.date} الساعة ${b.slot}.`);
@@ -1708,30 +3310,229 @@
             <td><b>${b.name}</b></td>
             <td style="direction:ltr;text-align:right;">${b.phone}</td>
             <td>${b.date} — <b>${b.slot}</b></td>
-            <td>${b.mode}</td>
-            <td>${b.goal}</td>
-            <td>
+            <td>${b.mode} <br><span style="font-size:11px;color:var(--muted);">${b.goal || ""}</span></td>
+            <td>${getStatusBadge(st)}</td>
+            <td style="display:flex;gap:5px;flex-wrap:wrap;">
+              ${st !== 'approved' ? `<button class="btn btn-sm btn-success" onclick="updateBookingStatus(${idx}, 'approved')">✅ قبول</button>` : ''}
+              ${st === 'pending' ? `<button class="btn btn-sm btn-warning" onclick="updateBookingStatus(${idx}, 'rejected')">❌ رفض</button>` : ''}
+              <button class="btn btn-sm btn-navy" onclick="openRescheduleModal(${idx})">✏️ تعديل</button>
+              ${st !== 'cancelled' ? `<button class="btn btn-sm" onclick="requestCancelBooking(${idx})">🚫 إلغاء</button>` : ''}
               ${waBtn}
-              <button class="btn btn-sm" onclick="deleteBooking(${idx})">حذف</button>
+              <button class="btn btn-sm" style="background:#475569;" onclick="deleteBooking(${idx})">🗑️</button>
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    async function deleteBooking(idx) {
-      if (!confirm("حذف هذا الموعد؟")) return;
+    function deleteBooking(idx) {
       const target = ADMIN_DATA.bookings[idx];
+      openConfirmModal(
+        "⚠️ تأكيد حذف الموعد نهائياً",
+        `هل أنت متأكد من حذف موعد "${target.name}" (${target.date} — ${target.slot}) نهائياً من السجل؟`,
+        "نعم، حذف نهائي",
+        async () => {
+          const fbUrl = getFirebaseUrl();
+          if (fbUrl && target && target._fbKey) {
+            await fetch(`${fbUrl}/bookings/${target._fbKey}.json`, { method: "DELETE" });
+            await pullFromFirebase(false);
+          } else {
+            ADMIN_DATA.bookings.splice(idx, 1);
+            saveData();
+            renderBookingsTable();
+          }
+        }
+      );
+    }
+
+    /* =========================================================
+       [STUDENT REQUESTS MANAGEMENT]
+    ========================================================== */
+    function updatePendingRequestsBadge() {
+      const badge = document.getElementById('pendingRequestsBadge');
+      if (!badge) return;
+      const pendingCount = (ADMIN_DATA.studentRequests || []).filter(r => (r.status || 'pending') === 'pending').length;
+      if (pendingCount > 0) {
+        badge.textContent = pendingCount;
+        badge.style.display = 'inline-block';
+      } else {
+        badge.style.display = 'none';
+      }
+      updateAdminHubUI();
+    }
+
+    function getRequestStatusBadge(status) {
+      if (status === 'approved') return '<span class="badge" style="background:#dcfce7;color:#166534;">✅ تمت الموافقة</span>';
+      if (status === 'completed') return '<span class="badge" style="background:#e0f2fe;color:#0369a1;">✔️ مكتمل</span>';
+      if (status === 'rejected') return '<span class="badge" style="background:#fee2e2;color:#991b1b;">❌ مرفوض</span>';
+      if (status === 'cancelled') return '<span class="badge" style="background:#f1f5f9;color:#475569;">🚫 ملغي</span>';
+      return '<span class="badge" style="background:#fef3c7;color:#92400e;">⏳ قيد المراجعة</span>';
+    }
+
+    function renderStudentRequestsTable() {
+      updatePendingRequestsBadge();
+      const tbody = document.getElementById('studentRequestsTableBody');
+      if (!tbody) return;
+
+      const typeFilter = (document.getElementById('requestTypeFilter') || {}).value || 'all';
+      const statusFilter = (document.getElementById('requestStatusFilter') || {}).value || 'all';
+
+      const list = (ADMIN_DATA.studentRequests || [])
+        .map((r, idx) => ({ r, idx }))
+        .filter(({ r }) => {
+          const matchType = typeFilter === 'all' || r.requestType === typeFilter;
+          const matchStatus = statusFilter === 'all' || (r.status || 'pending') === statusFilter;
+          return matchType && matchStatus;
+        });
+
+      const statusEl = document.getElementById('requestsRefreshStatus');
+      if (statusEl) {
+        const pendingCnt = (ADMIN_DATA.studentRequests || []).filter(r => (r.status || 'pending') === 'pending').length;
+        statusEl.textContent = `إجمالي الطلبات: ${(ADMIN_DATA.studentRequests || []).length} | قيد المراجعة: ${pendingCnt}`;
+      }
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد طلبات طلاب مطابقة للفلتر المحدد.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(({ r, idx }) => {
+        const st = r.status || 'pending';
+        const createdDate = (r.createdAt || '').split('T')[0] || '-';
+        const isRenewal = (r.requestType === 'تجديد الكورس');
+        return `
+          <tr>
+            <td>
+              <b>${r.studentName || '-'}</b><br>
+              <span style="font-size:12px;color:var(--muted);direction:ltr;display:inline-block;">${r.studentCode || ''}</span>
+              <span style="font-size:11px;color:var(--union-blue);display:block;">${r.course || ''}</span>
+            </td>
+            <td><b>${r.requestType || r.requestTitle || '-'}</b></td>
+            <td>
+              ${r.preferredDate ? `<div>📅 المفضل: <b>${r.preferredDate}</b> ${r.preferredTime || ''}</div>` : ''}
+              ${r.note ? `<div style="font-size:12px;color:var(--muted);">${r.note}</div>` : '<span style="font-size:12px;color:var(--muted);">بدون ملاحظات</span>'}
+            </td>
+            <td>${createdDate}</td>
+            <td>
+              ${getRequestStatusBadge(st)}
+              ${r.scheduledSlot ? `<div style="font-size:11px;color:var(--success);font-weight:700;margin-top:4px;">📅 ${r.scheduledSlot}</div>` : ''}
+              ${r.adminNote ? `<div style="font-size:11px;color:var(--union-blue);margin-top:3px;">💬 ${r.adminNote}</div>` : ''}
+            </td>
+            <td style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-success" onclick="openReviewRequestModal(${idx})">✏️ مراجعة / رد</button>
+              ${isRenewal ? `<button class="btn btn-sm btn-sky" onclick="quickRenewFromRequest('${r.studentCode || ''}', '${r.course || ''}')">🔄 تجديد سريع</button>` : ''}
+              ${st !== 'completed' ? `<button class="btn btn-sm btn-navy" onclick="quickSetRequestStatus(${idx}, 'completed')">✔️ تم</button>` : ''}
+              <button class="btn btn-sm" style="background:#475569;" onclick="deleteStudentRequest(${idx})">🗑️</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openReviewRequestModal(idx) {
+      const target = ADMIN_DATA.studentRequests[idx];
+      if (!target) return;
+      document.getElementById('revReqIndex').value = idx;
+      document.getElementById('revReqHeaderInfo').textContent =
+        `${target.studentName} (${target.studentCode}) — ${target.requestType}`;
+      document.getElementById('revReqStatus').value = target.status === 'pending' ? 'approved' : (target.status || 'approved');
+      document.getElementById('revReqScheduledSlot').value = target.scheduledSlot || (target.preferredDate ? `${target.preferredDate} ${target.preferredTime || ''}`.trim() : '');
+      document.getElementById('revReqAdminNote').value = target.adminNote || '';
+      document.getElementById('reviewRequestModal').classList.add('open');
+    }
+
+    function closeReviewRequestModal() {
+      document.getElementById('reviewRequestModal').classList.remove('open');
+    }
+
+    async function saveStudentRequestReview(e) {
+      e.preventDefault();
+      const idx = Number(document.getElementById('revReqIndex').value);
+      const target = ADMIN_DATA.studentRequests[idx];
+      if (!target) return;
+
+      const status = document.getElementById('revReqStatus').value;
+      const scheduledSlot = document.getElementById('revReqScheduledSlot').value.trim();
+      const adminNote = document.getElementById('revReqAdminNote').value.trim();
       const fbUrl = getFirebaseUrl();
 
-      if (fbUrl && target && target._fbKey) {
-        await fetch(`${fbUrl}/bookings/${target._fbKey}.json`, { method: "DELETE" });
+      if (fbUrl && target._fbKey) {
+        await fetch(`${fbUrl}/student_requests/${target._fbKey}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            status,
+            scheduledSlot,
+            adminNote,
+            updatedAt: new Date().toISOString()
+          })
+        });
         await pullFromFirebase(false);
       } else {
-        ADMIN_DATA.bookings.splice(idx, 1);
+        target.status = status;
+        target.scheduledSlot = scheduledSlot;
+        target.adminNote = adminNote;
         saveData();
-        renderBookingsTable();
+        renderStudentRequestsTable();
       }
+      closeReviewRequestModal();
+    }
+
+    async function quickSetRequestStatus(idx, newStatus) {
+      const target = ADMIN_DATA.studentRequests[idx];
+      if (!target) return;
+      const fbUrl = getFirebaseUrl();
+      if (fbUrl && target._fbKey) {
+        await fetch(`${fbUrl}/student_requests/${target._fbKey}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: newStatus, updatedAt: new Date().toISOString() })
+        });
+        await pullFromFirebase(false);
+      } else {
+        target.status = newStatus;
+        saveData();
+        renderStudentRequestsTable();
+      }
+    }
+
+    function quickRenewFromRequest(studentCode, courseName = "") {
+      const stIdx = (ADMIN_DATA.students || []).findIndex(
+        s => (s.code || "").toUpperCase() === (studentCode || "").toUpperCase()
+      );
+      if (stIdx === -1) {
+        alert("لم يتم العثور على الطالب في قائمة الطلاب الحالية.");
+        return;
+      }
+      if (!SESSION_AUTH.isMaster && !SESSION_AUTH.unlockedTabs.has('students')) {
+        requestTabAccess('students');
+        return;
+      }
+      const enrs = ensureStudentEnrollments(ADMIN_DATA.students[stIdx]);
+      const matchIdx = courseName ? enrs.findIndex(e => e.course === courseName) : 0;
+      activateTab('students');
+      openEditModal(stIdx, matchIdx >= 0 ? matchIdx : 0);
+    }
+
+    function deleteStudentRequest(idx) {
+      const target = ADMIN_DATA.studentRequests[idx];
+      if (!target) return;
+      openConfirmModal(
+        "⚠️ تأكيد حذف طلب الطالب",
+        `هل أنت متأكد من حذف طلب "${target.requestType}" للطالب "${target.studentName}" نهائياً؟`,
+        "نعم، حذف الطلب",
+        async () => {
+          const fbUrl = getFirebaseUrl();
+          if (fbUrl && target._fbKey) {
+            await fetch(`${fbUrl}/student_requests/${target._fbKey}.json`, { method: "DELETE" });
+            await pullFromFirebase(false);
+          } else {
+            ADMIN_DATA.studentRequests.splice(idx, 1);
+            saveData();
+            renderStudentRequestsTable();
+          }
+        }
+      );
     }
 
     /* =========================================================
@@ -1743,10 +3544,145 @@
       await pullFromFirebase(true);
     }
 
+    function incrementStudentSession(stIdx, enrIdx = 0) {
+      const st = ADMIN_DATA.students[stIdx];
+      if (!st) return;
+      const enr = ensureStudentEnrollments(st)[enrIdx] || ensureStudentEnrollments(st)[0];
+      enr.sessionsTotal = Number(enr.sessionsTotal ?? 25);
+      enr.sessionsCompleted = Number(enr.sessionsCompleted ?? 0) + 1;
+      syncLegacyTopLevelFromFirstEnrollment(st);
+      saveData();
+      renderStudentsTable();
+    }
+
+    function clearNewHomeworkInputs() {
+      document.getElementById('newHwTitle').value = "";
+      document.getElementById('newHwTask').value = "";
+      document.getElementById('newHwLink').value = "";
+      document.getElementById('newHwDate').value = new Date().toISOString().split('T')[0];
+    }
+
+    function collectNewHomeworkIfProvided(enr) {
+      const title = document.getElementById('newHwTitle').value.trim();
+      const task = document.getElementById('newHwTask').value.trim();
+      const link = document.getElementById('newHwLink').value.trim();
+      const date = document.getElementById('newHwDate').value || new Date().toISOString().split('T')[0];
+      if (!title && !task) return false;
+      if (!Array.isArray(enr.homework)) enr.homework = [];
+      enr.homework.push({ title: title || "واجب / ملاحظة حصة", task, link, date });
+      return true;
+    }
+
+    function addHomeworkFromEditModal() {
+      const stIdx = Number(document.getElementById('editStIndex').value);
+      const enrIdx = Number(document.getElementById('editEnrIndex').value);
+      const st = ADMIN_DATA.students[stIdx];
+      const enr = ensureStudentEnrollments(st)[enrIdx];
+      if (!collectNewHomeworkIfProvided(enr)) {
+        alert("يرجى كتابة عنوان أو تفاصيل الواجب أولاً.");
+        return;
+      }
+      syncLegacyTopLevelFromFirstEnrollment(st);
+      clearNewHomeworkInputs();
+      saveData();
+      renderModalHomeworkList(stIdx, enrIdx);
+    }
+
+    function renderModalHomeworkList(stIdx, enrIdx) {
+      const st = ADMIN_DATA.students[stIdx];
+      const enr = ensureStudentEnrollments(st)[enrIdx];
+      const list = Array.isArray(enr.homework) ? enr.homework : [];
+      const container = document.getElementById('editStudentHomeworkList');
+      if (!container) return;
+      if (!list.length) {
+        container.innerHTML = `<p style="font-size:13px;color:var(--muted);text-align:center;">لا توجد واجبات مسجلة لهذا الكورس بعد.</p>`;
+        return;
+      }
+      container.innerHTML = list.map((hw, hIdx) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);">
+          <div>
+            <b>${hw.title}</b> <span style="font-size:11px;color:var(--muted);">(${hw.date || ''})</span>
+            ${hw.task ? `<div style="font-size:12px;color:var(--muted);">${hw.task}</div>` : ''}
+          </div>
+          <button type="button" class="btn btn-sm" onclick="deleteStudentHomework(${stIdx}, ${enrIdx}, ${hIdx})">حذف</button>
+        </div>
+      `).join('');
+    }
+
+    function deleteStudentHomework(stIdx, enrIdx, hIdx) {
+      const st = ADMIN_DATA.students[stIdx];
+      const enr = ensureStudentEnrollments(st)[enrIdx];
+      enr.homework.splice(hIdx, 1);
+      syncLegacyTopLevelFromFirstEnrollment(st);
+      saveData();
+      renderModalHomeworkList(stIdx, enrIdx);
+    }
+
+    function addNewTestimonial(e) {
+      e.preventDefault();
+      if (!Array.isArray(ADMIN_DATA.testimonials)) ADMIN_DATA.testimonials = [];
+      ADMIN_DATA.testimonials.push({
+        name: document.getElementById('newTestimName').value.trim(),
+        achievement: document.getElementById('newTestimAchiev').value.trim(),
+        quote: document.getElementById('newTestimQuote').value.trim()
+      });
+      saveData();
+      renderAdminTestimonials();
+      e.target.reset();
+    }
+
+    function renderAdminTestimonials() {
+      const container = document.getElementById('adminTestimonialsList');
+      if (!container) return;
+      const list = ADMIN_DATA.testimonials || [];
+      if (!list.length) {
+        container.innerHTML = `<p style="font-size:13px;color:var(--muted);">لا توجد آراء طلاب مضافة بعد.</p>`;
+        return;
+      }
+      container.innerHTML = list.map((t, idx) => `
+        <div style="padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <span class="badge badge-sky">${t.achievement}</span>
+            <b style="margin-right:6px;">${t.name}</b>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">"${t.quote}"</div>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="deleteTestimonial(${idx})">حذف</button>
+        </div>
+      `).join('');
+    }
+
+    function deleteTestimonial(idx) {
+      ADMIN_DATA.testimonials.splice(idx, 1);
+      saveData();
+      renderAdminTestimonials();
+    }
+
+    function downloadFullBackupJson() {
+      const backupPayload = {
+        exportedAt: new Date().toISOString(),
+        portal: {
+          courses: ADMIN_DATA.courses,
+          students: ADMIN_DATA.students,
+          testimonials: ADMIN_DATA.testimonials || [],
+          auditLogs: ADMIN_DATA.auditLogs || []
+        },
+        availability: ADMIN_DATA.availability,
+        bookings: ADMIN_DATA.bookings || [],
+        studentRequests: ADMIN_DATA.studentRequests || []
+      };
+      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `EWH_Full_Backup_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+    }
+
     function exportPortalJson() {
       const exportPayload = {
         courses: ADMIN_DATA.courses,
-        students: ADMIN_DATA.students
+        students: ADMIN_DATA.students,
+        availability: ADMIN_DATA.availability
       };
       const formatted = "let PORTAL_DATA = " + JSON.stringify(exportPayload, null, 2) + ";";
       const box = document.getElementById('jsonExportBox');
@@ -1759,14 +3695,20 @@
     }
 
     function resetDefaultData() {
-      if (!confirm("هل تريد استعادة البيانات الافتراضية؟")) return;
-      const currentPasswords = { ...ADMIN_DATA.passwords };
-      const currentUrl = ADMIN_DATA.syncUrl;
-      ADMIN_DATA = structuredClone(DEFAULT_DATA);
-      ADMIN_DATA.passwords = currentPasswords;
-      ADMIN_DATA.syncUrl = currentUrl;
-      saveData();
-      initAdminUI();
+      openConfirmModal(
+        "⚠️ استعادة البيانات الافتراضية",
+        "هل تريد استعادة البيانات الافتراضية؟ سيتم الاحتفاظ بكلمات السر المشفرة ورابط السحابة الحالي.",
+        "نعم، استعادة",
+        () => {
+          const currentPasswords = structuredClone(ADMIN_DATA.passwords);
+          const currentUrl = ADMIN_DATA.syncUrl;
+          ADMIN_DATA = structuredClone(DEFAULT_DATA);
+          ADMIN_DATA.passwords = currentPasswords;
+          ADMIN_DATA.syncUrl = currentUrl;
+          saveData();
+          initAdminUI();
+        }
+      );
     }
   </script>
 </body>
