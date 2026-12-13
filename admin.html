@@ -149,7 +149,6 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* ADMIN HUB HOME INTERFACE */
     .admin-hub-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -491,6 +490,17 @@
             <span class="action-btn">فتح القسم</span>
           </div>
 
+          <div id="hubCard-interactivetests" class="action-card" onclick="requestTabAccess('interactivetests')">
+            <span id="hubLock-interactivetests" class="hub-lock-tag">🔒 مقفل</span>
+            <div>
+              <div class="action-icon">🖥️</div>
+              <h3>الاختبارات التفاعلية والمراقبة</h3>
+              <p>إنشاء اختبارات Reading و Listening و Writing ومراقبة الإغلاق التلقائي وتقييم الكتابة.</p>
+              <div id="hubBadgeInteractiveTests" class="hub-pill">0 اختبارات</div>
+            </div>
+            <span class="action-btn">فتح الاختبارات</span>
+          </div>
+
           <div id="hubCard-finance" class="action-card" onclick="requestTabAccess('finance')">
             <span id="hubLock-finance" class="hub-lock-tag">🔒 مقفل</span>
             <div>
@@ -565,6 +575,106 @@
           <span id="adminBreadcrumb">لوحة التحكم ← القسم</span>
           <button type="button" class="btn btn-sm" style="background: var(--primary);" onclick="showAdminHub()">← العودة للواجهة الرئيسية</button>
         </div>
+
+      <!-- TAB: INTERACTIVE TESTS & ANTI-CHEAT MONITOR -->
+      <div id="tab-interactivetests" class="tab-panel">
+        <div class="card card-brand-top">
+          <h3 class="section-title">🖥️ إنشاء اختبار تفاعلي جديد (Reading • Listening • Writing)</h3>
+          <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px;">
+            عند فتح الطالب للاختبار، يتم تفعيل وضع الحماية الكامل: أي خروج من الصفحة أو تبديل للتبويب يُغلق الاختبار فوراً ويمنع الإكمال إلا بموافقتك.
+          </p>
+          <form onsubmit="saveInteractiveTest(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>عنوان الاختبار</label>
+                <input type="text" id="itTitle" required placeholder="مثال: IELTS Mock Test — Module 1">
+              </div>
+              <div class="form-group">
+                <label>الكورس المرتبط</label>
+                <select id="itCourse"></select>
+              </div>
+              <div class="form-group">
+                <label>المدة الزمنية (بالدقائق)</label>
+                <input type="number" id="itDuration" value="45" min="5" max="180" required>
+              </div>
+              <div class="form-group">
+                <label>الطلاب المصرّح لهم (اتركه فارغاً للجميع أو اكتب الأكواد مفصولة بفاصلة)</label>
+                <input type="text" id="itAssignedCodes" placeholder="EWH-2026-001, EWH-2026-002" style="direction: ltr; text-align: left;">
+              </div>
+            </div>
+
+            <div class="card" style="background: #f8fafc; padding: 16px; margin-bottom: 14px;">
+              <h4 style="color: var(--primary); margin-bottom: 8px;">1️⃣ قسم القراءة (Reading Section)</h4>
+              <div class="form-group">
+                <label>نص القراءة (Reading Passage — اتركه فارغاً لتخطي القسم)</label>
+                <textarea id="itReadingPassage" rows="4" dir="ltr" placeholder="Paste the reading passage here..."></textarea>
+              </div>
+              <div id="itReadingQuestionsBox"></div>
+              <button type="button" class="btn btn-sm btn-sky" onclick="addInteractiveQuestion('reading')">➕ إضافة سؤال Reading (اختيار من متعدد)</button>
+            </div>
+
+            <div class="card" style="background: #f8fafc; padding: 16px; margin-bottom: 14px;">
+              <h4 style="color: var(--primary); margin-bottom: 8px;">2️⃣ قسم الاستماع (Listening Section)</h4>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>رابط الملف الصوتي (MP3 / Google Drive / Direct Audio URL)</label>
+                  <input type="url" id="itListeningAudioUrl" dir="ltr" placeholder="https://example.com/audio.mp3">
+                </div>
+                <div class="form-group">
+                  <label>عدد مرات الاستماع المسموحة</label>
+                  <input type="number" id="itListeningMaxPlays" value="2" min="1" max="10">
+                </div>
+              </div>
+              <div id="itListeningQuestionsBox"></div>
+              <button type="button" class="btn btn-sm btn-sky" onclick="addInteractiveQuestion('listening')">➕ إضافة سؤال Listening (اختيار من متعدد)</button>
+            </div>
+
+            <div class="card" style="background: #f8fafc; padding: 16px; margin-bottom: 14px;">
+              <h4 style="color: var(--primary); margin-bottom: 8px;">3️⃣ قسم الكتابة (Writing Section)</h4>
+              <div class="form-grid">
+                <div class="form-group" style="grid-column: span 2;">
+                  <label>سؤال أو موضوع الكتابة (Writing Prompt — اتركه فارغاً لتخطي القسم)</label>
+                  <textarea id="itWritingPrompt" rows="3" dir="ltr" placeholder="Write an essay of at least 250 words discussing..."></textarea>
+                </div>
+                <div class="form-group">
+                  <label>الحد الأدنى للكلمات (Word Target)</label>
+                  <input type="number" id="itWritingMinWords" value="150" min="0" max="1000">
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-success">🚀 نشر الاختبار التفاعلي للطلاب</button>
+            <div id="itAlert" class="alert alert-success"></div>
+          </form>
+        </div>
+
+        <div class="card card-sky-top">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+            <h3 class="section-title" style="margin-bottom: 0;">🔒 مراقبة المحاولات وتقييم Writing وإعادة التفعيل</h3>
+            <button type="button" class="btn btn-sm btn-navy" onclick="pullFromFirebase(true)">🔄 تحديث المحاولات</button>
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>الطالب</th>
+                  <th>الاختبار</th>
+                  <th>الحالة الأمنية</th>
+                  <th>نتيجة R + L + W</th>
+                  <th>تقييم Writing</th>
+                  <th>إجراءات الإدارة</th>
+                </tr>
+              </thead>
+              <tbody id="interactiveAttemptsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">📋 الاختبارات التفاعلية المنشورة حالياً</h3>
+          <div id="publishedInteractiveTestsList"></div>
+        </div>
+      </div>
 
       <!-- TAB 1: STUDENTS -->
       <div id="tab-students" class="tab-panel">
@@ -813,7 +923,6 @@
 
       <!-- TAB 4: BOOKINGS & AVAILABILITY -->
       <div id="tab-bookings" class="tab-panel">
-        <!-- AVAILABILITY & DAILY LIMIT -->
         <div class="card card-sky-top">
           <h3 class="section-title">⏰ جدول الأوقات المتاحة والحد اليومي للحجوزات</h3>
           <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px;">
@@ -890,7 +999,6 @@
           <div id="availAlert" class="alert alert-success"></div>
         </div>
 
-        <!-- MANUAL BOOKING -->
         <div class="card card-brand-top">
           <h3 class="section-title">➕ إضافة موعد تحديد مستوى يدوياً</h3>
           <form onsubmit="addManualBooking(event)">
@@ -928,7 +1036,6 @@
           </form>
         </div>
 
-        <!-- BOOKINGS TABLE & APPROVAL WORKFLOW -->
         <div class="card">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
             <h3 class="section-title" style="margin-bottom: 0;">📅 طلبات ومواعيد تحديد المستوى الواردة</h3>
@@ -1124,7 +1231,7 @@
     </div>
   </div>
 
-  <!-- MODAL: CONFIRM ACTION (CANCELLATION / DELETION) -->
+  <!-- MODAL: CONFIRM ACTION -->
   <div id="confirmActionModal" class="modal-backdrop">
     <div class="modal-card" style="max-width: 460px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
@@ -1211,7 +1318,6 @@
         <input type="hidden" id="editStIndex">
         <input type="hidden" id="editEnrIndex" value="0">
 
-        <!-- MODAL TAB: INFO & SESSIONS -->
         <div id="editTab-info" class="modal-tab-panel active">
           <div class="form-grid">
             <div class="form-group">
@@ -1241,7 +1347,6 @@
           </div>
         </div>
 
-        <!-- MODAL TAB: TESTS -->
         <div id="editTab-tests" class="modal-tab-panel">
           <h4 style="margin: 4px 0 8px; color: var(--primary);">📝 سجل اختبارات هذا الكورس (تعديل / حذف مباشر):</h4>
           <div id="editStudentTestsList" style="margin-bottom: 14px; border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #f8fafc; overflow-x: auto;"></div>
@@ -1262,7 +1367,6 @@
           </div>
         </div>
 
-        <!-- MODAL TAB: HOMEWORK -->
         <div id="editTab-homework" class="modal-tab-panel">
           <h4 style="margin: 4px 0 8px; color: var(--primary);">📚 واجبات وملاحظات هذا الكورس:</h4>
           <div id="editStudentHomeworkList" style="margin-bottom: 12px; border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #f8fafc;"></div>
@@ -1280,7 +1384,6 @@
           </div>
         </div>
 
-        <!-- MODAL TAB: FINANCE -->
         <div id="editTab-finance" class="modal-tab-panel">
           <div id="editStudentFinanceSection">
             <h4 style="margin: 4px 0 8px; color: var(--primary);">💳 سجل دفعات هذا الكورس (تعديل / حذف مباشر):</h4>
@@ -1407,13 +1510,45 @@
     </div>
   </div>
 
-  <footer>
-    © 2026 English with Hadi — Admin Control Panel
-  </footer>
+  <!-- MODAL: VIEW & GRADE WRITING SUBMISSION -->
+  <div id="viewWritingModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width: 700px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="color: var(--primary);">✍️ تقييم إجابة Writing وترحيل العلامات</h3>
+        <button class="btn btn-sm btn-navy" onclick="document.getElementById('viewWritingModal').classList.remove('open')">✕ إغلاق</button>
+      </div>
+      <div id="viewWritingMeta" style="font-size: 13px; color: var(--muted); margin-bottom: 10px;"></div>
+      <div id="viewWritingContent" dir="ltr" style="background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 14px; white-space: pre-wrap; font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.7; max-height: 300px; overflow-y: auto; margin-bottom: 16px;"></div>
 
-  <!-- =========================================================
-       [JAVASCRIPT: CRYPTO HASHING, FIREBASE SYNC, RBAC & CRUD]
-  ========================================================== -->
+      <form onsubmit="saveWritingGradeAndSync(event)" style="border-top: 2px solid var(--border); padding-top: 14px;">
+        <input type="hidden" id="gradeAttemptIdx">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>علامة Writing (من 100)</label>
+            <input type="number" id="gradeWritingScore" min="0" max="100" required placeholder="مثال: 75">
+          </div>
+          <div class="form-group">
+            <label>علامة Speaking (اختياري 0-100)</label>
+            <input type="number" id="gradeSpeakingScore" min="0" max="100" value="0">
+          </div>
+          <div class="form-group">
+            <label>علامة Grammar (اختياري 0-100)</label>
+            <input type="number" id="gradeGrammarScore" min="0" max="100" value="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>ملاحظات الأستاذ على الكتابة (تظهر للطالب)</label>
+          <textarea id="gradeWritingFeedback" rows="2" placeholder="اكتب تقييمك ونقاط القوة والتحسين للطالب..."></textarea>
+        </div>
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; margin-bottom: 14px; cursor: pointer;">
+          <input type="checkbox" id="syncToStudentGradesCheck" checked style="width: auto;">
+          <span>إضافة علامات (Reading + Listening + Writing) تلقائياً إلى سجل علامات الطالب الرسمي</span>
+        </label>
+        <button type="submit" class="btn btn-success" style="width: 100%;">💾 حفظ تقييم الكتابة وترحيل العلامات</button>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: REVIEW STUDENT REQUEST -->
   <div id="reviewRequestModal" class="modal-backdrop">
     <div class="modal-card">
@@ -1446,6 +1581,13 @@
     </div>
   </div>
 
+  <footer>
+    © 2026 English with Hadi — Admin Control Panel
+  </footer>
+
+  <!-- =========================================================
+       [JAVASCRIPT: CRYPTO HASHING, FIREBASE SYNC, RBAC & CRUD]
+  ========================================================== -->
   <script>
     const ADMIN_CONFIG = {
       FIREBASE_URL: "https://englishwithhadi-5dbb9-default-rtdb.europe-west1.firebasedatabase.app",
@@ -1455,6 +1597,7 @@
 
     const TAB_NAMES_AR = {
       students: "إدارة الطلاب والعلامات",
+      interactivetests: "الاختبارات التفاعلية والمراقبة",
       finance: "المقبوضات المالية",
       courses: "إدارة الكورسات",
       bookings: "مواعيد تحديد المستوى",
@@ -1465,7 +1608,6 @@
 
     const DAY_NAMES_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
-    // PBKDF2-SHA256 Salted Hashes (Zero plaintext passwords in source code)
     const DEFAULT_PASSWORDS = {
       master:   { salt: "8666b3af1f9d62172a5272586eb49928", hash: "908ddd98fc1f0fb6bf004a777de83c013edbd6cab007ae5108fb81365ee4638c" },
       students: { salt: "6911e6a4a5a8d1b801a0539d0c95442d", hash: "44dbf85ec7f9d3bc6a6b07767f8688a347339dd3100473e448e8ed42e3e6c6ca" },
@@ -1532,6 +1674,8 @@
       ],
       bookings: [],
       studentRequests: [],
+      interactiveTests: [],
+      interactiveAttempts: [],
       auditLogs: []
     };
 
@@ -1594,6 +1738,8 @@
     let ADMIN_DATA = JSON.parse(localStorage.getItem(ADMIN_CONFIG.STORAGE_KEY)) || structuredClone(DEFAULT_DATA);
     if (!ADMIN_DATA.passwords) ADMIN_DATA.passwords = structuredClone(DEFAULT_PASSWORDS);
     if (!ADMIN_DATA.availability) ADMIN_DATA.availability = structuredClone(DEFAULT_AVAILABILITY);
+    if (!ADMIN_DATA.interactiveTests) ADMIN_DATA.interactiveTests = [];
+    if (!ADMIN_DATA.interactiveAttempts) ADMIN_DATA.interactiveAttempts = [];
     if (!ADMIN_DATA.auditLogs) ADMIN_DATA.auditLogs = [];
     if (!ADMIN_DATA.syncUrl) ADMIN_DATA.syncUrl = ADMIN_CONFIG.FIREBASE_URL;
 
@@ -1661,9 +1807,6 @@
       syncPushToCloud();
     }
 
-    /* =========================================================
-       [CONFIRMATION MODAL HELPER]
-    ========================================================== */
     function openConfirmModal(title, message, proceedBtnText, onProceed) {
       document.getElementById('confirmModalTitle').textContent = title;
       document.getElementById('confirmModalMessage').textContent = message;
@@ -1697,6 +1840,7 @@
             courses: ADMIN_DATA.courses,
             students: ADMIN_DATA.students,
             testimonials: ADMIN_DATA.testimonials || [],
+            interactiveTests: ADMIN_DATA.interactiveTests || [],
             auditLogs: ADMIN_DATA.auditLogs,
             updatedAt: new Date().toISOString()
           })
@@ -1747,6 +1891,17 @@
         cloudRequests.reverse();
         ADMIN_DATA.studentRequests = cloudRequests;
 
+        const attRes = await fetch(`${fbUrl}/interactive_attempts.json`);
+        const attObj = await attRes.json();
+        const cloudAttempts = [];
+        if (attObj && typeof attObj === "object") {
+          Object.entries(attObj).forEach(([fbKey, val]) => {
+            if (val) cloudAttempts.push({ ...val, _fbKey: fbKey });
+          });
+        }
+        cloudAttempts.sort((a, b) => (b.updatedAt || b.startedAt || "").localeCompare(a.updatedAt || a.startedAt || ""));
+        ADMIN_DATA.interactiveAttempts = cloudAttempts;
+
         const portalRes = await fetch(`${fbUrl}/portal.json`);
         const portalObj = await portalRes.json();
         if (portalObj && !showNotify) {
@@ -1755,6 +1910,9 @@
           }
           if (Array.isArray(portalObj.testimonials)) {
             ADMIN_DATA.testimonials = portalObj.testimonials;
+          }
+          if (Array.isArray(portalObj.interactiveTests)) {
+            ADMIN_DATA.interactiveTests = portalObj.interactiveTests;
           }
           if (Array.isArray(portalObj.students) && portalObj.students.length) {
             ADMIN_DATA.students = portalObj.students;
@@ -1774,15 +1932,14 @@
         localStorage.setItem(ADMIN_CONFIG.STORAGE_KEY, JSON.stringify(ADMIN_DATA));
         updateStats();
         renderBookingsTable();
-      renderStudentRequestsTable();
         renderStudentRequestsTable();
+        renderInteractiveTestsUI();
         renderStudentsTable();
         renderFinanceTable();
         renderAuditLogsTable();
         populateCourseDropdowns();
         populateFinanceStudentSelect();
         renderAdminCourses();
-      renderAdminTestimonials();
         renderAdminTestimonials();
         renderAvailabilityUI();
 
@@ -1820,7 +1977,7 @@
 
       if (await verifyPassword(enteredPass, passes.master)) {
         SESSION_AUTH.isMaster = true;
-        ['students', 'finance', 'courses', 'bookings', 'requests', 'sync', 'security'].forEach(t => SESSION_AUTH.unlockedTabs.add(t));
+        ['students', 'interactivetests', 'finance', 'courses', 'bookings', 'requests', 'sync', 'security'].forEach(t => SESSION_AUTH.unlockedTabs.add(t));
         initialTab = 'bookings';
       } else {
         for (const tabKey of ['students', 'finance', 'courses', 'bookings', 'sync']) {
@@ -1828,6 +1985,9 @@
             SESSION_AUTH.unlockedTabs.add(tabKey);
             if (!initialTab) initialTab = tabKey;
           }
+        }
+        if (SESSION_AUTH.unlockedTabs.has('students')) {
+          SESSION_AUTH.unlockedTabs.add('interactivetests');
         }
         if (SESSION_AUTH.unlockedTabs.has('bookings') || SESSION_AUTH.unlockedTabs.has('students')) {
           SESSION_AUTH.unlockedTabs.add('requests');
@@ -1858,8 +2018,9 @@
       if (autoRefreshTimer) clearInterval(autoRefreshTimer);
       autoRefreshTimer = setInterval(() => pullFromFirebase(false), 10000);
     }
+
     function applyPermissionUI() {
-      const allTabs = ['students', 'finance', 'courses', 'bookings', 'requests', 'sync'];
+      const allTabs = ['students', 'interactivetests', 'finance', 'courses', 'bookings', 'requests', 'sync'];
       allTabs.forEach(tabId => {
         const card = document.getElementById('hubCard-' + tabId);
         const lockTag = document.getElementById('hubLock-' + tabId);
@@ -1903,7 +2064,7 @@
 
       if (await verifyPassword(enteredPass, passes.master)) {
         SESSION_AUTH.isMaster = true;
-        ['students', 'finance', 'courses', 'bookings', 'requests', 'sync', 'security'].forEach(t => SESSION_AUTH.unlockedTabs.add(t));
+        ['students', 'interactivetests', 'finance', 'courses', 'bookings', 'requests', 'sync', 'security'].forEach(t => SESSION_AUTH.unlockedTabs.add(t));
         document.getElementById('currentRoleBadge').textContent = "👑 المدير العام (وصول كامل)";
         applyPermissionUI();
         renderStudentsTable();
@@ -1912,7 +2073,9 @@
         return;
       }
 
-      const passToVerify = (tabId === 'requests') ? (passes.bookings || passes.students) : passes[tabId];
+      const passToVerify = (tabId === 'requests')
+        ? (passes.bookings || passes.students)
+        : (tabId === 'interactivetests' ? passes.students : passes[tabId]);
       if (await verifyPassword(enteredPass, passToVerify) || (tabId === 'requests' && await verifyPassword(enteredPass, passes.students))) {
         SESSION_AUTH.unlockedTabs.add(tabId);
         applyPermissionUI();
@@ -1941,6 +2104,19 @@
     function updateAdminHubUI() {
       const stEl = document.getElementById('hubBadgeStudents');
       if (stEl) stEl.textContent = `${(ADMIN_DATA.students || []).length} طالب`;
+
+      const itEl = document.getElementById('hubBadgeInteractiveTests');
+      if (itEl) {
+        const lockedCnt = (ADMIN_DATA.interactiveAttempts || []).filter(a => a.status === 'locked' || a.retakeRequested).length;
+        const ungradedCnt = (ADMIN_DATA.interactiveAttempts || []).filter(a => a.status === 'submitted' && a.writingAnswer && (a.writingScore === undefined || a.writingScore === null)).length;
+        if (lockedCnt > 0) {
+          itEl.textContent = `🔒 ${lockedCnt} بانتظار موافقتك`;
+        } else if (ungradedCnt > 0) {
+          itEl.textContent = `✍️ ${ungradedCnt} كتابة بانتظار التقييم`;
+        } else {
+          itEl.textContent = `${(ADMIN_DATA.interactiveTests || []).length} اختبارات منشورة`;
+        }
+      }
 
       const finEl = document.getElementById('hubBadgeFinance');
       if (finEl) {
@@ -2006,6 +2182,7 @@
       populateCourseDropdowns();
       populateFinanceStudentSelect();
       renderStudentsTable();
+      renderInteractiveTestsUI();
       renderFinanceTable();
       renderAuditLogsTable();
       renderBookingsTable();
@@ -2013,6 +2190,327 @@
       renderAvailabilityUI();
       loadSecurityFields();
       document.getElementById('syncUrlInput').value = getFirebaseUrl();
+    }
+
+    /* =========================================================
+       [INTERACTIVE TESTS BUILDER, WRITING GRADING & MONITOR]
+    ========================================================== */
+    function addInteractiveQuestion(section) {
+      const box = document.getElementById(section === 'reading' ? 'itReadingQuestionsBox' : 'itListeningQuestionsBox');
+      if (!box) return;
+      const idx = box.children.length + 1;
+      const div = document.createElement('div');
+      div.className = 'it-q-item';
+      div.style.cssText = 'border:1px solid var(--border);background:#fff;border-radius:10px;padding:12px;margin-bottom:10px;';
+      div.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <b>سؤال #${idx}</b>
+          <button type="button" class="btn btn-sm" onclick="this.closest('.it-q-item').remove()">✕ حذف</button>
+        </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <input type="text" class="it-q-prompt" dir="ltr" required placeholder="Question prompt...">
+        </div>
+        <div class="form-grid" style="margin-bottom:8px;">
+          <input type="text" class="it-q-opt0" dir="ltr" required placeholder="Option A">
+          <input type="text" class="it-q-opt1" dir="ltr" required placeholder="Option B">
+          <input type="text" class="it-q-opt2" dir="ltr" required placeholder="Option C">
+          <input type="text" class="it-q-opt3" dir="ltr" required placeholder="Option D">
+        </div>
+        <div style="max-width:220px;">
+          <label>الإجابة الصحيحة:</label>
+          <select class="it-q-correct">
+            <option value="0">Option A</option>
+            <option value="1">Option B</option>
+            <option value="2">Option C</option>
+            <option value="3">Option D</option>
+          </select>
+        </div>
+      `;
+      box.appendChild(div);
+    }
+
+    function collectInteractiveQuestions(boxId) {
+      const box = document.getElementById(boxId);
+      if (!box) return [];
+      return Array.from(box.querySelectorAll('.it-q-item')).map((item, idx) => ({
+        id: "Q" + (idx + 1),
+        prompt: item.querySelector('.it-q-prompt').value.trim(),
+        options: [
+          item.querySelector('.it-q-opt0').value.trim(),
+          item.querySelector('.it-q-opt1').value.trim(),
+          item.querySelector('.it-q-opt2').value.trim(),
+          item.querySelector('.it-q-opt3').value.trim()
+        ],
+        correctIdx: Number(item.querySelector('.it-q-correct').value) || 0
+      }));
+    }
+
+    function saveInteractiveTest(e) {
+      e.preventDefault();
+      const rawCodes = document.getElementById('itAssignedCodes').value.trim();
+      const assignedCodes = rawCodes
+        ? rawCodes.split(',').map(c => c.trim().toUpperCase()).filter(Boolean)
+        : [];
+
+      const testObj = {
+        id: "TEST-" + Date.now(),
+        title: document.getElementById('itTitle').value.trim(),
+        course: document.getElementById('itCourse').value,
+        durationMinutes: Math.max(5, Number(document.getElementById('itDuration').value) || 45),
+        assignedCodes,
+        reading: {
+          passage: document.getElementById('itReadingPassage').value.trim(),
+          questions: collectInteractiveQuestions('itReadingQuestionsBox')
+        },
+        listening: {
+          audioUrl: document.getElementById('itListeningAudioUrl').value.trim(),
+          maxPlays: Math.max(1, Number(document.getElementById('itListeningMaxPlays').value) || 2),
+          questions: collectInteractiveQuestions('itListeningQuestionsBox')
+        },
+        writing: {
+          prompt: document.getElementById('itWritingPrompt').value.trim(),
+          minWords: Math.max(0, Number(document.getElementById('itWritingMinWords').value) || 0)
+        },
+        createdAt: new Date().toISOString()
+      };
+
+      if (!Array.isArray(ADMIN_DATA.interactiveTests)) ADMIN_DATA.interactiveTests = [];
+      ADMIN_DATA.interactiveTests.unshift(testObj);
+      saveData();
+      renderInteractiveTestsUI();
+
+      e.target.reset();
+      document.getElementById('itReadingQuestionsBox').innerHTML = '';
+      document.getElementById('itListeningQuestionsBox').innerHTML = '';
+
+      const alertBox = document.getElementById('itAlert');
+      alertBox.textContent = `✅ تم نشر الاختبار التفاعلي "${testObj.title}" ومزامنته مع بوابة الطلاب!`;
+      alertBox.style.display = 'block';
+      setTimeout(() => alertBox.style.display = 'none', 4500);
+    }
+
+    function renderInteractiveTestsUI() {
+      const testsListEl = document.getElementById('publishedInteractiveTestsList');
+      const attemptsTbody = document.getElementById('interactiveAttemptsTableBody');
+      if (!testsListEl || !attemptsTbody) return;
+
+      const tests = ADMIN_DATA.interactiveTests || [];
+      if (!tests.length) {
+        testsListEl.innerHTML = `<p style="font-size:13px;color:var(--muted);">لا توجد اختبارات تفاعلية منشورة حالياً.</p>`;
+      } else {
+        testsListEl.innerHTML = tests.map((t, idx) => {
+          const rCount = (t.reading && t.reading.questions ? t.reading.questions.length : 0);
+          const lCount = (t.listening && t.listening.questions ? t.listening.questions.length : 0);
+          const hasW = Boolean(t.writing && t.writing.prompt);
+          const scopeLabel = (t.assignedCodes && t.assignedCodes.length)
+            ? `مخصص لـ: ${t.assignedCodes.join(', ')}`
+            : 'متاح لجميع الطلاب المسجلين';
+          return `
+            <div style="padding:14px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div>
+                <span class="badge badge-sky">${t.course}</span>
+                <b style="margin-right:6px;color:var(--primary);">${t.title}</b>
+                <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+                  ⏱ ${t.durationMinutes} دقيقة | Reading: ${rCount} أسئلة | Listening: ${lCount} أسئلة | Writing: ${hasW ? 'مفعّل' : 'غير مفعّل'}
+                </div>
+                <div style="font-size:11px;color:var(--union-blue);margin-top:2px;">🎯 ${scopeLabel}</div>
+              </div>
+              <button type="button" class="btn btn-sm" onclick="deleteInteractiveTest(${idx})">🗑️ حذف الاختبار</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const attempts = ADMIN_DATA.interactiveAttempts || [];
+      if (!attempts.length) {
+        attemptsTbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد محاولات طلاب مسجلة بعد.</td></tr>`;
+        return;
+      }
+
+      attemptsTbody.innerHTML = attempts.map((att, aIdx) => {
+        let statusBadge = `<span class="badge badge-warn">⏳ قيد التقديم</span>`;
+        if (att.status === 'submitted') {
+          statusBadge = `<span class="badge badge-pass">✅ تم التسليم</span>`;
+        } else if (att.status === 'locked') {
+          statusBadge = `<span class="badge badge-fail">🔒 مغلق تلقائياً (${att.lockReason || 'خروج من الصفحة'})</span>`;
+        }
+
+        const retakeTag = att.retakeRequested
+          ? `<div style="margin-top:4px;"><span class="badge badge-warn">📩 الطالب يطلب الإعادة</span></div>`
+          : '';
+
+        const hasWritingGrade = att.writingScore !== undefined && att.writingScore !== null;
+        const scoreHtml = `
+          <div>Reading: <b>${att.readingScore ?? 0}%</b></div>
+          <div>Listening: <b>${att.listeningScore ?? 0}%</b></div>
+          <div>Writing: <b>${hasWritingGrade ? att.writingScore + '%' : '⏳ بانتظار التقييم'}</b></div>
+        `;
+
+        const writingBtn = att.writingAnswer
+          ? `<button type="button" class="btn btn-sm ${hasWritingGrade ? 'btn-success' : 'btn-sky'}" onclick="openViewWritingModal(${aIdx})">✍️ ${hasWritingGrade ? 'تعديل تقييم Writing' : 'قراءة وتقييم Writing'} (${att.writingWordCount || 0} كلمة)</button>`
+          : `<span style="font-size:12px;color:var(--muted);">—</span>`;
+
+        return `
+          <tr>
+            <td><b>${att.studentName || '-'}</b><div style="font-size:11px;color:var(--muted);direction:ltr;">${att.studentCode || ''}</div></td>
+            <td><b>${att.testTitle || att.testId}</b></td>
+            <td>${statusBadge}${retakeTag}</td>
+            <td>${scoreHtml}</td>
+            <td>${writingBtn}</td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${(att.status === 'locked' || att.status === 'submitted' || att.retakeRequested)
+                ? `<button type="button" class="btn btn-sm btn-success" onclick="approveInteractiveRetake(${aIdx})">🔓 الموافقة على الإعادة</button>`
+                : ''}
+              <button type="button" class="btn btn-sm" style="background:#475569;" onclick="deleteInteractiveAttempt(${aIdx})">🗑️</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openViewWritingModal(aIdx) {
+      const att = ADMIN_DATA.interactiveAttempts[aIdx];
+      if (!att) return;
+      document.getElementById('gradeAttemptIdx').value = aIdx;
+      document.getElementById('viewWritingMeta').textContent =
+        `الطالب: ${att.studentName} (${att.studentCode}) | الاختبار: ${att.testTitle} | عدد الكلمات: ${att.writingWordCount || 0}`;
+      document.getElementById('viewWritingContent').textContent = att.writingAnswer || "(لا يوجد نص)";
+      document.getElementById('gradeWritingScore').value = att.writingScore ?? "";
+      document.getElementById('gradeSpeakingScore').value = att.speakingScore ?? 0;
+      document.getElementById('gradeGrammarScore').value = att.grammarScore ?? 0;
+      document.getElementById('gradeWritingFeedback').value = att.writingFeedback || "";
+      document.getElementById('viewWritingModal').classList.add('open');
+    }
+
+    async function saveWritingGradeAndSync(e) {
+      e.preventDefault();
+      const aIdx = Number(document.getElementById('gradeAttemptIdx').value);
+      const att = ADMIN_DATA.interactiveAttempts[aIdx];
+      if (!att) return;
+
+      const writingScore = Number(document.getElementById('gradeWritingScore').value) || 0;
+      const speakingScore = Number(document.getElementById('gradeSpeakingScore').value) || 0;
+      const grammarScore = Number(document.getElementById('gradeGrammarScore').value) || 0;
+      const writingFeedback = document.getElementById('gradeWritingFeedback').value.trim();
+      const shouldSyncGrades = document.getElementById('syncToStudentGradesCheck').checked;
+
+      const fbUrl = getFirebaseUrl();
+      if (fbUrl && att._fbKey) {
+        await fetch(`${fbUrl}/interactive_attempts/${att._fbKey}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            writingScore,
+            speakingScore,
+            grammarScore,
+            writingFeedback,
+            gradedAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          })
+        });
+      } else {
+        att.writingScore = writingScore;
+        att.speakingScore = speakingScore;
+        att.grammarScore = grammarScore;
+        att.writingFeedback = writingFeedback;
+      }
+
+      if (shouldSyncGrades) {
+        const st = (ADMIN_DATA.students || []).find(
+          s => (s.code || "").toUpperCase() === (att.studentCode || "").toUpperCase()
+        );
+        if (st) {
+          const enrs = ensureStudentEnrollments(st);
+          const linkedTest = (ADMIN_DATA.interactiveTests || []).find(t => t.id === att.testId);
+          const targetEnr = (linkedTest && enrs.find(en => en.course === linkedTest.course)) || enrs[0];
+          const today = new Date().toISOString().split('T')[0];
+
+          const existingIdx = (targetEnr.tests || []).findIndex(t => t.interactiveAttemptId === (att._fbKey || att.testId));
+          const gradeRecord = {
+            interactiveAttemptId: att._fbKey || att.testId,
+            title: att.testTitle || "Interactive Test",
+            reading: Number(att.readingScore) || 0,
+            writing: writingScore,
+            listening: Number(att.listeningScore) || 0,
+            speaking: speakingScore,
+            grammar: grammarScore,
+            date: today,
+            note: writingFeedback
+          };
+
+          if (existingIdx >= 0) {
+            targetEnr.tests[existingIdx] = gradeRecord;
+          } else {
+            targetEnr.tests.push(gradeRecord);
+          }
+          syncLegacyTopLevelFromFirstEnrollment(st);
+          saveData();
+        }
+      }
+
+      document.getElementById('viewWritingModal').classList.remove('open');
+      if (fbUrl) await pullFromFirebase(false);
+      else {
+        renderInteractiveTestsUI();
+        renderStudentsTable();
+      }
+    }
+
+    async function approveInteractiveRetake(aIdx) {
+      const att = ADMIN_DATA.interactiveAttempts[aIdx];
+      if (!att) return;
+      openConfirmModal(
+        "🔓 الموافقة على إعادة الاختبار",
+        `هل تريد فتح القفل والسماح للطالب "${att.studentName}" (${att.studentCode}) بإعادة تقديم اختبار "${att.testTitle}"؟`,
+        "نعم، فتح الاختبار للطالب",
+        async () => {
+          const fbUrl = getFirebaseUrl();
+          if (fbUrl && att._fbKey) {
+            await fetch(`${fbUrl}/interactive_attempts/${att._fbKey}.json`, { method: "DELETE" });
+            await pullFromFirebase(false);
+          } else {
+            ADMIN_DATA.interactiveAttempts.splice(aIdx, 1);
+            saveData();
+            renderInteractiveTestsUI();
+          }
+        }
+      );
+    }
+
+    function deleteInteractiveAttempt(aIdx) {
+      const att = ADMIN_DATA.interactiveAttempts[aIdx];
+      if (!att) return;
+      openConfirmModal(
+        "⚠️ حذف سجل المحاولة",
+        `هل تريد حذف سجل محاولة الطالب "${att.studentName}" نهائياً؟`,
+        "نعم، حذف",
+        async () => {
+          const fbUrl = getFirebaseUrl();
+          if (fbUrl && att._fbKey) {
+            await fetch(`${fbUrl}/interactive_attempts/${att._fbKey}.json`, { method: "DELETE" });
+            await pullFromFirebase(false);
+          } else {
+            ADMIN_DATA.interactiveAttempts.splice(aIdx, 1);
+            saveData();
+            renderInteractiveTestsUI();
+          }
+        }
+      );
+    }
+
+    function deleteInteractiveTest(idx) {
+      const t = ADMIN_DATA.interactiveTests[idx];
+      if (!t) return;
+      openConfirmModal(
+        "⚠️ حذف الاختبار التفاعلي",
+        `هل أنت متأكد من حذف الاختبار "${t.title}"؟`,
+        "نعم، حذف",
+        () => {
+          ADMIN_DATA.interactiveTests.splice(idx, 1);
+          saveData();
+          renderInteractiveTestsUI();
+        }
+      );
     }
 
     function formatPasswordsSnippet() {
@@ -2188,6 +2686,8 @@
       document.getElementById('editStCourse').innerHTML = options;
       const addEnrSel = document.getElementById('addEnrCourse');
       if (addEnrSel) addEnrSel.innerHTML = options;
+      const itCourseSel = document.getElementById('itCourse');
+      if (itCourseSel) itCourseSel.innerHTML = options;
     }
 
     function populateFinanceStudentSelect() {
@@ -2224,9 +2724,6 @@
       }).join('');
     }
 
-    /* =========================================================
-       [STUDENTS CRUD (MULTI-COURSE ENROLLMENTS + MODAL TABS)]
-    ========================================================== */
     async function addNewStudent(e) {
       e.preventDefault();
       const today = new Date().toISOString().split('T')[0];
@@ -2606,6 +3103,7 @@
       const st = ADMIN_DATA.students[stIdx];
       const enr = ensureStudentEnrollments(st)[enrIdx];
       enr.tests[tIdx] = {
+        ...enr.tests[tIdx],
         title: document.getElementById('editTestTitle').value.trim(),
         date: document.getElementById('editTestDate').value,
         reading: Number(document.getElementById('editTestR').value),
@@ -2743,9 +3241,6 @@
       );
     }
 
-    /* =========================================================
-       [FINANCE CRUD & AUDIT LOGS (RBAC GUARDED)]
-    ========================================================== */
     function addQuickPayment(e) {
       e.preventDefault();
       if (!canManageFinance()) {
@@ -2952,9 +3447,6 @@
       a.click();
     }
 
-    /* =========================================================
-       [COURSES CRUD]
-    ========================================================== */
     function addNewCourse(e) {
       e.preventDefault();
       const course = {
@@ -3044,9 +3536,6 @@
       );
     }
 
-    /* =========================================================
-       [AVAILABILITY SCHEDULING & DAILY LIMITS]
-    ========================================================== */
     function renderAvailabilityUI() {
       const avail = ADMIN_DATA.availability || DEFAULT_AVAILABILITY;
       const limitEl = document.getElementById('dailyLimitInput');
@@ -3154,9 +3643,6 @@
       renderCustomOverridesList();
     }
 
-    /* =========================================================
-       [BOOKINGS: DAILY LIMIT, APPROVAL WORKFLOW & CANCELLATION]
-    ========================================================== */
     function countActiveBookingsForDate(dateStr) {
       return (ADMIN_DATA.bookings || []).filter(b => {
         const st = b.status || 'pending';
@@ -3345,9 +3831,6 @@
       );
     }
 
-    /* =========================================================
-       [STUDENT REQUESTS MANAGEMENT]
-    ========================================================== */
     function updatePendingRequestsBadge() {
       const badge = document.getElementById('pendingRequestsBadge');
       if (!badge) return;
@@ -3535,9 +4018,6 @@
       );
     }
 
-    /* =========================================================
-       [SYNC & EXPORT]
-    ========================================================== */
     async function saveSyncUrl() {
       ADMIN_DATA.syncUrl = document.getElementById('syncUrlInput').value.trim().replace(/\/+$/, "");
       saveData();
@@ -3664,11 +4144,13 @@
           courses: ADMIN_DATA.courses,
           students: ADMIN_DATA.students,
           testimonials: ADMIN_DATA.testimonials || [],
+          interactiveTests: ADMIN_DATA.interactiveTests || [],
           auditLogs: ADMIN_DATA.auditLogs || []
         },
         availability: ADMIN_DATA.availability,
         bookings: ADMIN_DATA.bookings || [],
-        studentRequests: ADMIN_DATA.studentRequests || []
+        studentRequests: ADMIN_DATA.studentRequests || [],
+        interactiveAttempts: ADMIN_DATA.interactiveAttempts || []
       };
       const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: "application/json;charset=utf-8;" });
       const url = URL.createObjectURL(blob);

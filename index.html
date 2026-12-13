@@ -353,9 +353,10 @@
     th, td { padding: 12px; text-align: right; border-bottom: 1px solid var(--border); font-size: 14px; }
     th { background: #eef2f8; color: var(--primary); font-weight: 800; }
 
-    .badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    .badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; display: inline-block; }
     .badge-pass { background: #dcfce7; color: var(--success); }
     .badge-fail { background: var(--accent-soft); color: var(--danger); }
+    .badge-warn { background: #fef3c7; color: #92400e; }
 
     .alert {
       padding: 14px 18px;
@@ -387,6 +388,60 @@
       width: 100%;
       padding: 24px;
     }
+
+    /* FULLSCREEN LOCKED EXAM WINDOW */
+    .exam-lockdown-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #f4f6fa;
+      z-index: 2500;
+      overflow-y: auto;
+      padding: 0;
+      user-select: none;
+    }
+    .exam-lockdown-overlay.open { display: block; }
+    .exam-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 24px;
+      border-bottom: 3px solid var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .exam-timer-pill {
+      background: var(--accent);
+      color: #fff;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-family: 'Inter', monospace;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .exam-body-container {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 0 18px 40px;
+    }
+    .exam-option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: #fff;
+      font-weight: 600;
+    }
+    .exam-option-label:hover { border-color: var(--sky); background: #f8fafc; }
 
     #certificate-print { display: none; }
     @media print {
@@ -630,6 +685,16 @@
         <!-- STUDENT HUB TRANSITION SCREEN -->
         <div id="studentHubView">
           <div class="main-grid">
+            <div class="action-card" onclick="openStudentSection('interactivetests')">
+              <div>
+                <div class="action-icon">🖥️</div>
+                <h3>الاختبارات التفاعلية</h3>
+                <p>تقديم اختبارات القراءة والاستماع والكتابة التفاعلية الخاصة بالمشتركين.</p>
+                <div id="hubBadgeInteractiveTests" class="hub-pill">0 اختبارات متاحة</div>
+              </div>
+              <span class="action-btn">دخول الاختبارات</span>
+            </div>
+
             <div class="action-card" onclick="openStudentSection('grades')">
               <div>
                 <div class="action-icon">📊</div>
@@ -667,6 +732,22 @@
           <div class="breadcrumb-bar">
             <span id="studentBreadcrumb">حسابي ← الكورس ← القسم</span>
             <button type="button" class="btn btn-sm btn-primary-navy" onclick="showStudentHub()">← العودة لقائمة حسابي</button>
+          </div>
+
+          <!-- SUB: INTERACTIVE TESTS -->
+          <div id="stSub-interactivetests" class="st-subpanel" style="display: none;">
+            <div class="card card-brand-top">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+                <div>
+                  <h3 style="font-size: 18px; color: var(--primary);">🖥️ الاختبارات التفاعلية (Reading • Listening • Writing)</h3>
+                  <p style="font-size: 13px; color: var(--muted);">
+                    تنبيه أمني هام: عند بدء الاختبار، يُمنع الخروج من النافذة أو تبديل التبويب. أي خروج يؤدي لإغلاق الاختبار فوراً ولا يمكنك إكماله إلا بموافقة الإدارة.
+                  </p>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary-navy" onclick="syncFromCloud()">🔄 تحديث القائمة</button>
+              </div>
+              <div id="studentInteractiveTestsList" style="display: flex; flex-direction: column; gap: 12px;"></div>
+            </div>
           </div>
 
           <!-- SUB: GRADES -->
@@ -747,6 +828,54 @@
     </section>
   </main>
 
+  <!-- FULLSCREEN ANTI-CHEAT EXAM OVERLAY -->
+  <div id="examLockdownOverlay" class="exam-lockdown-overlay" oncontextmenu="return false;">
+    <div class="exam-topbar">
+      <div>
+        <h3 id="examActiveTitle" style="font-size: 17px; font-weight: 800;">Interactive Exam</h3>
+        <span style="font-size: 12px; color: #fca5a5; font-weight: 700;">🔒 وضع المراقبة مفعّل — مغادرة النافذة تغلق الاختبار فوراً</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span id="examTimerDisplay" class="exam-timer-pill">45:00</span>
+        <button type="button" class="btn btn-sm" style="background: var(--success);" onclick="submitActiveInteractiveExam(false)">✅ إنهاء وتسليم الاختبار</button>
+      </div>
+    </div>
+
+    <div class="exam-body-container">
+      <!-- READING SECTION -->
+      <div id="examReadingSection" class="card card-brand-top" style="display: none;">
+        <h3 style="color: var(--primary); margin-bottom: 10px;">📖 Section 1: Reading Comprehension</h3>
+        <div id="examReadingPassage" dir="ltr" style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 18px; white-space: pre-wrap; font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.75;"></div>
+        <div id="examReadingQuestions" dir="ltr"></div>
+      </div>
+
+      <!-- LISTENING SECTION -->
+      <div id="examListeningSection" class="card card-brand-top" style="display: none; border-top-color: var(--sky);">
+        <h3 style="color: var(--primary); margin-bottom: 10px;">🎧 Section 2: Listening Comprehension</h3>
+        <div style="background: #eef2f8; border-radius: 12px; padding: 14px; margin-bottom: 16px;">
+          <div id="examListeningPlayInfo" style="font-size: 13px; font-weight: 800; color: var(--union-blue); margin-bottom: 8px;"></div>
+          <audio id="examListeningAudio" controls controlsList="nodownload" style="width: 100%;"></audio>
+        </div>
+        <div id="examListeningQuestions" dir="ltr"></div>
+      </div>
+
+      <!-- WRITING SECTION -->
+      <div id="examWritingSection" class="card card-brand-top" style="display: none;">
+        <h3 style="color: var(--primary); margin-bottom: 10px;">✍️ Section 3: Academic / General Writing</h3>
+        <div id="examWritingPrompt" dir="ltr" style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600;"></div>
+        <textarea id="examWritingTextarea" rows="10" dir="ltr" spellcheck="false" oninput="updateExamWordCount()" placeholder="Write your response here..." style="font-family: 'Inter', sans-serif; line-height: 1.7;"></textarea>
+        <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; font-weight: 700;">
+          <span id="examWritingMinLabel" style="color: var(--muted);">Target: 150 words</span>
+          <span id="examWritingWordCounter" style="color: var(--union-blue);">Words: 0</span>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 20px;">
+        <button type="button" class="btn" style="background: var(--success); padding: 14px 32px; font-size: 16px;" onclick="submitActiveInteractiveExam(false)">📤 تسليم الإجابات النهائية</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: STUDENT QUICK REQUEST -->
   <div id="studentRequestModal" class="modal-backdrop">
     <div class="modal-card">
@@ -784,11 +913,11 @@
   <!-- MODAL: CONFIRM CANCELLATION -->
   <div id="studentConfirmModal" class="modal-backdrop">
     <div class="modal-card">
-      <h3 style="color: var(--danger); margin-bottom: 10px;">🚫 تأكيد إلغاء الموعد</h3>
+      <h3 style="color: var(--danger); margin-bottom: 10px;">🚫 تأكيد الإجراء</h3>
       <p id="studentConfirmMsg" style="font-size: 14px; color: var(--text); margin-bottom: 18px;"></p>
       <div style="display: flex; gap: 10px; justify-content: flex-end;">
         <button type="button" class="btn btn-primary-navy btn-sm" onclick="closeStudentConfirmModal()">تراجع</button>
-        <button type="button" class="btn btn-sm" id="studentConfirmProceedBtn">نعم، إلغاء الموعد</button>
+        <button type="button" class="btn btn-sm" id="studentConfirmProceedBtn">نعم، متابعة</button>
       </div>
     </div>
   </div>
@@ -811,7 +940,7 @@
   </footer>
 
   <!-- =========================================================
-       [JS: CRYPTO LOGIN, MULTI-COURSE HUB, DYNAMIC AVAILABILITY]
+       [JS: CRYPTO LOGIN, MULTI-COURSE HUB, ANTI-CHEAT EXAM ENGINE]
   ========================================================== -->
   <script>
     const CONFIG = {
@@ -822,6 +951,7 @@
     };
 
     const SUB_TITLES_AR = {
+      interactivetests: "الاختبارات التفاعلية",
       grades: "العلامات والشهادة",
       homework: "الواجبات وملاحظات الحصص",
       payments: "الأقساط والدفعات المالية",
@@ -876,12 +1006,23 @@
         customDates: {}
       },
       bookings: [],
-      studentRequests: []
+      studentRequests: [],
+      interactiveTests: [],
+      interactiveAttempts: []
     };
 
     let currentStudent = null;
     let currentEnrollmentIdx = 0;
     let currentStudentSubSection = null;
+
+    let ACTIVE_EXAM = {
+      running: false,
+      test: null,
+      attemptFbKey: null,
+      timerInterval: null,
+      secondsLeft: 0,
+      audioPlaysUsed: 0
+    };
 
     /* =========================================================
        [CRYPTO: PBKDF2-SHA256 + SALT VERIFICATION]
@@ -897,6 +1038,7 @@
       }
       return bytes;
     }
+
     async function verifyStudentPassword(plainText, student) {
       if (!student) return false;
       if (student.passSalt && student.passHash) {
@@ -1002,11 +1144,12 @@
       const baseUrl = getBaseUrl();
       if (!baseUrl) return;
       try {
-        const [portalRes, availRes, bkRes, reqRes] = await Promise.all([
+        const [portalRes, availRes, bkRes, reqRes, attRes] = await Promise.all([
           fetch(`${baseUrl}/portal.json`),
           fetch(`${baseUrl}/availability.json`),
           fetch(`${baseUrl}/bookings.json`),
-          fetch(`${baseUrl}/student_requests.json`)
+          fetch(`${baseUrl}/student_requests.json`),
+          fetch(`${baseUrl}/interactive_attempts.json`)
         ]);
 
         const cloudData = await portalRes.json();
@@ -1016,6 +1159,9 @@
           }
           if (Array.isArray(cloudData.students) && cloudData.students.length) {
             PORTAL_DATA.students = cloudData.students;
+          }
+          if (Array.isArray(cloudData.interactiveTests)) {
+            PORTAL_DATA.interactiveTests = cloudData.interactiveTests;
           }
           renderCourses();
           if (currentStudent) {
@@ -1050,7 +1196,18 @@
         }
         reqArr.reverse();
         PORTAL_DATA.studentRequests = reqArr;
+
+        const attObj = await attRes.json();
+        const attArr = [];
+        if (attObj && typeof attObj === "object") {
+          Object.entries(attObj).forEach(([fbKey, val]) => {
+            if (val) attArr.push({ ...val, _fbKey: fbKey });
+          });
+        }
+        PORTAL_DATA.interactiveAttempts = attArr;
+
         if (currentStudent) {
+          renderStudentInteractiveTestsList();
           renderStudentRequestsList();
           updateHubBadges();
         }
@@ -1277,6 +1434,353 @@
     }
 
     /* =========================================================
+       [INTERACTIVE MULTI-SKILL EXAM & ANTI-CHEATING LOCKDOWN]
+    ========================================================== */
+    function getAvailableInteractiveTestsForStudent() {
+      if (!currentStudent) return [];
+      const stCode = (currentStudent.code || "").toUpperCase();
+      return (PORTAL_DATA.interactiveTests || []).filter(t => {
+        if (!Array.isArray(t.assignedCodes) || t.assignedCodes.length === 0) return true;
+        return t.assignedCodes.map(c => c.toUpperCase()).includes(stCode);
+      });
+    }
+
+    function getStudentAttemptForTest(testId) {
+      if (!currentStudent) return null;
+      const stCode = (currentStudent.code || "").toUpperCase();
+      return (PORTAL_DATA.interactiveAttempts || []).find(
+        a => (a.studentCode || "").toUpperCase() === stCode && a.testId === testId
+      ) || null;
+    }
+
+    function renderStudentInteractiveTestsList() {
+      const container = document.getElementById('studentInteractiveTestsList');
+      if (!container || !currentStudent) return;
+      const tests = getAvailableInteractiveTestsForStudent();
+      if (!tests.length) {
+        container.innerHTML = `<div style="font-size:14px;color:var(--muted);text-align:center;padding:16px;">لا توجد اختبارات تفاعلية متاحة لحسابك حالياً.</div>`;
+        return;
+      }
+
+      container.innerHTML = tests.map((t, idx) => {
+        const att = getStudentAttemptForTest(t.id);
+        const rCount = (t.reading && t.reading.questions ? t.reading.questions.length : 0);
+        const lCount = (t.listening && t.listening.questions ? t.listening.questions.length : 0);
+        const hasW = Boolean(t.writing && t.writing.prompt);
+
+        let actionHtml = `<button type="button" class="btn btn-sm" onclick="confirmStartInteractiveExam(${idx})">🚀 بدء الاختبار الآن</button>`;
+        let statusHtml = `<span class="badge badge-pass">متاح للتقديم</span>`;
+
+        if (att) {
+          if (att.status === 'locked') {
+            statusHtml = `<span class="badge badge-fail">🔒 مغلق بسبب الخروج من النافذة</span>`;
+            actionHtml = att.retakeRequested
+              ? `<span style="font-size:12px;color:var(--union-blue);font-weight:700;">⏳ تم إرسال طلب إعادة الفتح للإدارة</span>`
+              : `<button type="button" class="btn btn-sm btn-primary-navy" onclick="requestInteractiveRetake('${att._fbKey}')">📩 طلب موافقة الإدارة لإعادة الاختبار</button>`;
+          } else if (att.status === 'submitted') {
+            const hasWritingGrade = att.writingScore !== undefined && att.writingScore !== null;
+            statusHtml = hasWritingGrade
+              ? `<span class="badge badge-pass">✅ تم التقييم (R: ${att.readingScore ?? 0}% | L: ${att.listeningScore ?? 0}% | W: ${att.writingScore}%)</span>`
+              : `<span class="badge badge-pass">✅ تم التسليم (R: ${att.readingScore ?? 0}% | L: ${att.listeningScore ?? 0}%)</span>`;
+            actionHtml = hasWritingGrade
+              ? `<span style="font-size:12px;color:var(--union-blue);font-weight:700;">${att.writingFeedback ? '💬 ' + att.writingFeedback : 'تم ترحيل العلامات لسجلك'}</span>`
+              : `<span style="font-size:12px;color:var(--muted);">بانتظار تقييم الكتابة من الأستاذ</span>`;
+          } else if (att.status === 'in_progress') {
+            statusHtml = `<span class="badge badge-fail">🔒 جلسة سابقة غير مكتملة (مغلقة)</span>`;
+            actionHtml = att.retakeRequested
+              ? `<span style="font-size:12px;color:var(--union-blue);font-weight:700;">⏳ تم إرسال طلب إعادة الفتح للإدارة</span>`
+              : `<button type="button" class="btn btn-sm btn-primary-navy" onclick="requestInteractiveRetake('${att._fbKey}')">📩 طلب موافقة الإدارة لإعادة الاختبار</button>`;
+          }
+        }
+
+        return `
+          <div style="border:1px solid var(--border);border-radius:12px;padding:16px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div>
+              <div style="margin-bottom:4px;">${statusHtml} <span style="font-size:12px;color:var(--union-blue);font-weight:700;margin-right:6px;">${t.course}</span></div>
+              <h4 style="font-size:17px;color:var(--primary);">${t.title}</h4>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+                ⏱ المدة: ${t.durationMinutes} دقيقة | Reading: ${rCount} أسئلة | Listening: ${lCount} أسئلة | Writing: ${hasW ? 'مطلوب' : 'لا يوجد'}
+              </div>
+            </div>
+            <div>${actionHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function confirmStartInteractiveExam(testIdx) {
+      const tests = getAvailableInteractiveTestsForStudent();
+      const t = tests[testIdx];
+      if (!t) return;
+      document.getElementById('studentConfirmMsg').textContent =
+        `هل أنت مستعد لبدء اختبار "${t.title}" (${t.durationMinutes} دقيقة)؟ بمجرد البدء يُمنع تبديل التبويب أو الخروج من نافذة الاختبار، وأي خروج سيقفل الاختبار تلقائياً ولن يُفتح إلا بموافقة الإدارة.`;
+      const btn = document.getElementById('studentConfirmProceedBtn');
+      btn.textContent = "نعم، ابدأ الاختبار";
+      btn.onclick = async () => {
+        closeStudentConfirmModal();
+        await startInteractiveExam(t);
+      };
+      document.getElementById('studentConfirmModal').classList.add('open');
+    }
+
+    async function startInteractiveExam(t) {
+      const baseUrl = getBaseUrl();
+      let attemptFbKey = null;
+
+      if (baseUrl) {
+        try {
+          const res = await fetch(`${baseUrl}/interactive_attempts.json`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              testId: t.id,
+              testTitle: t.title,
+              studentCode: currentStudent.code,
+              studentName: currentStudent.name,
+              status: "in_progress",
+              startedAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString()
+            })
+          });
+          const data = await res.json();
+          if (data && data.name) attemptFbKey = data.name;
+        } catch (err) {
+          console.error("Failed to create attempt record:", err);
+        }
+      }
+
+      ACTIVE_EXAM = {
+        running: true,
+        test: t,
+        attemptFbKey,
+        timerInterval: null,
+        secondsLeft: (Number(t.durationMinutes) || 45) * 60,
+        audioPlaysUsed: 0
+      };
+
+      document.getElementById('examActiveTitle').textContent = `${t.title} — ${currentStudent.name}`;
+
+      // Render Reading
+      const rSec = document.getElementById('examReadingSection');
+      const rPassage = (t.reading && t.reading.passage) || "";
+      const rQuestions = (t.reading && t.reading.questions) || [];
+      if (rPassage || rQuestions.length) {
+        rSec.style.display = 'block';
+        document.getElementById('examReadingPassage').style.display = rPassage ? 'block' : 'none';
+        document.getElementById('examReadingPassage').textContent = rPassage;
+        document.getElementById('examReadingQuestions').innerHTML = renderExamMcqList('reading', rQuestions);
+      } else {
+        rSec.style.display = 'none';
+      }
+
+      // Render Listening
+      const lSec = document.getElementById('examListeningSection');
+      const lUrl = (t.listening && t.listening.audioUrl) || "";
+      const lQuestions = (t.listening && t.listening.questions) || [];
+      const maxPlays = Number((t.listening && t.listening.maxPlays) || 2);
+      if (lUrl || lQuestions.length) {
+        lSec.style.display = 'block';
+        const audioEl = document.getElementById('examListeningAudio');
+        const infoEl = document.getElementById('examListeningPlayInfo');
+        audioEl.src = lUrl;
+        audioEl.controls = true;
+        infoEl.textContent = `عدد مرات التشغيل المتاحة: ${maxPlays} (المستخدم: 0)`;
+        audioEl.onplay = () => {
+          ACTIVE_EXAM.audioPlaysUsed++;
+          infoEl.textContent = `عدد مرات التشغيل المتاحة: ${maxPlays} (المستخدم: ${ACTIVE_EXAM.audioPlaysUsed})`;
+        };
+        audioEl.onended = () => {
+          if (ACTIVE_EXAM.audioPlaysUsed >= maxPlays) {
+            audioEl.controls = false;
+            infoEl.textContent = `⛔ انتهى الحد المسموح للاستماع (${maxPlays} مرات).`;
+          }
+        };
+        document.getElementById('examListeningQuestions').innerHTML = renderExamMcqList('listening', lQuestions);
+      } else {
+        lSec.style.display = 'none';
+      }
+
+      // Render Writing
+      const wSec = document.getElementById('examWritingSection');
+      const wPrompt = (t.writing && t.writing.prompt) || "";
+      const wMin = Number((t.writing && t.writing.minWords) || 0);
+      if (wPrompt) {
+        wSec.style.display = 'block';
+        document.getElementById('examWritingPrompt').textContent = wPrompt;
+        document.getElementById('examWritingTextarea').value = "";
+        document.getElementById('examWritingMinLabel').textContent = `Target: ${wMin} words`;
+        document.getElementById('examWritingWordCounter').textContent = "Words: 0";
+      } else {
+        wSec.style.display = 'none';
+      }
+
+      document.getElementById('examLockdownOverlay').classList.add('open');
+
+      try {
+        if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch (e) {}
+
+      updateExamTimerDisplay();
+      ACTIVE_EXAM.timerInterval = setInterval(() => {
+        ACTIVE_EXAM.secondsLeft--;
+        updateExamTimerDisplay();
+        if (ACTIVE_EXAM.secondsLeft <= 0) {
+          submitActiveInteractiveExam(true);
+        }
+      }, 1000);
+    }
+
+    function renderExamMcqList(prefix, questions) {
+      return questions.map((q, qIdx) => `
+        <div style="border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;background:#fff;">
+          <div style="font-weight:800;color:var(--primary);margin-bottom:10px;">${qIdx + 1}. ${q.prompt}</div>
+          ${(q.options || []).map((opt, oIdx) => `
+            <label class="exam-option-label">
+              <input type="radio" name="exam_${prefix}_q${qIdx}" value="${oIdx}" style="width:auto;">
+              <span>${String.fromCharCode(65 + oIdx)}. ${opt}</span>
+            </label>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    function updateExamWordCount() {
+      const txt = (document.getElementById('examWritingTextarea').value || "").trim();
+      const count = txt ? txt.split(/\s+/).length : 0;
+      document.getElementById('examWritingWordCounter').textContent = `Words: ${count}`;
+    }
+
+    function updateExamTimerDisplay() {
+      const s = Math.max(0, ACTIVE_EXAM.secondsLeft);
+      const mins = String(Math.floor(s / 60)).padStart(2, '0');
+      const secs = String(s % 60).padStart(2, '0');
+      document.getElementById('examTimerDisplay').textContent = `${mins}:${secs}`;
+    }
+
+    function calculateMcqScore(prefix, questions) {
+      if (!questions || !questions.length) return 0;
+      let correct = 0;
+      questions.forEach((q, qIdx) => {
+        const checked = document.querySelector(`input[name="exam_${prefix}_q${qIdx}"]:checked`);
+        if (checked && Number(checked.value) === Number(q.correctIdx)) {
+          correct++;
+        }
+      });
+      return Math.round((correct / questions.length) * 100);
+    }
+
+    async function lockExamDueToCheating(reason) {
+      if (!ACTIVE_EXAM.running) return;
+      ACTIVE_EXAM.running = false;
+      if (ACTIVE_EXAM.timerInterval) clearInterval(ACTIVE_EXAM.timerInterval);
+
+      const audioEl = document.getElementById('examListeningAudio');
+      if (audioEl) audioEl.pause();
+
+      document.getElementById('examLockdownOverlay').classList.remove('open');
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        }
+      } catch (e) {}
+
+      const baseUrl = getBaseUrl();
+      if (baseUrl && ACTIVE_EXAM.attemptFbKey) {
+        await fetch(`${baseUrl}/interactive_attempts/${ACTIVE_EXAM.attemptFbKey}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            status: "locked",
+            lockReason: reason,
+            updatedAt: new Date().toISOString()
+          })
+        });
+      }
+
+      alert(`⛔ تم إغلاق الاختبار تلقائياً وحذف الجلسة بسبب: ${reason}.\nلا يمكنك إكمال أو إعادة الاختبار إلا بعد موافقة الإدارة.`);
+      await syncFromCloud();
+    }
+
+    async function submitActiveInteractiveExam(isAutoTimeout = false) {
+      if (!ACTIVE_EXAM.running) return;
+      const t = ACTIVE_EXAM.test;
+      ACTIVE_EXAM.running = false;
+      if (ACTIVE_EXAM.timerInterval) clearInterval(ACTIVE_EXAM.timerInterval);
+
+      const audioEl = document.getElementById('examListeningAudio');
+      if (audioEl) audioEl.pause();
+
+      const readingScore = calculateMcqScore('reading', (t.reading && t.reading.questions) || []);
+      const listeningScore = calculateMcqScore('listening', (t.listening && t.listening.questions) || []);
+      const writingAnswer = (document.getElementById('examWritingTextarea').value || "").trim();
+      const writingWordCount = writingAnswer ? writingAnswer.split(/\s+/).length : 0;
+
+      document.getElementById('examLockdownOverlay').classList.remove('open');
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        }
+      } catch (e) {}
+
+      const baseUrl = getBaseUrl();
+      if (baseUrl && ACTIVE_EXAM.attemptFbKey) {
+        await fetch(`${baseUrl}/interactive_attempts/${ACTIVE_EXAM.attemptFbKey}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            status: "submitted",
+            readingScore,
+            listeningScore,
+            writingAnswer,
+            writingWordCount,
+            submittedAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          })
+        });
+      }
+
+      alert(isAutoTimeout
+        ? `⏰ انتهى الوقت المحدد وتم تسليم إجاباتك تلقائياً!\nReading: ${readingScore}% | Listening: ${listeningScore}%`
+        : `✅ تم تسليم إجاباتك بنجاح!\nReading: ${readingScore}% | Listening: ${listeningScore}%`
+      );
+      await syncFromCloud();
+    }
+
+    async function requestInteractiveRetake(attemptFbKey) {
+      const baseUrl = getBaseUrl();
+      if (!baseUrl || !attemptFbKey) return;
+      await fetch(`${baseUrl}/interactive_attempts/${attemptFbKey}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          retakeRequested: true,
+          updatedAt: new Date().toISOString()
+        })
+      });
+      await syncFromCloud();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && ACTIVE_EXAM.running) {
+        lockExamDueToCheating("تبديل التبويب أو تصغير المتصفح");
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      if (ACTIVE_EXAM.running) {
+        lockExamDueToCheating("الخروج من نافذة الاختبار");
+      }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && ACTIVE_EXAM.running) {
+        lockExamDueToCheating("الخروج من وضع ملء الشاشة");
+      }
+    });
+
+    /* =========================================================
        [MULTI-COURSE ENROLLMENTS, HUB NAVIGATION & SESSION]
     ========================================================== */
     function getStudentEnrollments(st) {
@@ -1423,11 +1927,14 @@
       const pendingReqs = (PORTAL_DATA.studentRequests || []).filter(
         r => (r.studentCode || "").toUpperCase() === currentStudent.code.toUpperCase() && (r.status || 'pending') === 'pending'
       ).length;
+      const availItTests = getAvailableInteractiveTestsForStudent().length;
 
+      const itEl = document.getElementById('hubBadgeInteractiveTests');
       const gEl = document.getElementById('hubBadgeGrades');
       const hEl = document.getElementById('hubBadgeHomework');
       const pEl = document.getElementById('hubBadgePayments');
       const rEl = document.getElementById('hubBadgeRequests');
+      if (itEl) itEl.textContent = `${availItTests} اختبارات متاحة`;
       if (gEl) gEl.textContent = `المعدل: ${avg}% (${tests.length} اختبار)`;
       if (hEl) hEl.textContent = hwCount ? `${hwCount} واجب وملاحظة` : `لا توجد واجبات`;
       if (pEl) pEl.textContent = balance > 0 ? `المتبقي: $${balance}` : `مسدّد بالكامل ✅`;
@@ -1510,6 +2017,7 @@
         </tr>
       `).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">لا توجد دفعات مسجلة لهذا الكورس بعد.</td></tr>`;
 
+      renderStudentInteractiveTestsList();
       renderStudentRequestsList();
       updateHubBadges();
     }
