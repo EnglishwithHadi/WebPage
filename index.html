@@ -519,6 +519,11 @@
         </div>
       </div>
 
+      <!-- TESTIMONIALS SECTION -->
+      <div id="homeTestimonialsSection" style="margin-top: 36px; display: none;">
+        <h3 class="section-title" style="text-align: center;">⭐ آراء ونتائج طلابنا</h3>
+        <div id="homeTestimonialsGrid" class="courses-grid"></div>
+      </div>
     </section>
 
     <!-- COURSES PAGE -->
@@ -713,6 +718,16 @@
                 <div id="hubBadgeHomework" class="hub-pill">0 واجبات</div>
               </div>
               <span class="action-btn">فتح الواجبات</span>
+            </div>
+
+            <div class="action-card" onclick="openStudentSection('payments')">
+              <div>
+                <div class="action-icon">💳</div>
+                <h3>الأقساط والدفعات المالية</h3>
+                <p>عرض تفاصيل رسوم الكورس، الدفعات المسددة وتواريخها، والمبلغ المتبقي.</p>
+                <div id="hubBadgePayments" class="hub-pill">$0</div>
+              </div>
+              <span class="action-btn">فتح الدفعات</span>
             </div>
 
             <div class="action-card" onclick="openStudentSection('requests')">
@@ -964,34 +979,11 @@
         { tag: "طلاقة ومحادثة", title: "Speaking Club", desc: "جلسات تفاعلية مبنية على أطر التواصل الحديثة والمناظرات لكسر حاجز التردد وبناء الثقة.", duration: "مستمر", price: "اشتراك شهري" },
         { tag: "تأسيس وتطوير", title: "General English & Grammar", desc: "بناء القواعد والمفردات والاستماع بأسلوب عملي حديث بعيداً عن التلقين التقليدي.", duration: "حسب المستوى", price: "فردي / مجموعات" }
       ],
-      students: [
-        {
-          code: "EWH-2026-001",
-          passSalt: "47ca6813870440c42edcb2a0064e8b94",
-          passHash: "6741296bc1a59e71c16f5f1379df97b560f9be3c15a6acf2bcd2a1503b6a54f2",
-          name: "طارق العلي",
-          course: "IELTS Preparation",
-          grades: { reading: 78, writing: 72, listening: 85, speaking: 80, grammar: 75, date: "2026-12-01" },
-          totalFee: 180,
-          payments: [
-            { date: "2026-11-01", amount: 60, method: "شام كاش (Sham Cash)" },
-            { date: "2026-11-20", amount: 60, method: "نقداً (Cash)" }
-          ]
-        },
-        {
-          code: "EWH-2026-002",
-          passSalt: "006926c0599fdbebca554ebfbedc3af4",
-          passHash: "40721462203950c45af9db9aaad201245b5f175656b6e062314cc5e3ee0134af",
-          name: "حمزة صالح شمالي",
-          course: "IELTS Preparation",
-          grades: { reading: 82, writing: 76, listening: 88, speaking: 84, grammar: 79, date: "2026-12-05" },
-          totalFee: 180,
-          payments: [
-            { date: "2026-11-10", amount: 60, method: "شام كاش (Sham Cash)" },
-            { date: "2026-12-01", amount: 40, method: "نقداً (Cash)" }
-          ]
-        }
+      testimonials: [
+        { name: "سارة م.", achievement: "IELTS Band 7.5", quote: "التدريب الفردي والملاحظات الدقيقة على مهارتي الكتابة والمحادثة ساعدتني على رفع درجتي خلال شهرين." },
+        { name: "كريم ح.", achievement: "طلاقة ومحادثة", quote: "أسلوب عملي بعيد عن التلقين، أصبحت أتحدث بثقة في اجتماعات العمل." }
       ],
+      students: [],
       availability: {
         dailyLimit: 5,
         weekly: {
@@ -1021,8 +1013,26 @@
       attemptFbKey: null,
       timerInterval: null,
       secondsLeft: 0,
-      audioPlaysUsed: 0
+      audioPlaysUsed: 0,
+      audioPlayInProgress: false,
+      blurGraceTimeout: null
     };
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeUrl(url) {
+      if (!url) return "";
+      const trimmed = String(url).trim();
+      return /^https?:\/\//i.test(trimmed) ? escapeHtml(trimmed) : "";
+    }
 
     /* =========================================================
        [CRYPTO: PBKDF2-SHA256 + SALT VERIFICATION]
@@ -1087,21 +1097,42 @@
       container.innerHTML = courses.map(c => `
         <div class="course-card">
           <div>
-            <span class="course-tag">${c.tag}</span>
-            <h4>${c.title}</h4>
-            <p>${c.desc}</p>
+            <span class="course-tag">${escapeHtml(c.tag)}</span>
+            <h4>${escapeHtml(c.title)}</h4>
+            <p>${escapeHtml(c.desc)}</p>
           </div>
           <div class="course-meta">
-            <span>⏱ ${c.duration}</span>
-            <span>${c.price}</span>
+            <span>⏱ ${escapeHtml(c.duration)}</span>
+            <span>${escapeHtml(c.price)}</span>
           </div>
         </div>
       `).join('');
 
       const inqSelect = document.getElementById('inqCourse');
       if (inqSelect) {
-        inqSelect.innerHTML = courses.map(c => `<option value="${c.title}">${c.title}</option>`).join('');
+        inqSelect.innerHTML = courses.map(c => `<option value="${escapeHtml(c.title)}">${escapeHtml(c.title)}</option>`).join('');
       }
+    }
+
+    function renderTestimonials() {
+      const sec = document.getElementById('homeTestimonialsSection');
+      const grid = document.getElementById('homeTestimonialsGrid');
+      if (!sec || !grid) return;
+      const list = PORTAL_DATA.testimonials || [];
+      if (!list.length) {
+        sec.style.display = 'none';
+        return;
+      }
+      sec.style.display = 'block';
+      grid.innerHTML = list.map(t => `
+        <div class="course-card" style="border-top-color: var(--sky);">
+          <div>
+            <span class="course-tag">${escapeHtml(t.achievement)}</span>
+            <h4>${escapeHtml(t.name)}</h4>
+            <p style="font-style: italic;">"${escapeHtml(t.quote)}"</p>
+          </div>
+        </div>
+      `).join('');
     }
 
     async function lookupBookingStatus(e) {
@@ -1132,8 +1163,8 @@
       box.innerHTML = matches.slice().reverse().slice(0, 5).map(b => `
         <div style="border:1px solid var(--border); border-radius:10px; padding:10px 14px; margin-bottom:8px; background:#f8fafc; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <div>
-            <b>${b.name}</b> — ${b.date} (${b.slot})
-            <div style="font-size:12px; color:var(--muted);">${b.mode || ''} ${b.goal ? '• ' + b.goal : ''}</div>
+            <b>${escapeHtml(b.name)}</b> — ${escapeHtml(b.date)} (${escapeHtml(b.slot)})
+            <div style="font-size:12px; color:var(--muted);">${escapeHtml(b.mode || '')} ${b.goal ? '• ' + escapeHtml(b.goal) : ''}</div>
           </div>
           ${badgeMap[b.status || 'pending'] || badgeMap.pending}
         </div>
@@ -1157,6 +1188,9 @@
           if (Array.isArray(cloudData.courses) && cloudData.courses.length) {
             PORTAL_DATA.courses = cloudData.courses;
           }
+          if (Array.isArray(cloudData.testimonials)) {
+            PORTAL_DATA.testimonials = cloudData.testimonials;
+          }
           if (Array.isArray(cloudData.students) && cloudData.students.length) {
             PORTAL_DATA.students = cloudData.students;
           }
@@ -1164,6 +1198,7 @@
             PORTAL_DATA.interactiveTests = cloudData.interactiveTests;
           }
           renderCourses();
+          renderTestimonials();
           if (currentStudent) {
             const refreshed = PORTAL_DATA.students.find(s => s.code.toUpperCase() === currentStudent.code.toUpperCase());
             if (refreshed) {
@@ -1280,7 +1315,7 @@
         return;
       }
 
-      slotSelect.innerHTML = freeSlots.map(s => `<option value="${s}">${s}</option>`).join('');
+      slotSelect.innerHTML = freeSlots.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
       noteEl.textContent = `✅ يتوفر ${freeSlots.length} موعد في هذا اليوم (المتبقي من السقف اليومي: ${dailyLimit - activeOnDate.length}).`;
       noteEl.style.color = "var(--success)";
       submitBtn.disabled = false;
@@ -1393,13 +1428,19 @@
       window.open(waUrl, '_blank', 'noopener,noreferrer');
 
       alertBox.innerHTML = `
-        <div>✅ تم إرسال طلب حجزك بنجاح يا <b>${name}</b> (الحالة: قيد موافقة الإدارة)!</div>
+        <div>✅ تم إرسال طلب حجزك بنجاح يا <b>${escapeHtml(name)}</b> (الحالة: قيد موافقة الإدارة)!</div>
         <div style="margin-top: 6px; font-size: 13px;">
-          📅 التاريخ: <b>${date}</b> | ⏰ الساعة: <b>${slotLabel}</b> | 📍 الحضور: <b>${modeLabel}</b> | 🎯 الهدف: <b>${goalLabel}</b>
+          📅 التاريخ: <b>${escapeHtml(date)}</b> | ⏰ الساعة: <b>${escapeHtml(slotLabel)}</b> | 📍 الحضور: <b>${escapeHtml(modeLabel)}</b> | 🎯 الهدف: <b>${escapeHtml(goalLabel)}</b>
         </div>
-        ${fbKey ? `<div style="margin-top:10px;"><button type="button" class="btn btn-sm" style="background:var(--danger);" onclick="confirmCancelOwnBooking('${fbKey}', '${name}', '${date}', '${slot}')">🚫 إلغاء هذا الموعد</button></div>` : ''}
+        ${fbKey ? `<div style="margin-top:10px;"><button type="button" id="cancelOwnBkBtn" class="btn btn-sm" style="background:var(--danger);">🚫 إلغاء هذا الموعد</button></div>` : ''}
       `;
       alertBox.style.display = 'block';
+      if (fbKey) {
+        const cancelBtn = document.getElementById('cancelOwnBkBtn');
+        if (cancelBtn) {
+          cancelBtn.onclick = () => confirmCancelOwnBooking(fbKey, name, date, slot);
+        }
+      }
 
       await syncFromCloud();
       refreshAvailableSlots();
@@ -1412,6 +1453,7 @@
       document.getElementById('studentConfirmMsg').textContent =
         `هل أنت متأكد من إلغاء موعدك (${date} الساعة ${slot}) يا ${name}؟ سيتم تحرير الموعد ليصبح متاحاً مجدداً.`;
       const btn = document.getElementById('studentConfirmProceedBtn');
+      btn.textContent = "نعم، إلغاء الموعد";
       btn.onclick = async () => {
         closeStudentConfirmModal();
         const baseUrl = getBaseUrl();
@@ -1421,7 +1463,7 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ status: "cancelled", updatedAt: new Date().toISOString() })
           });
-          document.getElementById('bookAlert').innerHTML = `<div>🚫 تم إلغاء الموعد (${date} — ${slot}) بنجاح وإعادة إتاحته في الجدول.</div>`;
+          document.getElementById('bookAlert').innerHTML = `<div>🚫 تم إلغاء الموعد (${escapeHtml(date)} — ${escapeHtml(slot)}) بنجاح وإعادة إتاحته في الجدول.</div>`;
           await syncFromCloud();
           refreshAvailableSlots();
         }
@@ -1467,6 +1509,7 @@
         const rCount = (t.reading && t.reading.questions ? t.reading.questions.length : 0);
         const lCount = (t.listening && t.listening.questions ? t.listening.questions.length : 0);
         const hasW = Boolean(t.writing && t.writing.prompt);
+        const fbKey = att && att._fbKey ? escapeHtml(att._fbKey) : "";
 
         let actionHtml = `<button type="button" class="btn btn-sm" onclick="confirmStartInteractiveExam(${idx})">🚀 بدء الاختبار الآن</button>`;
         let statusHtml = `<span class="badge badge-pass">متاح للتقديم</span>`;
@@ -1476,30 +1519,34 @@
             statusHtml = `<span class="badge badge-fail">🔒 مغلق بسبب الخروج من النافذة</span>`;
             actionHtml = att.retakeRequested
               ? `<span style="font-size:12px;color:var(--union-blue);font-weight:700;">⏳ تم إرسال طلب إعادة الفتح للإدارة</span>`
-              : `<button type="button" class="btn btn-sm btn-primary-navy" onclick="requestInteractiveRetake('${att._fbKey}')">📩 طلب موافقة الإدارة لإعادة الاختبار</button>`;
+              : (fbKey
+                  ? `<button type="button" class="btn btn-sm btn-primary-navy" onclick="requestInteractiveRetake('${fbKey}')">📩 طلب موافقة الإدارة لإعادة الاختبار</button>`
+                  : `<span style="font-size:12px;color:var(--muted);">يرجى تحديث القائمة لطلب الإعادة</span>`);
           } else if (att.status === 'submitted') {
             const hasWritingGrade = att.writingScore !== undefined && att.writingScore !== null;
             statusHtml = hasWritingGrade
-              ? `<span class="badge badge-pass">✅ تم التقييم (R: ${att.readingScore ?? 0}% | L: ${att.listeningScore ?? 0}% | W: ${att.writingScore}%)</span>`
-              : `<span class="badge badge-pass">✅ تم التسليم (R: ${att.readingScore ?? 0}% | L: ${att.listeningScore ?? 0}%)</span>`;
+              ? `<span class="badge badge-pass">✅ تم التقييم (R: ${Number(att.readingScore) || 0}% | L: ${Number(att.listeningScore) || 0}% | W: ${Number(att.writingScore) || 0}%)</span>`
+              : `<span class="badge badge-pass">✅ تم التسليم (R: ${Number(att.readingScore) || 0}% | L: ${Number(att.listeningScore) || 0}%)</span>`;
             actionHtml = hasWritingGrade
-              ? `<span style="font-size:12px;color:var(--union-blue);font-weight:700;">${att.writingFeedback ? '💬 ' + att.writingFeedback : 'تم ترحيل العلامات لسجلك'}</span>`
+              ? `<span style="font-size:12px;color:var(--union-blue);font-weight:700;">${att.writingFeedback ? '💬 ' + escapeHtml(att.writingFeedback) : 'تم ترحيل العلامات لسجلك'}</span>`
               : `<span style="font-size:12px;color:var(--muted);">بانتظار تقييم الكتابة من الأستاذ</span>`;
           } else if (att.status === 'in_progress') {
             statusHtml = `<span class="badge badge-fail">🔒 جلسة سابقة غير مكتملة (مغلقة)</span>`;
             actionHtml = att.retakeRequested
               ? `<span style="font-size:12px;color:var(--union-blue);font-weight:700;">⏳ تم إرسال طلب إعادة الفتح للإدارة</span>`
-              : `<button type="button" class="btn btn-sm btn-primary-navy" onclick="requestInteractiveRetake('${att._fbKey}')">📩 طلب موافقة الإدارة لإعادة الاختبار</button>`;
+              : (fbKey
+                  ? `<button type="button" class="btn btn-sm btn-primary-navy" onclick="requestInteractiveRetake('${fbKey}')">📩 طلب موافقة الإدارة لإعادة الاختبار</button>`
+                  : `<span style="font-size:12px;color:var(--muted);">يرجى تحديث القائمة لطلب الإعادة</span>`);
           }
         }
 
         return `
           <div style="border:1px solid var(--border);border-radius:12px;padding:16px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
             <div>
-              <div style="margin-bottom:4px;">${statusHtml} <span style="font-size:12px;color:var(--union-blue);font-weight:700;margin-right:6px;">${t.course}</span></div>
-              <h4 style="font-size:17px;color:var(--primary);">${t.title}</h4>
+              <div style="margin-bottom:4px;">${statusHtml} <span style="font-size:12px;color:var(--union-blue);font-weight:700;margin-right:6px;">${escapeHtml(t.course)}</span></div>
+              <h4 style="font-size:17px;color:var(--primary);">${escapeHtml(t.title)}</h4>
               <div style="font-size:12px;color:var(--muted);margin-top:4px;">
-                ⏱ المدة: ${t.durationMinutes} دقيقة | Reading: ${rCount} أسئلة | Listening: ${lCount} أسئلة | Writing: ${hasW ? 'مطلوب' : 'لا يوجد'}
+                ⏱ المدة: ${Number(t.durationMinutes) || 45} دقيقة | Reading: ${rCount} أسئلة | Listening: ${lCount} أسئلة | Writing: ${hasW ? 'مطلوب' : 'لا يوجد'}
               </div>
             </div>
             <div>${actionHtml}</div>
@@ -1542,12 +1589,21 @@
               updatedAt: new Date().toISOString()
             })
           });
+          if (!res.ok) {
+            alert("⚠️ تعذر تسجيل جلسة الاختبار على السحابة. تأكد من اتصالك بالإنترنت وحاول مجدداً.");
+            return;
+          }
           const data = await res.json();
           if (data && data.name) attemptFbKey = data.name;
         } catch (err) {
           console.error("Failed to create attempt record:", err);
+          alert("⚠️ تعذر الاتصال بالخادم لبدء الاختبار. يرجى التحقق من الإنترنت والمحاولة مرة أخرى.");
+          return;
         }
       }
+
+      if (ACTIVE_EXAM.blurGraceTimeout) clearTimeout(ACTIVE_EXAM.blurGraceTimeout);
+      if (ACTIVE_EXAM.timerInterval) clearInterval(ACTIVE_EXAM.timerInterval);
 
       ACTIVE_EXAM = {
         running: true,
@@ -1555,7 +1611,9 @@
         attemptFbKey,
         timerInterval: null,
         secondsLeft: (Number(t.durationMinutes) || 45) * 60,
-        audioPlaysUsed: 0
+        audioPlaysUsed: 0,
+        audioPlayInProgress: false,
+        blurGraceTimeout: null
       };
 
       document.getElementById('examActiveTitle').textContent = `${t.title} — ${currentStudent.name}`;
@@ -1573,9 +1631,9 @@
         rSec.style.display = 'none';
       }
 
-      // Render Listening
+      // Render Listening (with fixed pause/resume counter)
       const lSec = document.getElementById('examListeningSection');
-      const lUrl = (t.listening && t.listening.audioUrl) || "";
+      const lUrl = safeUrl((t.listening && t.listening.audioUrl) || "");
       const lQuestions = (t.listening && t.listening.questions) || [];
       const maxPlays = Number((t.listening && t.listening.maxPlays) || 2);
       if (lUrl || lQuestions.length) {
@@ -1583,13 +1641,20 @@
         const audioEl = document.getElementById('examListeningAudio');
         const infoEl = document.getElementById('examListeningPlayInfo');
         audioEl.src = lUrl;
-        audioEl.controls = true;
-        infoEl.textContent = `عدد مرات التشغيل المتاحة: ${maxPlays} (المستخدم: 0)`;
+        audioEl.controls = Boolean(lUrl);
+        infoEl.textContent = lUrl
+          ? `عدد مرات التشغيل المتاحة: ${maxPlays} (المستخدم: 0)`
+          : "لا يوجد ملف صوتي مرفق لهذا القسم.";
+
         audioEl.onplay = () => {
-          ACTIVE_EXAM.audioPlaysUsed++;
-          infoEl.textContent = `عدد مرات التشغيل المتاحة: ${maxPlays} (المستخدم: ${ACTIVE_EXAM.audioPlaysUsed})`;
+          if (!ACTIVE_EXAM.audioPlayInProgress) {
+            ACTIVE_EXAM.audioPlayInProgress = true;
+            ACTIVE_EXAM.audioPlaysUsed++;
+            infoEl.textContent = `عدد مرات التشغيل المتاحة: ${maxPlays} (المستخدم: ${ACTIVE_EXAM.audioPlaysUsed})`;
+          }
         };
         audioEl.onended = () => {
+          ACTIVE_EXAM.audioPlayInProgress = false;
           if (ACTIVE_EXAM.audioPlaysUsed >= maxPlays) {
             audioEl.controls = false;
             infoEl.textContent = `⛔ انتهى الحد المسموح للاستماع (${maxPlays} مرات).`;
@@ -1635,11 +1700,11 @@
     function renderExamMcqList(prefix, questions) {
       return questions.map((q, qIdx) => `
         <div style="border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;background:#fff;">
-          <div style="font-weight:800;color:var(--primary);margin-bottom:10px;">${qIdx + 1}. ${q.prompt}</div>
+          <div style="font-weight:800;color:var(--primary);margin-bottom:10px;">${qIdx + 1}. ${escapeHtml(q.prompt)}</div>
           ${(q.options || []).map((opt, oIdx) => `
             <label class="exam-option-label">
               <input type="radio" name="exam_${prefix}_q${qIdx}" value="${oIdx}" style="width:auto;">
-              <span>${String.fromCharCode(65 + oIdx)}. ${opt}</span>
+              <span>${String.fromCharCode(65 + oIdx)}. ${escapeHtml(opt)}</span>
             </label>
           `).join('')}
         </div>
@@ -1674,6 +1739,7 @@
     async function lockExamDueToCheating(reason) {
       if (!ACTIVE_EXAM.running) return;
       ACTIVE_EXAM.running = false;
+      if (ACTIVE_EXAM.blurGraceTimeout) clearTimeout(ACTIVE_EXAM.blurGraceTimeout);
       if (ACTIVE_EXAM.timerInterval) clearInterval(ACTIVE_EXAM.timerInterval);
 
       const audioEl = document.getElementById('examListeningAudio');
@@ -1688,15 +1754,19 @@
 
       const baseUrl = getBaseUrl();
       if (baseUrl && ACTIVE_EXAM.attemptFbKey) {
-        await fetch(`${baseUrl}/interactive_attempts/${ACTIVE_EXAM.attemptFbKey}.json`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            status: "locked",
-            lockReason: reason,
-            updatedAt: new Date().toISOString()
-          })
-        });
+        try {
+          await fetch(`${baseUrl}/interactive_attempts/${ACTIVE_EXAM.attemptFbKey}.json`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              status: "locked",
+              lockReason: reason,
+              updatedAt: new Date().toISOString()
+            })
+          });
+        } catch (err) {
+          console.error("Failed to patch locked exam state:", err);
+        }
       }
 
       alert(`⛔ تم إغلاق الاختبار تلقائياً وحذف الجلسة بسبب: ${reason}.\nلا يمكنك إكمال أو إعادة الاختبار إلا بعد موافقة الإدارة.`);
@@ -1707,6 +1777,7 @@
       if (!ACTIVE_EXAM.running) return;
       const t = ACTIVE_EXAM.test;
       ACTIVE_EXAM.running = false;
+      if (ACTIVE_EXAM.blurGraceTimeout) clearTimeout(ACTIVE_EXAM.blurGraceTimeout);
       if (ACTIVE_EXAM.timerInterval) clearInterval(ACTIVE_EXAM.timerInterval);
 
       const audioEl = document.getElementById('examListeningAudio');
@@ -1726,19 +1797,23 @@
 
       const baseUrl = getBaseUrl();
       if (baseUrl && ACTIVE_EXAM.attemptFbKey) {
-        await fetch(`${baseUrl}/interactive_attempts/${ACTIVE_EXAM.attemptFbKey}.json`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            status: "submitted",
-            readingScore,
-            listeningScore,
-            writingAnswer,
-            writingWordCount,
-            submittedAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString()
-          })
-        });
+        try {
+          await fetch(`${baseUrl}/interactive_attempts/${ACTIVE_EXAM.attemptFbKey}.json`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              status: "submitted",
+              readingScore,
+              listeningScore,
+              writingAnswer,
+              writingWordCount,
+              submittedAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString()
+            })
+          });
+        } catch (err) {
+          console.error("Failed to submit exam attempt:", err);
+        }
       }
 
       alert(isAutoTimeout
@@ -1750,7 +1825,7 @@
 
     async function requestInteractiveRetake(attemptFbKey) {
       const baseUrl = getBaseUrl();
-      if (!baseUrl || !attemptFbKey) return;
+      if (!baseUrl || !attemptFbKey || attemptFbKey === "undefined") return;
       await fetch(`${baseUrl}/interactive_attempts/${attemptFbKey}.json`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -1769,8 +1844,19 @@
     });
 
     window.addEventListener("blur", () => {
-      if (ACTIVE_EXAM.running) {
-        lockExamDueToCheating("الخروج من نافذة الاختبار");
+      if (!ACTIVE_EXAM.running) return;
+      if (ACTIVE_EXAM.blurGraceTimeout) clearTimeout(ACTIVE_EXAM.blurGraceTimeout);
+      ACTIVE_EXAM.blurGraceTimeout = setTimeout(() => {
+        if (ACTIVE_EXAM.running && !document.hasFocus()) {
+          lockExamDueToCheating("الخروج من نافذة الاختبار");
+        }
+      }, 350);
+    });
+
+    window.addEventListener("focus", () => {
+      if (ACTIVE_EXAM.blurGraceTimeout) {
+        clearTimeout(ACTIVE_EXAM.blurGraceTimeout);
+        ACTIVE_EXAM.blurGraceTimeout = null;
       }
     });
 
@@ -1911,7 +1997,7 @@
       bar.innerHTML = `<span style="font-size:13px;font-weight:800;color:var(--primary);">📚 الكورسات المسجّل بها:</span>` +
         enrollments.map((enr, idx) => `
           <button type="button" class="course-pill-btn ${idx === currentEnrollmentIdx ? 'active' : ''}" onclick="selectEnrollment(${idx})">
-            ${enr.course}
+            ${escapeHtml(enr.course)}
           </button>
         `).join('');
     }
@@ -1982,16 +2068,16 @@
         return `
           <tr>
             <td>
-              <b>${t.title || ('اختبار ' + (i + 1))}</b>
-              ${t.note ? `<div style="font-size:11px;color:var(--union-blue);margin-top:2px;">💬 ${t.note}</div>` : ''}
+              <b>${escapeHtml(t.title || ('اختبار ' + (i + 1)))}</b>
+              ${t.note ? `<div style="font-size:11px;color:var(--union-blue);margin-top:2px;">💬 ${escapeHtml(t.note)}</div>` : ''}
             </td>
-            <td><b>${t.reading}</b></td>
-            <td><b>${t.writing}</b></td>
-            <td><b>${t.listening}</b></td>
-            <td><b>${t.speaking}</b></td>
-            <td><b>${t.grammar}</b></td>
+            <td><b>${Number(t.reading) || 0}</b></td>
+            <td><b>${Number(t.writing) || 0}</b></td>
+            <td><b>${Number(t.listening) || 0}</b></td>
+            <td><b>${Number(t.speaking) || 0}</b></td>
+            <td><b>${Number(t.grammar) || 0}</b></td>
             <td><span class="badge ${tAvg >= CONFIG.PASS_MARK ? 'badge-pass' : 'badge-fail'}">${tAvg}%</span></td>
-            <td>${t.date || '-'}</td>
+            <td>${escapeHtml(t.date || '-')}</td>
           </tr>
         `;
       }).join('') : `<tr><td colspan="8" style="text-align:center;color:var(--muted);">لا توجد علامات مسجلة لهذا الكورس بعد.</td></tr>`;
@@ -2006,14 +2092,14 @@
       document.getElementById('stBalanceDisplay').textContent = "$" + balance;
       const feeSummaryEl = document.getElementById('stFeeSummaryBar');
       if (feeSummaryEl) {
-        feeSummaryEl.innerHTML = `إجمالي رسوم كورس <b>${enr.course}</b>: <b>$${enr.totalFee}</b> | المدفوع: <b style="color:var(--success);">$${paid}</b> | المتبقي: <b style="color:var(--danger);">$${balance}</b>`;
+        feeSummaryEl.innerHTML = `إجمالي رسوم كورس <b>${escapeHtml(enr.course)}</b>: <b>$${Number(enr.totalFee) || 0}</b> | المدفوع: <b style="color:var(--success);">$${paid}</b> | المتبقي: <b style="color:var(--danger);">$${balance}</b>`;
       }
 
       document.getElementById('paymentsTableBody').innerHTML = payments.length ? payments.map(p => `
         <tr>
-          <td>${p.date}</td>
-          <td><b>$${p.amount}</b></td>
-          <td>${p.method}</td>
+          <td>${escapeHtml(p.date)}</td>
+          <td><b>$${Number(p.amount) || 0}</b></td>
+          <td>${escapeHtml(p.method)}</td>
         </tr>
       `).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">لا توجد دفعات مسجلة لهذا الكورس بعد.</td></tr>`;
 
@@ -2124,7 +2210,7 @@
 
     async function cancelOwnStudentRequest(fbKey) {
       const baseUrl = getBaseUrl();
-      if (!baseUrl || !fbKey) return;
+      if (!baseUrl || !fbKey || fbKey === "undefined") return;
       await fetch(`${baseUrl}/student_requests/${fbKey}.json`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -2156,17 +2242,17 @@
         return `
           <div style="border:1px solid var(--border); border-radius:10px; padding:10px 12px; background:#f8fafc;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <b>${r.requestType} ${r.course ? `(${r.course})` : ''}</b>
+              <b>${escapeHtml(r.requestType)} ${r.course ? `(${escapeHtml(r.course)})` : ''}</b>
               ${statusLabels[st] || statusLabels.pending}
             </div>
             <div style="font-size:12px; color:var(--muted); margin-top:4px;">
-              تاريخ الطلب: ${dateLabel}
-              ${r.preferredDate ? ` | المفضل: ${r.preferredDate} ${r.preferredTime || ''}` : ''}
+              تاريخ الطلب: ${escapeHtml(dateLabel)}
+              ${r.preferredDate ? ` | المفضل: ${escapeHtml(r.preferredDate)} ${escapeHtml(r.preferredTime || '')}` : ''}
             </div>
-            ${r.note ? `<div style="font-size:12px; margin-top:4px;">ملاحظتك: ${r.note}</div>` : ''}
-            ${r.scheduledSlot ? `<div style="font-size:12px; color:var(--success); font-weight:700; margin-top:4px;">📅 الموعد المعتمد: ${r.scheduledSlot}</div>` : ''}
-            ${r.adminNote ? `<div style="font-size:12px; color:var(--union-blue); margin-top:4px;">💬 رد الإدارة: ${r.adminNote}</div>` : ''}
-            ${st === 'pending' && r._fbKey ? `<button type="button" class="btn btn-outline btn-sm" style="margin-top:6px; padding:4px 10px; font-size:11px;" onclick="cancelOwnStudentRequest('${r._fbKey}')">إلغاء الطلب</button>` : ''}
+            ${r.note ? `<div style="font-size:12px; margin-top:4px;">ملاحظتك: ${escapeHtml(r.note)}</div>` : ''}
+            ${r.scheduledSlot ? `<div style="font-size:12px; color:var(--success); font-weight:700; margin-top:4px;">📅 الموعد المعتمد: ${escapeHtml(r.scheduledSlot)}</div>` : ''}
+            ${r.adminNote ? `<div style="font-size:12px; color:var(--union-blue); margin-top:4px;">💬 رد الإدارة: ${escapeHtml(r.adminNote)}</div>` : ''}
+            ${st === 'pending' && r._fbKey ? `<button type="button" class="btn btn-outline btn-sm" style="margin-top:6px; padding:4px 10px; font-size:11px;" onclick="cancelOwnStudentRequest('${escapeHtml(r._fbKey)}')">إلغاء الطلب</button>` : ''}
           </div>
         `;
       }).join('');
@@ -2200,7 +2286,7 @@
         const x = padL + i * step + (step - barW) / 2;
         const y = padT + (chartH - bh);
         const color = avg >= CONFIG.PASS_MARK ? '#16a34a' : '#d6242e';
-        const label = (t.title || ('اختبار ' + (i + 1))).slice(0, 14);
+        const label = escapeHtml((t.title || ('اختبار ' + (i + 1))).slice(0, 14));
         return `
           <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="6" fill="${color}" opacity="0.88"></rect>
           <text x="${(x + barW / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="bold" fill="#1b243b">${avg}%</text>
@@ -2228,16 +2314,19 @@
         container.innerHTML = `<div style="font-size:13px; color:var(--muted);">لا توجد واجبات أو ملاحظات حصص مضافة لهذا الكورس حالياً.</div>`;
         return;
       }
-      container.innerHTML = list.slice().reverse().map(hw => `
-        <div style="border:1px solid var(--border); border-right:4px solid var(--sky); border-radius:10px; padding:12px 14px; background:#f8fafc;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-            <b style="color:var(--primary);">${hw.title || 'واجب / ملاحظة حصة'}</b>
-            <span style="font-size:12px; color:var(--muted);">${hw.date || ''}</span>
+      container.innerHTML = list.slice().reverse().map(hw => {
+        const cleanLink = safeUrl(hw.link);
+        return `
+          <div style="border:1px solid var(--border); border-right:4px solid var(--sky); border-radius:10px; padding:12px 14px; background:#f8fafc;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <b style="color:var(--primary);">${escapeHtml(hw.title || 'واجب / ملاحظة حصة')}</b>
+              <span style="font-size:12px; color:var(--muted);">${escapeHtml(hw.date || '')}</span>
+            </div>
+            ${hw.task ? `<p style="font-size:13px; margin-top:6px; color:var(--text);">${escapeHtml(hw.task)}</p>` : ''}
+            ${cleanLink ? `<a href="${cleanLink}" target="_blank" rel="noopener noreferrer" style="display:inline-block; margin-top:6px; font-size:12px; font-weight:700; color:var(--accent);">🔗 فتح رابط المادة / التمرين</a>` : ''}
           </div>
-          ${hw.task ? `<p style="font-size:13px; margin-top:6px; color:var(--text);">${hw.task}</p>` : ''}
-          ${hw.link ? `<a href="${hw.link}" target="_blank" rel="noopener noreferrer" style="display:inline-block; margin-top:6px; font-size:12px; font-weight:700; color:var(--accent);">🔗 فتح رابط المادة / التمرين</a>` : ''}
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function printCertificate() {
@@ -2255,13 +2344,13 @@
         <tr><th>Test</th><th>Date</th><th>Reading</th><th>Writing</th><th>Listening</th><th>Speaking</th><th>Grammar</th><th>Average</th></tr>
         ${tests.map((t, i) => `
           <tr>
-            <td>${t.title || ('Test ' + (i + 1))}</td>
-            <td>${t.date || '-'}</td>
-            <td>${t.reading}</td>
-            <td>${t.writing}</td>
-            <td>${t.listening}</td>
-            <td>${t.speaking}</td>
-            <td>${t.grammar}</td>
+            <td>${escapeHtml(t.title || ('Test ' + (i + 1)))}</td>
+            <td>${escapeHtml(t.date || '-')}</td>
+            <td>${Number(t.reading) || 0}</td>
+            <td>${Number(t.writing) || 0}</td>
+            <td>${Number(t.listening) || 0}</td>
+            <td>${Number(t.speaking) || 0}</td>
+            <td>${Number(t.grammar) || 0}</td>
             <td><b>${calcSingleTestAvg(t)}%</b></td>
           </tr>
         `).join('')}
@@ -2281,6 +2370,7 @@
     }
 
     renderCourses();
+    renderTestimonials();
     syncFromCloud().then(() => {
       refreshAvailableSlots();
       restoreStudentSession();
