@@ -645,7 +645,6 @@
 
             <button type="submit" class="btn btn-success">🚀 نشر الاختبار التفاعلي للطلاب</button>
             <div id="itAlert" class="alert alert-success"></div>
-            <div id="itErrorAlert" class="alert alert-error"></div>
           </form>
         </div>
 
@@ -1681,30 +1680,6 @@
     };
 
     /* =========================================================
-       [SECURITY HELPERS: HTML ESCAPE & FORM FOCUS GUARD]
-    ========================================================== */
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return "";
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function isAnyModalOpen() {
-      return document.querySelectorAll('.modal-backdrop.open').length > 0;
-    }
-
-    function isUserEditingForm() {
-      const el = document.activeElement;
-      if (!el) return false;
-      const tag = el.tagName;
-      return tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
-    }
-
-    /* =========================================================
        [CRYPTO: PBKDF2-SHA256 + RANDOM SALT]
     ========================================================== */
     function bufToHex(buffer) {
@@ -1797,8 +1772,6 @@
 
     let autoRefreshTimer = null;
     let pendingConfirmCallback = null;
-    let cloudPushInFlight = 0;
-    let pushChain = Promise.resolve();
 
     function getFirebaseUrl() {
       return (ADMIN_DATA.syncUrl || ADMIN_CONFIG.FIREBASE_URL || "").trim().replace(/\/+$/, "");
@@ -1854,44 +1827,32 @@
     }
 
     /* =========================================================
-       [FIREBASE CLOUD SYNC ENGINE — SERIALIZED WRITES & SAFE PULLS]
+       [FIREBASE CLOUD SYNC ENGINE]
     ========================================================== */
-    function syncPushToCloud() {
+    async function syncPushToCloud() {
       const fbUrl = getFirebaseUrl();
-      if (!fbUrl) return Promise.resolve();
-
-      cloudPushInFlight++;
-      const portalPayload = JSON.stringify({
-        courses: ADMIN_DATA.courses,
-        students: ADMIN_DATA.students,
-        testimonials: ADMIN_DATA.testimonials || [],
-        interactiveTests: ADMIN_DATA.interactiveTests || [],
-        auditLogs: ADMIN_DATA.auditLogs,
-        updatedAt: new Date().toISOString()
-      });
-      const availPayload = JSON.stringify(ADMIN_DATA.availability);
-
-      pushChain = pushChain
-        .then(async () => {
-          await fetch(`${fbUrl}/portal.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: portalPayload
-          });
-          await fetch(`${fbUrl}/availability.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: availPayload
-          });
-        })
-        .catch(err => {
-          console.error("Firebase push error:", err);
-        })
-        .finally(() => {
-          cloudPushInFlight = Math.max(0, cloudPushInFlight - 1);
+      if (!fbUrl) return;
+      try {
+        await fetch(`${fbUrl}/portal.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            courses: ADMIN_DATA.courses,
+            students: ADMIN_DATA.students,
+            testimonials: ADMIN_DATA.testimonials || [],
+            interactiveTests: ADMIN_DATA.interactiveTests || [],
+            auditLogs: ADMIN_DATA.auditLogs,
+            updatedAt: new Date().toISOString()
+          })
         });
-
-      return pushChain;
+        await fetch(`${fbUrl}/availability.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(ADMIN_DATA.availability)
+        });
+      } catch (err) {
+        console.error("Firebase push error:", err);
+      }
     }
 
     async function pullFromFirebase(showNotify = false) {
@@ -1901,10 +1862,6 @@
 
       if (!fbUrl) {
         if (statusEl) statusEl.textContent = "⚠️ لم يتم وضع رابط Firebase بعد (التخزين محلي فقط).";
-        return;
-      }
-
-      if (!showNotify && (cloudPushInFlight > 0 || isAnyModalOpen() || isUserEditingForm())) {
         return;
       }
 
@@ -1945,33 +1902,31 @@
         cloudAttempts.sort((a, b) => (b.updatedAt || b.startedAt || "").localeCompare(a.updatedAt || a.startedAt || ""));
         ADMIN_DATA.interactiveAttempts = cloudAttempts;
 
-        if (cloudPushInFlight === 0 && !isAnyModalOpen()) {
-          const portalRes = await fetch(`${fbUrl}/portal.json`);
-          const portalObj = await portalRes.json();
-          if (portalObj && typeof portalObj === "object") {
-            if (Array.isArray(portalObj.courses) && portalObj.courses.length) {
-              ADMIN_DATA.courses = portalObj.courses;
-            }
-            if (Array.isArray(portalObj.testimonials)) {
-              ADMIN_DATA.testimonials = portalObj.testimonials;
-            }
-            if (Array.isArray(portalObj.interactiveTests)) {
-              ADMIN_DATA.interactiveTests = portalObj.interactiveTests;
-            }
-            if (Array.isArray(portalObj.students) && portalObj.students.length) {
-              ADMIN_DATA.students = portalObj.students;
-              await migrateLegacyPlaintextData();
-            }
-            if (Array.isArray(portalObj.auditLogs)) {
-              ADMIN_DATA.auditLogs = portalObj.auditLogs;
-            }
+        const portalRes = await fetch(`${fbUrl}/portal.json`);
+        const portalObj = await portalRes.json();
+        if (portalObj && !showNotify) {
+          if (Array.isArray(portalObj.courses) && portalObj.courses.length) {
+            ADMIN_DATA.courses = portalObj.courses;
           }
+          if (Array.isArray(portalObj.testimonials)) {
+            ADMIN_DATA.testimonials = portalObj.testimonials;
+          }
+          if (Array.isArray(portalObj.interactiveTests)) {
+            ADMIN_DATA.interactiveTests = portalObj.interactiveTests;
+          }
+          if (Array.isArray(portalObj.students) && portalObj.students.length) {
+            ADMIN_DATA.students = portalObj.students;
+            await migrateLegacyPlaintextData();
+          }
+          if (Array.isArray(portalObj.auditLogs)) {
+            ADMIN_DATA.auditLogs = portalObj.auditLogs;
+          }
+        }
 
-          const availRes = await fetch(`${fbUrl}/availability.json`);
-          const availObj = await availRes.json();
-          if (availObj && typeof availObj === "object" && availObj.weekly) {
-            ADMIN_DATA.availability = availObj;
-          }
+        const availRes = await fetch(`${fbUrl}/availability.json`);
+        const availObj = await availRes.json();
+        if (availObj && typeof availObj === "object" && availObj.weekly) {
+          ADMIN_DATA.availability = availObj;
         }
 
         localStorage.setItem(ADMIN_CONFIG.STORAGE_KEY, JSON.stringify(ADMIN_DATA));
@@ -2232,7 +2187,6 @@
       renderAuditLogsTable();
       renderBookingsTable();
       renderAdminCourses();
-      renderAdminTestimonials();
       renderAvailabilityUI();
       loadSecurityFields();
       document.getElementById('syncUrlInput').value = getFirebaseUrl();
@@ -2293,23 +2247,6 @@
 
     function saveInteractiveTest(e) {
       e.preventDefault();
-      const errBox = document.getElementById('itErrorAlert');
-      if (errBox) errBox.style.display = 'none';
-
-      const rPassage = document.getElementById('itReadingPassage').value.trim();
-      const rQuestions = collectInteractiveQuestions('itReadingQuestionsBox');
-      const lUrl = document.getElementById('itListeningAudioUrl').value.trim();
-      const lQuestions = collectInteractiveQuestions('itListeningQuestionsBox');
-      const wPrompt = document.getElementById('itWritingPrompt').value.trim();
-
-      if (!rPassage && !rQuestions.length && !lUrl && !lQuestions.length && !wPrompt) {
-        if (errBox) {
-          errBox.textContent = "⚠️ يرجى إضافة محتوى أو أسئلة لقسم واحد على الأقل (Reading أو Listening أو Writing) قبل نشر الاختبار.";
-          errBox.style.display = 'block';
-        }
-        return;
-      }
-
       const rawCodes = document.getElementById('itAssignedCodes').value.trim();
       const assignedCodes = rawCodes
         ? rawCodes.split(',').map(c => c.trim().toUpperCase()).filter(Boolean)
@@ -2322,16 +2259,16 @@
         durationMinutes: Math.max(5, Number(document.getElementById('itDuration').value) || 45),
         assignedCodes,
         reading: {
-          passage: rPassage,
-          questions: rQuestions
+          passage: document.getElementById('itReadingPassage').value.trim(),
+          questions: collectInteractiveQuestions('itReadingQuestionsBox')
         },
         listening: {
-          audioUrl: lUrl,
+          audioUrl: document.getElementById('itListeningAudioUrl').value.trim(),
           maxPlays: Math.max(1, Number(document.getElementById('itListeningMaxPlays').value) || 2),
-          questions: lQuestions
+          questions: collectInteractiveQuestions('itListeningQuestionsBox')
         },
         writing: {
-          prompt: wPrompt,
+          prompt: document.getElementById('itWritingPrompt').value.trim(),
           minWords: Math.max(0, Number(document.getElementById('itWritingMinWords').value) || 0)
         },
         createdAt: new Date().toISOString()
@@ -2366,15 +2303,15 @@
           const lCount = (t.listening && t.listening.questions ? t.listening.questions.length : 0);
           const hasW = Boolean(t.writing && t.writing.prompt);
           const scopeLabel = (t.assignedCodes && t.assignedCodes.length)
-            ? `مخصص لـ: ${escapeHtml(t.assignedCodes.join(', '))}`
+            ? `مخصص لـ: ${t.assignedCodes.join(', ')}`
             : 'متاح لجميع الطلاب المسجلين';
           return `
             <div style="padding:14px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
               <div>
-                <span class="badge badge-sky">${escapeHtml(t.course)}</span>
-                <b style="margin-right:6px;color:var(--primary);">${escapeHtml(t.title)}</b>
+                <span class="badge badge-sky">${t.course}</span>
+                <b style="margin-right:6px;color:var(--primary);">${t.title}</b>
                 <div style="font-size:12px;color:var(--muted);margin-top:4px;">
-                  ⏱ ${Number(t.durationMinutes) || 45} دقيقة | Reading: ${rCount} أسئلة | Listening: ${lCount} أسئلة | Writing: ${hasW ? 'مفعّل' : 'غير مفعّل'}
+                  ⏱ ${t.durationMinutes} دقيقة | Reading: ${rCount} أسئلة | Listening: ${lCount} أسئلة | Writing: ${hasW ? 'مفعّل' : 'غير مفعّل'}
                 </div>
                 <div style="font-size:11px;color:var(--union-blue);margin-top:2px;">🎯 ${scopeLabel}</div>
               </div>
@@ -2395,7 +2332,7 @@
         if (att.status === 'submitted') {
           statusBadge = `<span class="badge badge-pass">✅ تم التسليم</span>`;
         } else if (att.status === 'locked') {
-          statusBadge = `<span class="badge badge-fail">🔒 مغلق تلقائياً (${escapeHtml(att.lockReason || 'خروج من الصفحة')})</span>`;
+          statusBadge = `<span class="badge badge-fail">🔒 مغلق تلقائياً (${att.lockReason || 'خروج من الصفحة'})</span>`;
         }
 
         const retakeTag = att.retakeRequested
@@ -2404,19 +2341,19 @@
 
         const hasWritingGrade = att.writingScore !== undefined && att.writingScore !== null;
         const scoreHtml = `
-          <div>Reading: <b>${Number(att.readingScore) || 0}%</b></div>
-          <div>Listening: <b>${Number(att.listeningScore) || 0}%</b></div>
-          <div>Writing: <b>${hasWritingGrade ? (Number(att.writingScore) || 0) + '%' : '⏳ بانتظار التقييم'}</b></div>
+          <div>Reading: <b>${att.readingScore ?? 0}%</b></div>
+          <div>Listening: <b>${att.listeningScore ?? 0}%</b></div>
+          <div>Writing: <b>${hasWritingGrade ? att.writingScore + '%' : '⏳ بانتظار التقييم'}</b></div>
         `;
 
         const writingBtn = att.writingAnswer
-          ? `<button type="button" class="btn btn-sm ${hasWritingGrade ? 'btn-success' : 'btn-sky'}" onclick="openViewWritingModal(${aIdx})">✍️ ${hasWritingGrade ? 'تعديل تقييم Writing' : 'قراءة وتقييم Writing'} (${Number(att.writingWordCount) || 0} كلمة)</button>`
+          ? `<button type="button" class="btn btn-sm ${hasWritingGrade ? 'btn-success' : 'btn-sky'}" onclick="openViewWritingModal(${aIdx})">✍️ ${hasWritingGrade ? 'تعديل تقييم Writing' : 'قراءة وتقييم Writing'} (${att.writingWordCount || 0} كلمة)</button>`
           : `<span style="font-size:12px;color:var(--muted);">—</span>`;
 
         return `
           <tr>
-            <td><b>${escapeHtml(att.studentName || '-')}</b><div style="font-size:11px;color:var(--muted);direction:ltr;">${escapeHtml(att.studentCode || '')}</div></td>
-            <td><b>${escapeHtml(att.testTitle || att.testId)}</b></td>
+            <td><b>${att.studentName || '-'}</b><div style="font-size:11px;color:var(--muted);direction:ltr;">${att.studentCode || ''}</div></td>
+            <td><b>${att.testTitle || att.testId}</b></td>
             <td>${statusBadge}${retakeTag}</td>
             <td>${scoreHtml}</td>
             <td>${writingBtn}</td>
@@ -2744,18 +2681,13 @@
     }
 
     function populateCourseDropdowns() {
-      const options = ADMIN_DATA.courses.map(c => `<option value="${escapeHtml(c.title)}">${escapeHtml(c.title)}</option>`).join('');
-      const selectIds = ['newStCourse', 'editStCourse', 'addEnrCourse', 'itCourse'];
-
-      selectIds.forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const previousVal = el.value;
-        el.innerHTML = options;
-        if (previousVal && Array.from(el.options).some(o => o.value === previousVal)) {
-          el.value = previousVal;
-        }
-      });
+      const options = ADMIN_DATA.courses.map(c => `<option value="${c.title}">${c.title}</option>`).join('');
+      document.getElementById('newStCourse').innerHTML = options;
+      document.getElementById('editStCourse').innerHTML = options;
+      const addEnrSel = document.getElementById('addEnrCourse');
+      if (addEnrSel) addEnrSel.innerHTML = options;
+      const itCourseSel = document.getElementById('itCourse');
+      if (itCourseSel) itCourseSel.innerHTML = options;
     }
 
     function populateFinanceStudentSelect() {
@@ -2765,17 +2697,13 @@
         populateFinanceEnrollmentSelect();
         return;
       }
-      const prevSt = sel.value;
       sel.innerHTML = ADMIN_DATA.students.map((st, idx) => {
         const enrs = ensureStudentEnrollments(st);
         const totalFee = enrs.reduce((s, e) => s + Number(e.totalFee), 0);
         const paid = enrs.reduce((s, e) => s + (e.payments || []).reduce((ps, p) => ps + Number(p.amount), 0), 0);
         const due = Math.max(0, totalFee - paid);
-        return `<option value="${idx}">${escapeHtml(st.name)} (${escapeHtml(st.code)}) — المتبقي: $${due}</option>`;
+        return `<option value="${idx}">${st.name} (${st.code}) — المتبقي: $${due}</option>`;
       }).join('');
-      if (prevSt && Array.from(sel.options).some(o => o.value === prevSt)) {
-        sel.value = prevSt;
-      }
       populateFinanceEnrollmentSelect();
     }
 
@@ -2788,16 +2716,12 @@
         enrSel.innerHTML = `<option value="0">—</option>`;
         return;
       }
-      const prevEnr = enrSel.value;
       const enrs = ensureStudentEnrollments(st);
       enrSel.innerHTML = enrs.map((enr, eIdx) => {
         const paid = (enr.payments || []).reduce((s, p) => s + Number(p.amount), 0);
         const due = Math.max(0, Number(enr.totalFee) - paid);
-        return `<option value="${eIdx}">${escapeHtml(enr.course)} (المتبقي: $${due})</option>`;
+        return `<option value="${eIdx}">${enr.course} (المتبقي: $${due})</option>`;
       }).join('');
-      if (prevEnr && Array.from(enrSel.options).some(o => o.value === prevEnr)) {
-        enrSel.value = prevEnr;
-      }
     }
 
     async function addNewStudent(e) {
@@ -2855,7 +2779,7 @@
       generateCredentials();
 
       const alertBox = document.getElementById('addStAlert');
-      alertBox.textContent = `✅ تمت إضافة الطالب ${student.name} (${firstCourse}) وتشفير كلمة مروره بنجاح!`;
+      alertBox.textContent = `✅ تمت إضافة الطالب ${student.name} وتشفير كلمة مروره بنجاح!`;
       alertBox.style.display = 'block';
       setTimeout(() => alertBox.style.display = 'none', 5000);
     }
@@ -2884,21 +2808,21 @@
             : `<span style="color:var(--muted);">🔒 مقفل</span>`;
 
           const coursesHtml = enrs.map((e, eIdx) =>
-            `<span class="badge badge-sky" style="margin:2px 0;cursor:pointer;" onclick="openEditModal(${idx}, ${eIdx})">${escapeHtml(e.course)}</span>`
+            `<span class="badge badge-sky" style="margin:2px 0;cursor:pointer;" onclick="openEditModal(${idx}, ${eIdx})">${e.course}</span>`
           ).join('<br>');
 
           const sessionsHtml = enrs.map((e, eIdx) => `
             <div style="margin:2px 0; white-space:nowrap;">
               <b>${e.sessionsCompleted ?? 0}/${e.sessionsTotal ?? 25}</b>
-              <button type="button" class="btn btn-sm btn-sky" style="padding:1px 6px;font-size:11px;margin-right:3px;" onclick="incrementStudentSession(${idx}, ${eIdx})" title="تسجيل جلسة منجزة">+1</button>
+              <button type="button" class="btn btn-sm btn-sky" style="padding:1px 6px;font-size:11px;margin-right:3px;" onclick="incrementStudentSession(${idx}, ${eIdx})" title="تسجيل جلسة منجزة لـ ${e.course}">+1</button>
             </div>
           `).join('');
 
           return `
             <tr>
-              <td style="font-family: Inter, sans-serif; font-weight: 700;">${escapeHtml(st.code)}</td>
+              <td style="font-family: Inter, sans-serif; font-weight: 700;">${st.code}</td>
               <td><span class="badge badge-sky">🔒 مشفرة</span></td>
-              <td><b>${escapeHtml(st.name)}</b></td>
+              <td><b>${st.name}</b></td>
               <td>${coursesHtml}</td>
               <td>${sessionsHtml}</td>
               <td><span class="badge ${avg >= ADMIN_CONFIG.PASS_MARK ? 'badge-pass' : 'badge-fail'}">${avg}%</span></td>
@@ -2941,7 +2865,7 @@
       toggleAddEnrollmentBox(false);
 
       const enrSel = document.getElementById('editEnrollmentSelect');
-      enrSel.innerHTML = enrs.map((e, i) => `<option value="${i}">${escapeHtml(e.course)} (${e.sessionsCompleted}/${e.sessionsTotal} جلسة)</option>`).join('');
+      enrSel.innerHTML = enrs.map((e, i) => `<option value="${i}">${e.course} (${e.sessionsCompleted}/${e.sessionsTotal} جلسة)</option>`).join('');
       enrSel.value = String(enrIdx);
       document.getElementById('deleteEnrollmentBtn').style.display = enrs.length > 1 ? 'inline-block' : 'none';
 
@@ -3130,13 +3054,13 @@
               const tAvg = calcTestAvg(t);
               return `
                 <tr>
-                  <td><b>${escapeHtml(t.title || ('اختبار ' + (tIdx + 1)))}</b>${t.note ? `<div style="font-size:11px;color:var(--union-blue);">💬 ${escapeHtml(t.note)}</div>` : ''}</td>
-                  <td>${escapeHtml(t.date || '-')}</td>
-                  <td>${Number(t.reading) || 0}</td>
-                  <td>${Number(t.writing) || 0}</td>
-                  <td>${Number(t.listening) || 0}</td>
-                  <td>${Number(t.speaking) || 0}</td>
-                  <td>${Number(t.grammar) || 0}</td>
+                  <td><b>${t.title || ('اختبار ' + (tIdx + 1))}</b>${t.note ? `<div style="font-size:11px;color:var(--union-blue);">💬 ${t.note}</div>` : ''}</td>
+                  <td>${t.date || '-'}</td>
+                  <td>${t.reading}</td>
+                  <td>${t.writing}</td>
+                  <td>${t.listening}</td>
+                  <td>${t.speaking}</td>
+                  <td>${t.grammar}</td>
                   <td><span class="badge ${tAvg >= ADMIN_CONFIG.PASS_MARK ? 'badge-pass' : 'badge-fail'}">${tAvg}%</span></td>
                   <td>
                     <button type="button" class="btn btn-sm btn-sky" onclick="openEditTestModal(${stIdx}, ${enrIdx}, ${tIdx})">تعديل</button>
@@ -3235,9 +3159,9 @@
           <tbody>
             ${enr.payments.map((p, pIdx) => `
               <tr>
-                <td>${escapeHtml(p.date)}</td>
-                <td style="color:var(--success);font-weight:700;">$${Number(p.amount) || 0}</td>
-                <td>${escapeHtml(p.method)}</td>
+                <td>${p.date}</td>
+                <td style="color:var(--success);font-weight:700;">$${p.amount}</td>
+                <td>${p.method}</td>
                 <td>
                   <button type="button" class="btn btn-sm btn-sky" onclick="openEditPaymentModal(${stIdx}, ${enrIdx}, ${pIdx})">تعديل</button>
                   <button type="button" class="btn btn-sm" onclick="deletePayment(${stIdx}, ${enrIdx}, ${pIdx}, true)">حذف</button>
@@ -3384,12 +3308,12 @@
 
       tbody.innerHTML = rows.map(({ st, stIdx, enr, enrIdx, p, pIdx }) => `
         <tr>
-          <td>${escapeHtml(p.date)}</td>
-          <td><b>${escapeHtml(st.name)}</b><div style="font-size:11px;color:var(--union-blue);">${escapeHtml(enr.course)}</div></td>
-          <td style="font-family: Inter, sans-serif;">${escapeHtml(st.code)}</td>
-          <td><span class="badge badge-pass" style="font-size:12px;">$${Number(p.amount) || 0}</span></td>
-          <td>${escapeHtml(p.method)}</td>
-          <td>${escapeHtml(p.note || "—")}</td>
+          <td>${p.date}</td>
+          <td><b>${st.name}</b><div style="font-size:11px;color:var(--union-blue);">${enr.course}</div></td>
+          <td style="font-family: Inter, sans-serif;">${st.code}</td>
+          <td><span class="badge badge-pass" style="font-size:12px;">$${p.amount}</span></td>
+          <td>${p.method}</td>
+          <td>${p.note || "—"}</td>
           <td>
             <button class="btn btn-sm btn-sky" onclick="openEditPaymentModal(${stIdx}, ${enrIdx}, ${pIdx})">✏️ تعديل</button>
             <button class="btn btn-sm" onclick="deletePayment(${stIdx}, ${enrIdx}, ${pIdx}, false)">🗑️ حذف</button>
@@ -3410,11 +3334,11 @@
         const dt = new Date(log.timestamp).toLocaleString('ar-SY');
         return `
           <tr>
-            <td style="font-size:12px;">${escapeHtml(dt)}</td>
-            <td><span class="badge badge-sky">${escapeHtml(log.actorRole)}</span></td>
-            <td><b>${escapeHtml(log.action)}</b></td>
-            <td>${escapeHtml(log.studentName)} (${escapeHtml(log.studentCode)})</td>
-            <td>${escapeHtml(log.details)}</td>
+            <td style="font-size:12px;">${dt}</td>
+            <td><span class="badge badge-sky">${log.actorRole}</span></td>
+            <td><b>${log.action}</b></td>
+            <td>${log.studentName} (${log.studentCode})</td>
+            <td>${log.details}</td>
           </tr>
         `;
       }).join('');
@@ -3507,12 +3431,11 @@
         alert("⛔ غير مصرح لك بتصدير البيانات المالية.");
         return;
       }
-      const escCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
       let csv = "\uFEFFالتاريخ,اسم الطالب,الكود,الكورس,المبلغ ($),طريقة الدفع,ملاحظات\n";
       ADMIN_DATA.students.forEach(st => {
         ensureStudentEnrollments(st).forEach(enr => {
           (enr.payments || []).forEach(p => {
-            csv += [p.date, st.name, st.code, enr.course, p.amount, p.method, p.note || ""].map(escCsv).join(",") + "\n";
+            csv += `"${p.date}","${st.name}","${st.code}","${enr.course}","${p.amount}","${p.method}","${p.note || ''}"\n`;
           });
         });
       });
@@ -3555,12 +3478,12 @@
       list.innerHTML = ADMIN_DATA.courses.map((c, idx) => `
         <div style="padding:16px;border:1px solid var(--border);border-radius:12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
           <div style="flex:1;min-width:240px;">
-            <span class="badge badge-pass">${escapeHtml(c.tag)}</span>
-            <strong style="margin-right:8px;font-size:16px;color:var(--primary);">${escapeHtml(c.title)}</strong>
-            <p style="font-size:13px;color:var(--muted);margin-top:6px;">${escapeHtml(c.desc)}</p>
+            <span class="badge badge-pass">${c.tag}</span>
+            <strong style="margin-right:8px;font-size:16px;color:var(--primary);">${c.title}</strong>
+            <p style="font-size:13px;color:var(--muted);margin-top:6px;">${c.desc}</p>
           </div>
           <div style="text-align:left;">
-            <div style="font-weight:800;color:var(--accent);margin-bottom:8px;">${escapeHtml(c.price)} <span style="color:var(--muted);font-weight:600;">(${escapeHtml(c.duration)})</span></div>
+            <div style="font-weight:800;color:var(--accent);margin-bottom:8px;">${c.price} <span style="color:var(--muted);font-weight:600;">(${c.duration})</span></div>
             <button class="btn btn-sm btn-navy" onclick="openEditCourseModal(${idx})">✏️ تعديل</button>
             <button class="btn btn-sm" onclick="deleteCourse(${idx})">🗑️ حذف</button>
           </div>
@@ -3646,7 +3569,7 @@
         return;
       }
       container.innerHTML = dayCfg.slots.map((slot, sIdx) => `
-        <span class="slot-chip">${escapeHtml(slot)} <button type="button" onclick="removeWeeklySlot('${escapeHtml(dayKey)}', ${sIdx})" title="إزالة">×</button></span>
+        <span class="slot-chip">${slot} <button type="button" onclick="removeWeeklySlot('${dayKey}', ${sIdx})" title="إزالة">×</button></span>
       `).join('');
     }
 
@@ -3708,8 +3631,8 @@
       }
       container.innerHTML = entries.map(([dt, cfg]) => `
         <span class="slot-chip" style="background:#fef3c7;border-color:#d97706;">
-          ${escapeHtml(dt)}: ${cfg.closed ? 'مغلق بالكامل' : escapeHtml((cfg.slots || []).join(' | '))}
-          <button type="button" onclick="removeCustomDateOverride('${escapeHtml(dt)}')">×</button>
+          ${dt}: ${cfg.closed ? 'مغلق بالكامل' : (cfg.slots || []).join(' | ')}
+          <button type="button" onclick="removeCustomDateOverride('${dt}')">×</button>
         </span>
       `).join('');
     }
@@ -3866,14 +3789,14 @@
         if (digits.startsWith('0')) digits = '963' + digits.slice(1);
         const msg = encodeURIComponent(`أهلاً بك يا ${b.name} من English with Hadi، نذكرك بموعد تحديد المستوى يوم ${b.date} الساعة ${b.slot}.`);
         const waBtn = digits.length >= 8
-          ? `<a href="https://wa.me/${digits}?text=${msg}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">📲 واتساب</a>`
+          ? `<a href="https://wa.me/${digits}?text=${msg}" target="_blank" class="btn-whatsapp">📲 واتساب</a>`
           : "";
         return `
           <tr>
-            <td><b>${escapeHtml(b.name)}</b></td>
-            <td style="direction:ltr;text-align:right;">${escapeHtml(b.phone)}</td>
-            <td>${escapeHtml(b.date)} — <b>${escapeHtml(b.slot)}</b></td>
-            <td>${escapeHtml(b.mode)} <br><span style="font-size:11px;color:var(--muted);">${escapeHtml(b.goal || "")}</span></td>
+            <td><b>${b.name}</b></td>
+            <td style="direction:ltr;text-align:right;">${b.phone}</td>
+            <td>${b.date} — <b>${b.slot}</b></td>
+            <td>${b.mode} <br><span style="font-size:11px;color:var(--muted);">${b.goal || ""}</span></td>
             <td>${getStatusBadge(st)}</td>
             <td style="display:flex;gap:5px;flex-wrap:wrap;">
               ${st !== 'approved' ? `<button class="btn btn-sm btn-success" onclick="updateBookingStatus(${idx}, 'approved')">✅ قبول</button>` : ''}
@@ -3909,6 +3832,15 @@
     }
 
     function updatePendingRequestsBadge() {
+      const badge = document.getElementById('pendingRequestsBadge');
+      if (!badge) return;
+      const pendingCount = (ADMIN_DATA.studentRequests || []).filter(r => (r.status || 'pending') === 'pending').length;
+      if (pendingCount > 0) {
+        badge.textContent = pendingCount;
+        badge.style.display = 'inline-block';
+      } else {
+        badge.style.display = 'none';
+      }
       updateAdminHubUI();
     }
 
@@ -3954,24 +3886,24 @@
         return `
           <tr>
             <td>
-              <b>${escapeHtml(r.studentName || '-')}</b><br>
-              <span style="font-size:12px;color:var(--muted);direction:ltr;display:inline-block;">${escapeHtml(r.studentCode || '')}</span>
-              <span style="font-size:11px;color:var(--union-blue);display:block;">${escapeHtml(r.course || '')}</span>
+              <b>${r.studentName || '-'}</b><br>
+              <span style="font-size:12px;color:var(--muted);direction:ltr;display:inline-block;">${r.studentCode || ''}</span>
+              <span style="font-size:11px;color:var(--union-blue);display:block;">${r.course || ''}</span>
             </td>
-            <td><b>${escapeHtml(r.requestType || r.requestTitle || '-')}</b></td>
+            <td><b>${r.requestType || r.requestTitle || '-'}</b></td>
             <td>
-              ${r.preferredDate ? `<div>📅 المفضل: <b>${escapeHtml(r.preferredDate)}</b> ${escapeHtml(r.preferredTime || '')}</div>` : ''}
-              ${r.note ? `<div style="font-size:12px;color:var(--muted);">${escapeHtml(r.note)}</div>` : '<span style="font-size:12px;color:var(--muted);">بدون ملاحظات</span>'}
+              ${r.preferredDate ? `<div>📅 المفضل: <b>${r.preferredDate}</b> ${r.preferredTime || ''}</div>` : ''}
+              ${r.note ? `<div style="font-size:12px;color:var(--muted);">${r.note}</div>` : '<span style="font-size:12px;color:var(--muted);">بدون ملاحظات</span>'}
             </td>
-            <td>${escapeHtml(createdDate)}</td>
+            <td>${createdDate}</td>
             <td>
               ${getRequestStatusBadge(st)}
-              ${r.scheduledSlot ? `<div style="font-size:11px;color:var(--success);font-weight:700;margin-top:4px;">📅 ${escapeHtml(r.scheduledSlot)}</div>` : ''}
-              ${r.adminNote ? `<div style="font-size:11px;color:var(--union-blue);margin-top:3px;">💬 ${escapeHtml(r.adminNote)}</div>` : ''}
+              ${r.scheduledSlot ? `<div style="font-size:11px;color:var(--success);font-weight:700;margin-top:4px;">📅 ${r.scheduledSlot}</div>` : ''}
+              ${r.adminNote ? `<div style="font-size:11px;color:var(--union-blue);margin-top:3px;">💬 ${r.adminNote}</div>` : ''}
             </td>
             <td style="display:flex;gap:5px;flex-wrap:wrap;">
               <button class="btn btn-sm btn-success" onclick="openReviewRequestModal(${idx})">✏️ مراجعة / رد</button>
-              ${isRenewal ? `<button class="btn btn-sm btn-sky" onclick="quickRenewFromRequest(${idx})">🔄 تجديد سريع</button>` : ''}
+              ${isRenewal ? `<button class="btn btn-sm btn-sky" onclick="quickRenewFromRequest('${r.studentCode || ''}', '${r.course || ''}')">🔄 تجديد سريع</button>` : ''}
               ${st !== 'completed' ? `<button class="btn btn-sm btn-navy" onclick="quickSetRequestStatus(${idx}, 'completed')">✔️ تم</button>` : ''}
               <button class="btn btn-sm" style="background:#475569;" onclick="deleteStudentRequest(${idx})">🗑️</button>
             </td>
@@ -4047,13 +3979,9 @@
       }
     }
 
-    function quickRenewFromRequest(reqIdx) {
-      const req = ADMIN_DATA.studentRequests[reqIdx];
-      if (!req) return;
-      const studentCode = req.studentCode || "";
-      const courseName = req.course || "";
+    function quickRenewFromRequest(studentCode, courseName = "") {
       const stIdx = (ADMIN_DATA.students || []).findIndex(
-        s => (s.code || "").toUpperCase() === studentCode.toUpperCase()
+        s => (s.code || "").toUpperCase() === (studentCode || "").toUpperCase()
       );
       if (stIdx === -1) {
         alert("لم يتم العثور على الطالب في قائمة الطلاب الحالية.");
@@ -4153,8 +4081,8 @@
       container.innerHTML = list.map((hw, hIdx) => `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);">
           <div>
-            <b>${escapeHtml(hw.title)}</b> <span style="font-size:11px;color:var(--muted);">(${escapeHtml(hw.date || '')})</span>
-            ${hw.task ? `<div style="font-size:12px;color:var(--muted);">${escapeHtml(hw.task)}</div>` : ''}
+            <b>${hw.title}</b> <span style="font-size:11px;color:var(--muted);">(${hw.date || ''})</span>
+            ${hw.task ? `<div style="font-size:12px;color:var(--muted);">${hw.task}</div>` : ''}
           </div>
           <button type="button" class="btn btn-sm" onclick="deleteStudentHomework(${stIdx}, ${enrIdx}, ${hIdx})">حذف</button>
         </div>
@@ -4194,9 +4122,9 @@
       container.innerHTML = list.map((t, idx) => `
         <div style="padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
           <div>
-            <span class="badge badge-sky">${escapeHtml(t.achievement)}</span>
-            <b style="margin-right:6px;">${escapeHtml(t.name)}</b>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px;">"${escapeHtml(t.quote)}"</div>
+            <span class="badge badge-sky">${t.achievement}</span>
+            <b style="margin-right:6px;">${t.name}</b>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">"${t.quote}"</div>
           </div>
           <button type="button" class="btn btn-sm" onclick="deleteTestimonial(${idx})">حذف</button>
         </div>
